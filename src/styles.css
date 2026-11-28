@@ -1627,7 +1627,11 @@ h1 .beta-pill { font-size: 0.4em; }
 .estado-pill.rechazada { background: #fde4e4; color: #a33; }
 :root[data-theme='oscuro'] .estado-pill { background: #3b3018; color: #f3d98c; }
 :root[data-theme='oscuro'] .estado-pill.rechazada { background: #3d1f22; color: #f2a7a7; }
-.elegir-persona { list-style: none; margin: 0.4rem 0 0; padding: 0; max-height: 60vh; overflow: auto; }
+.elegir-persona { margin: 0.4rem 0 0; max-height: 55vh; overflow: auto; }
+.elegir-persona ul { list-style: none; margin: 0; padding: 0; }
+.buscar-persona { width: 100%; margin-top: 0.4rem; }
+.grupo-personas { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; margin: 0.8rem 0 0.2rem; color: var(--muted, #6b7280); }
+.grupo-personas .muted { text-transform: none; letter-spacing: 0; font-weight: 400; }
 .fila-persona {
   width: 100%; display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.4rem; border: 0; border-bottom: 1px solid var(--border);
   background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer;

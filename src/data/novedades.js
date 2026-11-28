@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-11-28-proponer-buscar', fecha: '2026-11-28', icono: 'users',
+    titulo: 'Buscar al proponer a alguien',
+    texto: 'En un evento, al tocar Proponer a alguien ahora hay un buscador por nombre. Arriba salen sugeridos los que ya han servido o tienen un rol en sus ajustes, y abajo todos los demás.',
+  },
+  {
     id: 'n-2026-11-28-lapiz-izquierda', fecha: '2026-11-28', icono: 'edit',
     titulo: 'Editar canción, a la izquierda',
     texto: 'En una canción, el lápiz para editar ahora está junto a Presentar y los otros botones de la izquierda. A la derecha queda solo el tono, para no tocarlos por error.',
