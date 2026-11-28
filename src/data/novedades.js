@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-11-28-lapiz-izquierda', fecha: '2026-11-28', icono: 'edit',
+    titulo: 'Editar canción, a la izquierda',
+    texto: 'En una canción, el lápiz para editar ahora está junto a Presentar y los otros botones de la izquierda. A la derecha queda solo el tono, para no tocarlos por error.',
+  },
+  {
     id: 'n-2026-11-28-acordes-latinos', fecha: '2026-11-28', icono: 'music',
     titulo: 'Acordes como LA, MI, SI',
     texto: 'Ahora la app reconoce los acordes escritos en mayúsculas como LA, MI, SI, DO#m o SOL7. Al pegar la canción y tocar Autodetectar, quedan listos y también cambian de tono.',
