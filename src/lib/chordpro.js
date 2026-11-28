@@ -9,13 +9,15 @@ const US_TO_LATIN = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 
 // Tonalidades que se escriben normalmente con bemoles.
 const FLAT_KEYS = new Set(['F', 'Bb', 'Eb', 'Ab', 'Db', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm', 'Ebm']);
 
-const NOTE_RE = '(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])[#b]?';
+// También en mayúsculas ("LA", "DO#m"), como se escribe a menudo en notación latina.
+const NOTE_RE = '(?:Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])[#b]?';
 const CHORD_RE = new RegExp(`^(${NOTE_RE})([^/]*)(?:/(${NOTE_RE}))?$`);
 
 function noteToIndex(note) {
-  const m = note.match(/^(Do|Re|Mi|Fa|Sol|La|Si|[A-G])([#b]?)$/);
+  const m = note.match(/^(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])([#b]?)$/);
   if (!m) return null;
-  const letter = LATIN_TO_US[m[1]] || m[1];
+  const latin = m[1].length > 1 ? m[1][0] + m[1].slice(1).toLowerCase() : m[1];
+  const letter = LATIN_TO_US[latin] || latin;
   let i = BASE[letter];
   if (m[2] === '#') i += 1;
   if (m[2] === 'b') i -= 1;
@@ -438,7 +440,7 @@ export function detectKey(content = '') {
   while ((m = re.exec(content))) {
     if (sectionHeader(m[0])) continue;
     const p = parseChord(m[1]);
-    if (p) chords.push({ root: p.root, minor: /^m(?!aj)/.test(p.suffix) || /^min/.test(p.suffix), flat: /^[A-G]b|^(Do|Re|Mi|Fa|Sol|La|Si)b/.test(m[1]) });
+    if (p) chords.push({ root: p.root, minor: /^m(?!aj)/.test(p.suffix) || /^min/.test(p.suffix), flat: /^[A-G]b|^(Do|Re|Mi|Fa|Sol|La|Si)b/i.test(m[1]) });
   }
   if (!chords.length) return '';
   const first = chords[0];

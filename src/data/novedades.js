@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-11-28-acordes-latinos', fecha: '2026-11-28', icono: 'music',
+    titulo: 'Acordes como LA, MI, SI',
+    texto: 'Ahora la app reconoce los acordes escritos en mayúsculas como LA, MI, SI, DO#m o SOL7. Al pegar la canción y tocar Autodetectar, quedan listos y también cambian de tono.',
+  },
+  {
     id: 'n-2026-11-28-orden-derecha', fecha: '2026-11-28', icono: 'music',
     titulo: 'Orden de la canción a la derecha',
     texto: 'Al editar el orden de una canción (lápiz junto a los círculos), el orden sale a la derecha de la letra y ya no queda tapado. Toca una parte (Verso, Coro…) para sumarla al final.',

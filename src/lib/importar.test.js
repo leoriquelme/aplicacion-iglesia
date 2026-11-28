@@ -201,3 +201,23 @@ con otras palabras nuevas`;
     expect(r.sections.length).toBe(2);
   });
 });
+
+describe('notación latina en mayúsculas', () => {
+  const TXT = '[INTRO 1]\nLA MI SI DO#m\nLA MI SI DO#m\n\n[VERSO 2]\nLA     MI\nTu amor venció\nSI DO#m\nla oscuridad';
+  it('detecta LA MI SI DO#m', () => {
+    expect(isChordLine('LA MI SI DO#m')).toBe(true);
+    expect(isChordLine('SOL7 RE/FA# FAmaj7')).toBe(true);
+    const r = autodetect(TXT);
+    expect(r.content).toContain('[La] [Mi] [Si] [Do#m]');
+    expect(r.content).toContain('[La]Tu amor[Mi] venció');
+    expect(r.content).toContain('[Si]la [Do#m]oscuridad');
+  });
+  it('se puede cambiar de tono', () => {
+    expect(tc('DO#m', 2)).toBe('D#m');
+    expect(tc('LA', 0, { notation: 'latino' })).toBe('La');
+    expect(tc('RE/FA#', 2)).toBe('E/G#');
+  });
+  it('la letra en mayúsculas no se confunde', () => {
+    expect(isChordLine('MI DIOS ES FIEL')).toBe(false);
+  });
+});
