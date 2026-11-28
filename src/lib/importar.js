@@ -2,7 +2,8 @@
 // de la letra) al formato de la app: [CORO], [VERSO 2] y acordes como [G].
 import { MAX_SECTION_NUMBER, cleanText, guessKey, nextSectionName, sectionHeader } from './chordpro.js';
 
-const NOTE = '(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])[#b♯♭]?';
+// Notación latina también en mayúsculas: "LA MI SI DO#m".
+const NOTE = '(?:Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])[#b♯♭]?';
 const CHORD_TOKEN_RE = new RegExp(
   `^\\(?${NOTE}(?:m(?!aj)|min|maj|M|dim|aug|sus|add|º|°|\\+|-)*` +
   `(?:(?:maj|M|sus|add|b|#|\\+|-)?\\d+)*(?:\\([^)]*\\))?(?:/${NOTE})?\\)?$`
@@ -58,7 +59,9 @@ export function parseHeader(line) {
   return { base: found[1], rest: isChordLine(rest) ? rest : '', times };
 }
 
-const normChord = (c) => c.replace(/[()]/g, '').replace('♯', '#').replace('♭', 'b');
+// "DO#m" → "Do#m", "LA/DO#" → "La/Do#": la nota latina queda con mayúscula inicial.
+const titleLatin = (c) => c.replace(/(^|\/)(DO|RE|MI|FA|SOL|LA|SI)(?=[^a-z]|m|$)/g, (_, a, n) => a + n[0] + n.slice(1).toLowerCase());
+const normChord = (c) => titleLatin(c.replace(/[()]/g, '').replace(/♯/g, '#').replace(/♭/g, 'b'));
 
 /** Pone los acordes de la línea de arriba dentro de la letra, en la misma columna. */
 export function mergeChordLine(chordLine, lyric) {
