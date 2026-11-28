@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorDe, grupoDe, historial, iniciales, inscritosPorGrupo, participationId } from './participacion.js';
+import { colorDe, grupoDe, historial, iniciales, inscritosPorGrupo, participationId, personasParaProponer } from './participacion.js';
 
 const now = new Date(2026, 10, 19, 12, 0);
 const events = [
@@ -89,5 +89,30 @@ describe('límites de eventos', () => {
     expect(sePuedeEditar({ date: '2026-11-17', time: '11:00' }, ahora)).toBe(true);
     expect(sePuedeEditar({ date: '2026-11-16', time: '11:00' }, ahora)).toBe(false);
     expect(sePuedeEditar({ date: '2026-12-01' }, ahora)).toBe(true);
+  });
+});
+
+describe('personasParaProponer', () => {
+  const people = [
+    { key: 'a', name: 'Zoe Díaz' },
+    { key: 'b', name: 'Ana Muñoz', teams: ['Coro'] },
+    { key: 'c', name: 'Andrés Escárate' },
+    { key: 'd', name: 'Beto Ruiz' },
+    { key: 'e', name: 'Abel Reyes', teams: ['Bajo'] },
+  ];
+  const parts = [{ personKey: 'a' }, { personKey: 'a' }, { personKey: 'b' }];
+
+  it('pone arriba a los que ya sirvieron o tienen rol, y quita a los ocupados', () => {
+    const { sugeridos, resto } = personasParaProponer(people, parts, ['e']);
+    expect(sugeridos.map((p) => p.name)).toEqual(['Ana Muñoz', 'Zoe Díaz']);
+    expect(sugeridos.find((p) => p.key === 'a').veces).toBe(2);
+    expect(resto.map((p) => p.name)).toEqual(['Andrés Escárate', 'Beto Ruiz']);
+  });
+
+  it('busca por nombre sin importar tildes ni mayúsculas', () => {
+    const { sugeridos, resto } = personasParaProponer(people, parts, [], 'andres');
+    expect(sugeridos).toEqual([]);
+    expect(resto.map((p) => p.name)).toEqual(['Andrés Escárate']);
+    expect(personasParaProponer(people, parts, [], 'MUÑ').sugeridos.map((p) => p.key)).toEqual(['b']);
   });
 });

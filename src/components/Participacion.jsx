@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { eventDateTime } from '../lib/stats.js';
-import { GRUPOS, inscritosPorGrupo, participationId } from '../lib/participacion.js';
+import { GRUPOS, inscritosPorGrupo, participationId, personasParaProponer } from '../lib/participacion.js';
 import ConfirmX from './ConfirmX.jsx';
 import Avatares, { Avatar } from './Avatares.jsx';
 import Icon from './Icon.jsx';
@@ -76,7 +76,7 @@ export default function Participacion({ event }) {
       )}
 
       {proponiendo && !past && (
-        <Proponer event={event} people={people} ocupados={todos.map((p) => p.personKey)} onClose={() => setProponiendo(false)}
+        <Proponer event={event} people={people} participations={participations} ocupados={todos.map((p) => p.personKey)} onClose={() => setProponiendo(false)}
           onPropose={(role, person) => { proponer(event, role, person, me?.name); setProponiendo(false); }} />
       )}
 
@@ -177,15 +177,32 @@ function ElegirRol({ titulo, subtitulo, teams = [], selected, onPick, onClose, o
 }
 
 /** El líder elige a una persona y el rol que le propone. */
-function Proponer({ people, ocupados, onPropose, onClose }) {
+function Proponer({ people, participations, ocupados, onPropose, onClose }) {
   const [persona, setPersona] = useState(null);
-  const libres = people.filter((p) => !ocupados.includes(p.key)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const [buscar, setBuscar] = useState('');
+  const { sugeridos, resto } = personasParaProponer(people, participations, ocupados, buscar);
+  const hayLibres = people.some((p) => !ocupados.includes(p.key));
   if (persona) {
     return (
       <ElegirRol titulo={`Proponer a ${persona.name.split(' ')[0]}`} subtitulo="Le llegará la propuesta y podrá aceptar o decir que no puede."
         teams={persona.teams || []} onPick={(r) => onPropose(r, persona)} onClose={onClose} onBack={() => setPersona(null)} />
     );
   }
+  const fila = (p) => {
+    const detalle = [p.teams?.length ? p.teams.join(', ') : '', p.veces ? `sirvió ${p.veces} ${p.veces === 1 ? 'vez' : 'veces'}` : ''].filter(Boolean).join(' · ');
+    return (
+      <li key={p.key}>
+        <button className="fila-persona" onClick={() => setPersona(p)}>
+          <Avatar name={p.name} personKey={p.key} size="sm" photo={p.photo} />
+          <span className="grow">
+            <strong>{p.name}</strong>
+            {detalle && <span className="muted small"> · {detalle}</span>}
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+      </li>
+    );
+  };
   return createPortal(
     <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Proponer a alguien" onClick={onClose}>
       <div className="modal modal-roles" onClick={(e) => e.stopPropagation()}>
@@ -194,21 +211,26 @@ function Proponer({ people, ocupados, onPropose, onClose }) {
           <button className="btn ghost small" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
         <p className="small muted">No es obligación: la persona acepta o dice que no puede.</p>
-        {libres.length === 0 ? <p className="muted">Todos ya están inscritos o propuestos.</p> : (
-          <ul className="elegir-persona">
-            {libres.map((p) => (
-              <li key={p.key}>
-                <button className="fila-persona" onClick={() => setPersona(p)}>
-                  <Avatar name={p.name} personKey={p.key} size="sm" photo={p.photo} />
-                  <span className="grow">
-                    <strong>{p.name}</strong>
-                    {p.teams?.length > 0 && <span className="muted small"> · {p.teams.join(', ')}</span>}
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        {!hayLibres ? <p className="muted">Todos ya están inscritos o propuestos.</p> : (
+          <>
+            <input type="search" className="search buscar-persona" placeholder="Buscar por nombre…" aria-label="Buscar por nombre"
+              value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+            <div className="elegir-persona">
+              {sugeridos.length === 0 && resto.length === 0 && <p className="muted small">Nadie con ese nombre.</p>}
+              {sugeridos.length > 0 && (
+                <>
+                  <h3 className="grupo-personas">Sugeridos <span className="muted small">· ya sirvieron o tienen un rol</span></h3>
+                  <ul>{sugeridos.map(fila)}</ul>
+                </>
+              )}
+              {resto.length > 0 && (
+                <>
+                  {sugeridos.length > 0 && <h3 className="grupo-personas">Todos los demás</h3>}
+                  <ul>{resto.map(fila)}</ul>
+                </>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>,

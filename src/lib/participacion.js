@@ -84,3 +84,24 @@ export function colorDe(key = '') {
   for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `hsl(${h} 55% 45%)`;
 }
+
+/**
+ * Lista para "Proponer a alguien": quita a los ya inscritos o propuestos, filtra por nombre
+ * (sin importar tildes ni mayúsculas) y separa en dos grupos, cada uno en orden alfabético:
+ * - sugeridos: ya sirvieron en algún evento o tienen un rol/equipo en sus ajustes.
+ * - resto: todos los demás.
+ * Cada persona sugerida trae `veces` (cuántas veces sirvió en los eventos cargados).
+ */
+export function personasParaProponer(people, participations = [], ocupados = [], buscar = '') {
+  const sinTilde = (t = '') => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const veces = new Map();
+  for (const p of participations) veces.set(p.personKey, (veces.get(p.personKey) || 0) + 1);
+  const q = sinTilde(buscar).trim().split(/\s+/).filter(Boolean);
+  const libres = people
+    .filter((p) => !ocupados.includes(p.key))
+    .filter((p) => q.every((w) => sinTilde(p.name).includes(w)))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .map((p) => ({ ...p, veces: veces.get(p.key) || 0 }));
+  const sugerido = (p) => p.veces > 0 || (p.teams || []).length > 0;
+  return { sugeridos: libres.filter(sugerido), resto: libres.filter((p) => !sugerido(p)) };
+}
