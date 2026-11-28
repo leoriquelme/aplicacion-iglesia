@@ -109,15 +109,15 @@ export default function Cancion() {
               </select>
             </label>
           )}
+          {can.edit && (
+            <Link className="barra-btn" to={`/canciones/${song.id}/editar`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
+          )}
         </div>
         <div className="barra-grupo">
           <button type="button" className="barra-btn barra-tono" onClick={() => setHoja('tono')} aria-label="Cambiar tono" title="Tono">
             {tonoActual || 'Tono'}
             {steps !== 0 && <span className="barra-badge">{steps > 0 ? `+${steps}` : steps}</span>}
           </button>
-          {can.edit && (
-            <Link className="barra-btn" to={`/canciones/${song.id}/editar`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
-          )}
         </div>
       </div>
 
