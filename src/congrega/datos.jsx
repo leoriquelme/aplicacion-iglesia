@@ -11,6 +11,8 @@ import { entradaPermisos, permisosDe } from './permisos.js';
 import { registrar, useEquipoEstacion } from './estacion.jsx';
 
 const Ctx = createContext(null);
+/** Campos que ya no van en la ficha visible (people/): viven en estadoPersonas/ y clasificacionPersonas/. */
+const CAMPOS_PRIVADOS = ['miembro', 'estado', 'motivoInactivo', 'fechaInactivo', 'tipo'];
 
 export const TIPOS = ['Activo', 'Regular', 'Ocasional', 'Visita'];
 export const RANGOS = ['Bebé', 'Niño', 'Adolescente', 'Joven', 'Adulto', 'Adulto Mayor'];
@@ -132,7 +134,7 @@ export function CongregaProvider({ children }) {
   const registrarVisita = useCallback(async ({ nombre, apellido }, event) => {
     const r = doc(collection(db, 'churches', churchId, 'people'));
     await setDoc(r, {
-      name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador', tipo: 'Visita',
+      name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador',
       creadoEn: Date.now(), creadoPor: myUid, primeraVisita: event?.date || '',
     });
     await setDoc(ref('estadoPersonas', r.id), { miembro: false, estado: 'activo' });
@@ -149,8 +151,16 @@ export function CongregaProvider({ children }) {
     const r = key ? ref('people', key) : doc(collection(db, 'churches', churchId, 'people'));
     const b = writeBatch(db);
     if (persona && isAdmin) {
-      const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...personaPublica } = persona;
-      b.set(r, { ...personaPublica, name: (persona.name || nombreDe(persona)).slice(0, 60), ...(key ? {} : { uid: '', role: 'colaborador', creadoEn: Date.now() }) }, { merge: true });
+      // Fichas antiguas (antes de la migración) todavía traen estado y tipo en people/: se pasan a los
+      // datos privados (si allí no están) y se quitan de la ficha visible al guardar. Si no, las reglas rechazan todo el guardado.
+      const crudo = (key && peoplePublic.find((x) => x.key === key)) || {};
+      const privados = { ...(clasificacionPersonas.get(r.id) || {}), ...(estadoPersonas.get(r.id) || {}) };
+      const legado = CAMPOS_PRIVADOS.filter((x) => Object.prototype.hasOwnProperty.call(crudo, x));
+      const conLegado = { ...persona };
+      legado.forEach((x) => { if (conLegado[x] === undefined && privados[x] === undefined) conLegado[x] = crudo[x]; });
+      const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...personaPublica } = conLegado;
+      const quitar = Object.fromEntries(legado.map((x) => [x, deleteField()]));
+      b.set(r, { ...personaPublica, ...quitar, name: (persona.name || nombreDe(persona)).slice(0, 60), ...(key ? {} : { uid: '', role: 'colaborador', creadoEn: Date.now() }) }, { merge: true });
       const estadoPrivado = {};
       if (miembro !== undefined) estadoPrivado.miembro = miembro === true;
       if (estado !== undefined) estadoPrivado.estado = estado === 'inactivo' ? 'inactivo' : 'activo';
@@ -171,7 +181,7 @@ export function CongregaProvider({ children }) {
     const quien = persona ? nombreDe(persona) : nombreDe(people.find((p) => p.key === r.id));
     anotar(key ? 'Editó una ficha' : 'Agregó una persona', quien, (cambios || []).join(', '));
     return r.id;
-  }, [ref, churchId, fichas, myUid, isAdmin, people, anotar]);
+  }, [ref, churchId, fichas, myUid, isAdmin, people, peoplePublic, estadoPersonas, clasificacionPersonas, anotar]);
 
   /** Cada persona actualiza sus propios datos de contacto y su consentimiento (fichas/{su uid}). */
   const guardarMisDatos = useCallback(async (datos, cambios) => {

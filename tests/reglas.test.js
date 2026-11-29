@@ -488,7 +488,7 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertSucceeds(marca(cuenta('juan'), 'juan'));
     await assertFails(marca(cuenta('juan'), 'juan', 'ana', '2025-01-05'));
     await assertFails(marca(cuenta('juan'), 'juan', 'ana', ''));
-    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { name: 'Pedro Soto', uid: '', role: 'colaborador', tipo: 'Visita', creadoEn: 1 }));
+    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { name: 'Pedro Soto', uid: '', role: 'colaborador', creadoEn: 1 }));
     await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'fichas')));
     await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'events', 'ev2'), { name: 'Culto', date: hoy, items: [] }));
     await updateDoc(doc(ana(), 'churches', C, 'members', 'juan'), { perfiles: ['asisAdmin'] });
@@ -496,8 +496,8 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'events', 'ev2'), { name: 'Culto', date: hoy, items: [] }));
     await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'notas')));
     // Sugerencias del Inicio: el Administrativo corrige tipo y rango de edad, nada más.
-    await assertSucceeds(updateDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { tipo: 'Regular', rangoEdad: 'Adolescente', esNino: false }));
-    await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { tipo: 'Jefe' }));
+    await assertSucceeds(updateDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { rangoEdad: 'Adolescente', esNino: false }));
+    await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { tipo: 'Regular' }));
     await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { name: 'Otro' }));
   });
   it('perfiles: el Administrador no nombra Administradores; el Súper admin sí; al Súper admin nadie lo toca', async () => {
@@ -582,7 +582,7 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     const db = ana();
     const b = writeBatch(db);
     b.set(doc(db, 'churches', C, 'events', 'pcoe-2025-11-23-escuela-dominical'), { name: 'Escuela dominical', date: '2025-11-23', time: '', items: [], notes: '', soloAsistencia: true, origen: 'Planning Center' }, { merge: true });
-    b.set(doc(db, 'churches', C, 'people', 'pcoa-juan-nuevo'), { name: 'Juan Nuevo', nombre: 'Juan', apellido: 'Nuevo', uid: '', role: 'colaborador', tipo: 'Visita', estado: 'activo', miembro: false, esNino: false, creadoEn: 1, creadoPor: 'ana', primeraVisita: '2025-11-23' });
+    b.set(doc(db, 'churches', C, 'people', 'pcoa-juan-nuevo'), { name: 'Juan Nuevo', nombre: 'Juan', apellido: 'Nuevo', uid: '', role: 'colaborador', esNino: false, creadoEn: 1, creadoPor: 'ana', primeraVisita: '2025-11-23' });
     await assertSucceeds(b.commit());
     await assertSucceeds(setDoc(doc(db, 'churches', C, 'asistencia', 'pcoe-2025-11-23-escuela-dominical__pcoa-juan-nuevo'), { eventId: 'pcoe-2025-11-23-escuela-dominical', personKey: 'pcoa-juan-nuevo', date: '2025-11-23', at: Date.parse('2025-11-23T12:00:00'), por: 'ana' }));
   });
@@ -594,8 +594,25 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
   });
   it('quien marca asistencia registra una visita nueva, pero sin datos privados', async () => {
     await updateDoc(doc(ana(), 'churches', C, 'members', 'juan'), { perfiles: ['asisAdmin'] });
-    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { name: 'Pedro Soto', nombre: 'Pedro', apellido: 'Soto', uid: '', role: 'colaborador', tipo: 'Visita', creadoEn: 1 }));
+    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v1'), { name: 'Pedro Soto', nombre: 'Pedro', apellido: 'Soto', uid: '', role: 'colaborador', creadoEn: 1 }));
     await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v2'), { name: 'Pedro', uid: '', telefono: '9' }));
     await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'people', 'v3'), { name: 'Pedro', uid: '', role: 'admin' }));
+  });
+  it('una ficha antigua (con estado y tipo en people) se puede seguir editando, y al guardar queda limpia', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'churches', C, 'people', 'viejo'),
+      { name: 'Pedro', uid: '', role: 'colaborador', tipo: 'Regular', estado: 'activo', miembro: true }));
+    // El Administrador guarda la ficha (visible + privada en un solo envío) y quita los campos antiguos.
+    const db = ana(); const b = writeBatch(db);
+    b.set(doc(db, 'churches', C, 'people', 'viejo'), { name: 'Pedro Soto', apellido: 'Soto', tipo: deleteField(), estado: deleteField(), miembro: deleteField() }, { merge: true });
+    b.set(doc(db, 'churches', C, 'fichas', 'viejo'), { telefono: '912345678' }, { merge: true });
+    b.set(doc(db, 'churches', C, 'estadoPersonas', 'viejo'), { miembro: true, estado: 'activo' }, { merge: true });
+    b.set(doc(db, 'churches', C, 'clasificacionPersonas', 'viejo'), { tipo: 'Regular' }, { merge: true });
+    await assertSucceeds(b.commit());
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'churches', C, 'people', 'viejo2'),
+      { name: 'Ana Ruiz', uid: '', role: 'colaborador', tipo: 'Regular' }));
+    // Editar sin tocar los campos antiguos también funciona; agregarlos o cambiarlos, no.
+    await assertSucceeds(updateDoc(doc(ana(), 'churches', C, 'people', 'viejo2'), { apodo: 'Anita' }));
+    await assertFails(updateDoc(doc(ana(), 'churches', C, 'people', 'viejo2'), { tipo: 'Visita' }));
+    await assertFails(updateDoc(doc(ana(), 'churches', C, 'people', 'viejo'), { estado: 'inactivo' }));
   });
 });
