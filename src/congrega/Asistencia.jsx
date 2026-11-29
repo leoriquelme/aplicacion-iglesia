@@ -268,19 +268,30 @@ export function RevisarAsistencia() {
 }
 
 /** Desplegable con los familiares activos: marcar uno por uno o a todos. */
-export function Familia({ p, m, onFicha }) {
+export function Familia({ p, m, onFicha, conTipo = false, sinTipo = false }) {
   const parientes = m.familiaDe(p);
   const faltan = [p, ...parientes].filter((x) => !m.presentes.has(x.key));
+  // En la Estación (conTipo) aparece también quien tocó, y cada presente elige Asistencia, Voluntario o Visita.
+  const filas = conTipo ? [p, ...parientes] : parientes;
   return (
     <div className="cg-familia">
-      <span className="muted small">{faltan.length ? 'Familia:' : 'Se marcó a toda la familia. Toca a quien no vino para quitarlo.'}</span>
-      {parientes.map((x) => (
-        <div key={x.key} className={`cg-familiar${m.presentes.has(x.key) ? ' presente' : ''}`}>
-          <Avatar name={nombreDe(x)} personKey={x.key} photo={x.photo || ''} size="sm" />
-          <span className="cg-grow">{nombreDe(x)}{x.rolFamilia ? <span className="muted"> · {x.rolFamilia}</span> : ''}</span>
-          <button type="button" className="cg-check chico" aria-pressed={m.presentes.has(x.key)} aria-label={`${m.presentes.has(x.key) ? 'Quitar' : 'Marcar'} asistencia de ${nombreDe(x)}`} onClick={() => m.toggle(x)}>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+      <span className="muted small">{faltan.length ? 'Familia:' : (conTipo ? 'Se marcó a toda la familia. Elige cómo vino cada uno, o toca el ✓ de quien no vino.' : 'Se marcó a toda la familia. Toca a quien no vino para quitarlo.')}</span>
+      {filas.map((x) => (
+        <div key={x.key} className="cg-familiar-caja">
+          <div className={`cg-familiar${m.presentes.has(x.key) ? ' presente' : ''}`}>
+            <Avatar name={nombreDe(x)} personKey={x.key} photo={x.photo || ''} size="sm" />
+            <span className="cg-grow">{nombreDe(x)}{x.rolFamilia ? <span className="muted"> · {x.rolFamilia}</span> : ''}</span>
+            <button type="button" className="cg-check chico" aria-pressed={m.presentes.has(x.key)} aria-label={`${m.presentes.has(x.key) ? 'Quitar' : 'Marcar'} asistencia de ${nombreDe(x)}`} onClick={() => m.toggle(x)}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+          {conTipo && m.presentes.has(x.key) && (
+            <div className="cg-seg cg-tipo-estacion" role="group" aria-label={`Cómo vino ${nombreDe(x)}`}>
+              {TIPOS_ASISTENCIA.map(([k, l]) => (
+                <button key={k} type="button" aria-pressed={m.tipoDe(x) === k} disabled={sinTipo} onClick={() => m.tipoDe(x) !== k && m.cambiarTipo(x, k)}>{l}</button>
+              ))}
+            </div>
+          )}
         </div>
       ))}
       <div className="cg-row">

@@ -134,7 +134,7 @@ export default function Estacion() {
             <h2>¡Hola, {familia.nombre || nombreDe(familia)}!</h2>
             {[familia, ...m.familiaDe(familia)].flatMap((x) => fiesta(x).map((f) => <div key={x.key + f.tipo} className="cg-aviso info">{f.icono} {nombreDe(x)}: {f.texto}</div>))}
             <p className="muted">Marcamos a la familia {familias.get(familia.familiaId)?.name || ''}. Si alguien no vino, tócalo para quitarlo.</p>
-            <Familia p={familia} m={m} />
+            <Familia p={familia} m={m} conTipo sinTipo={sinTipo} />
             <button type="button" className="btn primary" onClick={() => { setFamilia(null); setBuscar(''); }}>Listo</button>
           </div>
         </div>
