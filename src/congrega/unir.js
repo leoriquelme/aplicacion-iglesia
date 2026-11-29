@@ -42,7 +42,7 @@ export function personaUnida(queda, otra) {
   return out;
 }
 
-export const TIPOS_ASISTENCIA = [['regular', 'Regular'], ['visita', 'Visita'], ['colaborador', 'Colaborador']];
+export const TIPOS_ASISTENCIA = [['regular', 'Asistencia'], ['colaborador', 'Voluntario'], ['visita', 'Visita']];
 export const VISITAS_ANTES_DE_REGULAR = 3;
 
 /**

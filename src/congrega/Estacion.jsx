@@ -9,6 +9,7 @@ import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 import { celebraciones, coincide, marcadoDe } from './marcado.js';
 import { Contador, Familia, useEvento } from './Asistencia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
+import { TIPOS_ASISTENCIA } from './unir.js';
 
 export default function Estacion() {
   const ctx = useCongrega();
@@ -42,7 +43,9 @@ export default function Estacion() {
   const q = norm(buscar);
   const base = people.filter((p) => (q ? coincide(p, q, familias) : activo(p) || m.presentes.has(p.key)));
   const nPresentes = base.filter((p) => m.presentes.has(p.key)).length;
-  const lista = base.filter((p) => (filtro === 'presentes' ? m.presentes.has(p.key) : filtro === 'ausentes' ? !m.presentes.has(p.key) : true))
+  const nAyudando = base.filter((p) => m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador').length;
+  const lista = base.filter((p) => (filtro === 'presentes' ? m.presentes.has(p.key) : filtro === 'ausentes' ? !m.presentes.has(p.key)
+    : filtro === 'ayudando' ? m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador' : true))
     .sort((a, b) => norm(nombreDe(a)).localeCompare(norm(nombreDe(b))));
   // Un toque marca a la persona y a toda su familia; después se puede quitar a quien no vino.
   const tocar = (p) => {
@@ -74,7 +77,7 @@ export default function Estacion() {
         <button type="button" className="btn" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Visita</button>
         {document.documentElement.requestFullscreen && <button type="button" className="btn ghost" onClick={pantallaCompleta}>{completa ? 'Salir de pantalla completa' : 'Pantalla completa'}</button>}
         <div className="cg-seg cg-estacion-filtros" role="group" aria-label="Mostrar">
-          {[['todos', 'Todos', base.length], ['ausentes', 'Ausentes', base.length - nPresentes], ['presentes', 'Presentes', nPresentes]].map(([k, l, n]) => (
+          {[['todos', 'Todos', base.length], ['ausentes', 'Ausentes', base.length - nPresentes], ['presentes', 'Presentes', nPresentes], ['ayudando', 'Voluntarios', nAyudando]].map(([k, l, n]) => (
             <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l} <span className="cg-filtro-n">{n}</span></button>
           ))}
         </div>
@@ -93,17 +96,29 @@ export default function Estacion() {
       <div className="cg-estacion-grid">
         {lista.map((p) => {
           const presente = m.presentes.has(p.key);
+          const tipo = presente ? m.tipoDe(p) : '';
+          const ayuda = tipo === 'colaborador';
           const fam = p.familiaId && familias.get(p.familiaId);
           return (
-            <button key={p.key} type="button" className={`cg-tarjeta${presente ? ' presente' : ''}`} aria-pressed={presente} onClick={() => tocar(p)}>
-              <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="xl" />
-              <span className="cg-tarjeta-nombre">{nombreDe(p)}</span>
-              <span className="cg-tarjeta-meta">{presente ? '✓ Presente' : fam ? fam.name : ' '}</span>
-              {fiesta(p).map((f) => <span key={f.tipo} className={`cg-tarjeta-fiesta${f.dias === 0 ? ' hoy' : ''}`}>{f.icono} {f.texto}</span>)}
-            </button>
+            <div key={p.key} className="cg-tarjeta-caja">
+              <button type="button" className={`cg-tarjeta${presente ? ' presente' : ''}${presente && ayuda ? ' ayudando' : ''}`} aria-pressed={presente} onClick={() => tocar(p)}>
+                <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="xl" />
+                <span className="cg-tarjeta-nombre">{nombreDe(p)}</span>
+                <span className="cg-tarjeta-meta">{presente ? (ayuda ? '✓ Presente · voluntario' : '✓ Presente') : fam ? fam.name : ' '}</span>
+                {fiesta(p).map((f) => <span key={f.tipo} className={`cg-tarjeta-fiesta${f.dias === 0 ? ' hoy' : ''}`}>{f.icono} {f.texto}</span>)}
+              </button>
+              {/* Cómo vino hoy: asistencia, voluntario (está sirviendo) o visita. */}
+              {presente && (
+                <div className="cg-seg cg-tipo-estacion" role="group" aria-label={`Cómo vino ${nombreDe(p)}`}>
+                  {TIPOS_ASISTENCIA.map(([k, l]) => (
+                    <button key={k} type="button" aria-pressed={tipo === k} disabled={sinTipo} onClick={() => tipo !== k && m.cambiarTipo(p, k)}>{l}</button>
+                  ))}
+                </div>
+              )}
+            </div>
           );
         })}
-        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : filtro === 'ausentes' && !q ? '¡Llegaron todos!' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
+        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : filtro === 'ausentes' && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como voluntario. Marca presente y toca “Voluntario”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
       </div>
       <div className="cg-barra-final">
         <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Agregar visita</button>
