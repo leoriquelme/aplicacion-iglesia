@@ -146,6 +146,8 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-familia { order: 6; flex: 1 1 100%; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem 0.6rem; border-radius: 12px; background: var(--surface-2, var(--chorus-bg)); }
 .cg-familiar { display: flex; align-items: center; gap: 0.6rem; min-height: 2.8rem; }
 .cg-familiar.presente .cg-grow { font-weight: 600; }
+.cg-familiar-caja { display: flex; flex-direction: column; gap: 0.3rem; }
+.cg-familiar-caja + .cg-familiar-caja { padding-top: 0.35rem; border-top: 1px solid var(--border); }
 .cg-check.chico { width: 2.4rem; height: 2.4rem; }
 .cg-check.chico svg { width: 1.2rem; height: 1.2rem; }
 .cg-resumen .datos-grid { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
