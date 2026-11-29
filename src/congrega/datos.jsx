@@ -132,7 +132,7 @@ export function CongregaProvider({ children }) {
   const registrarVisita = useCallback(async ({ nombre, apellido }, event) => {
     const r = doc(collection(db, 'churches', churchId, 'people'));
     await setDoc(r, {
-      name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador', tipo: 'Visita',
+      name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador',
       creadoEn: Date.now(), creadoPor: myUid, primeraVisita: event?.date || '',
     });
     await setDoc(ref('estadoPersonas', r.id), { miembro: false, estado: 'activo' });
