@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { fechaCorta, todayISO, formatLong, sortEvents } from '../lib/dates.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 import { TIPOS_ASISTENCIA } from './unir.js';
-import { coincide, marcadoDe } from './marcado.js';
+import { coincide, marcadoDe, mensajeErrorGuardado } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
 import { etiquetaTipo, tipoEvento } from './eventos.js';
@@ -199,7 +199,7 @@ export function RevisarAsistencia() {
             <form className="card cg-stack" onSubmit={async (e) => {
               e.preventDefault();
               if (!visita.nombre.trim()) return;
-              try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch { setError('No se pudo registrar la visita.'); }
+              try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch (error) { setError(mensajeErrorGuardado(error, 'registrar la visita')); }
             }}>
               <strong>Visita nueva</strong>
               <div className="cg-row">
