@@ -101,6 +101,13 @@ service cloud.firestore {
     function validName(n) { return n is string && n.size() > 0 && n.size() <= 60; }
     function shortText(t, max) { return t is string && t.size() <= max; }
     function noPublicStatus(d) { return !d.keys().hasAny(['miembro', 'estado', 'motivoInactivo', 'fechaInactivo', 'tipo']); }
+    // Al actualizar: no se agregan ni cambian esos campos en la ficha visible (sí se pueden quitar).
+    // Así se puede seguir editando una ficha antigua que todavía los trae, y al guardarla queda limpia.
+    function sinEstadoNuevo() {
+      let a = request.resource.data.diff(resource.data);
+      return !a.addedKeys().hasAny(['miembro', 'estado', 'motivoInactivo', 'fechaInactivo', 'tipo'])
+        && !a.changedKeys().hasAny(['miembro', 'estado', 'motivoInactivo', 'fechaInactivo', 'tipo']);
+    }
     function validPrivateStatus(d) {
       return d.keys().hasOnly(['miembro', 'estado', 'motivoInactivo', 'fechaInactivo'])
         && (!('miembro' in d) || d.miembro is bool)
@@ -338,13 +345,13 @@ service cloud.firestore {
           && validName(request.resource.data.name) && request.resource.data.get('role', 'colaborador') == 'colaborador';
         // El Administrador puede cambiar cualquier ficha (por ejemplo, quitar una foto inapropiada).
         // El Administrativo de asistencia corrige el tipo de asistencia y el rango de edad (sugerencias del Inicio).
-        allow update: if (isAdmin(c) && noPublicStatus(request.resource.data) && photoOk(request.resource.data))
-          || (isAsisAdmin(c) && noPublicStatus(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rangoEdad', 'esNino'])
+        allow update: if (isAdmin(c) && sinEstadoNuevo() && photoOk(request.resource.data))
+          || (isAsisAdmin(c) && sinEstadoNuevo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rangoEdad', 'esNino'])
               && request.resource.data.get('tipo', '') in ['', 'Activo', 'Regular', 'Ocasional', 'Visita']
               && shortText(request.resource.data.get('rangoEdad', ''), 20)
               && request.resource.data.get('esNino', false) is bool)
           // Cada uno actualiza su "última vez", su nombre, sus equipos y su foto.
-          || (isMember(c) && key == request.auth.uid && noPublicStatus(request.resource.data)
+          || (isMember(c) && key == request.auth.uid && sinEstadoNuevo()
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen', 'name', 'teams', 'photo', 'birthday', 'aniversarioMD'])
               && photoOk(request.resource.data) && birthdayOk(request.resource.data)
               && (!('aniversarioMD' in request.resource.data) || request.resource.data.aniversarioMD == null
