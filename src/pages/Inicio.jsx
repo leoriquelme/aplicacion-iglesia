@@ -52,9 +52,6 @@ export default function Inicio() {
         </section>
       )}
 
-      {/* Música de la iglesia: las canciones del próximo culto, para escucharlas en la semana */}
-      {mode === 'cloud' && <MusicaCard />}
-
       {/* Equipo de estación: invitación, ofrecerse para tomar asistencia o aprobar ofrecimientos */}
       <AvisosEstacion />
 
@@ -90,6 +87,9 @@ export default function Inicio() {
       )}
 
       <Cumpleanos />
+
+      {/* Música de la iglesia: las canciones del próximo culto, para escucharlas en la semana */}
+      {mode === 'cloud' && <MusicaCard />}
 
       <Consejos />
 
