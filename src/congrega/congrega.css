@@ -160,6 +160,11 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-estacion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr)); gap: 0.8rem; }
 .cg-tarjeta { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0.6rem; border-radius: 18px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-align: center; min-height: 11rem; }
 .cg-tarjeta:active { transform: scale(0.98); }
+.cg-tarjeta-caja { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.cg-tarjeta-caja > .cg-tarjeta { flex: 1; }
+.cg-tarjeta.ayudando { border-color: var(--primary); }
+.cg-tipo-estacion { display: flex; width: 100%; }
+.cg-tipo-estacion button { flex: 1; min-width: 0; padding-inline: 0.2rem; font-size: 0.85rem; }
 .cg-tarjeta.presente { border-color: var(--cg-ok); background: var(--cg-ok-soft); }
 .cg-tarjeta-nombre { font-weight: 700; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .cg-tarjeta-meta { font-size: 0.85rem; color: var(--muted); }

@@ -26,7 +26,7 @@ export function Contador({ m }) {
   const n = m.presentes.size;
   return (
     <div className="cg-contador" aria-live="polite">{n}
-      <small>{n === 1 ? 'presente' : 'presentes'}{m.cuenta.colaborador ? ` · ${plural(m.cuenta.colaborador, 'colaborador', 'colaboradores')}` : ''}{m.cuenta.visita ? ` · ${plural(m.cuenta.visita, 'visita', 'visitas')}` : ''}</small>
+      <small>{n === 1 ? 'presente' : 'presentes'}{m.cuenta.colaborador ? ` · ${plural(m.cuenta.colaborador, 'voluntario', 'voluntarios')}` : ''}{m.cuenta.visita ? ` · ${plural(m.cuenta.visita, 'visita', 'visitas')}` : ''}</small>
     </div>
   );
 }
