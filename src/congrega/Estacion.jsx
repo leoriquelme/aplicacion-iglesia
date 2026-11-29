@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fechaCorta, formatLong, todayISO } from '../lib/dates.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
-import { celebraciones, coincide, marcadoDe } from './marcado.js';
+import { celebraciones, coincide, marcadoDe, mensajeErrorGuardado } from './marcado.js';
 import { Contador, Familia, useEvento } from './Asistencia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 
@@ -129,7 +129,7 @@ export default function Estacion() {
           <form className="modal cg-stack cg-estacion-modal" onSubmit={async (e) => {
             e.preventDefault();
             if (!visita.nombre.trim()) return;
-            try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch { setError('No se pudo registrar la visita.'); }
+            try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch (error) { setError(mensajeErrorGuardado(error, 'registrar la visita')); }
           }}>
             <h2>¡Bienvenido!</h2>
             <input autoFocus placeholder="Nombre" value={visita.nombre} onChange={(e) => setVisita({ ...visita, nombre: e.target.value })} />
