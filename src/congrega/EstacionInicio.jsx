@@ -44,24 +44,41 @@ export default function EstacionInicio() {
   );
 }
 
-/** Administrador / Administrativo: elegir cualquier evento reciente o de hoy e iniciar. */
+/**
+ * Administrador / Administrativo: los servicios de hoy (normalmente 1 o 2) como botones grandes, un toque y empieza.
+ * Otro día (para completar uno pasado) queda escondido en "Otro evento".
+ */
 function IniciarAdmin({ events, hoy, iniciar, saveEvent }) {
   const lista = useMemo(() => sortEvents(events.filter((e) => e.date && e.date <= hoy), -1).slice(0, 20), [events, hoy]);
-  const deHoy = events.filter((e) => e.date === hoy);
+  const deHoy = useMemo(() => sortEvents(events.filter((e) => e.date === hoy)), [events, hoy]);
+  const anteriores = lista.filter((e) => e.date !== hoy);
   const [id, setId] = useState('');
-  const ev = events.find((e) => e.id === id) || deHoy[0] || lista[0];
+  const otro = anteriores.find((e) => e.id === id) || anteriores[0];
   return (
     <section className="card cg-stack cg-iniciar">
       <h2>Iniciar estación</h2>
+      {deHoy.length ? (
+        <div className="cg-stack">
+          <p className="muted">Servicios de hoy. Toca uno para empezar a marcar.</p>
+          {deHoy.map((e) => (
+            <button key={e.id} type="button" className="btn primary cg-boton-iniciar cg-boton-servicio" onClick={() => iniciar(e)}>
+              ▶ {e.name || 'Servicio'}{e.time ? <span className="cg-boton-hora"> · {e.time}</span> : ''}
+            </button>
+          ))}
+        </div>
+      ) : <p className="muted">Hoy no hay servicios. Abre uno con “+ Abrir evento”.</p>}
       <AbrirEvento saveEvent={saveEvent} onCreado={setId} />
-      {ev ? (
-        <>
-          <select value={ev.id} onChange={(e) => setId(e.target.value)} aria-label="Evento">
-            {[...(deHoy.some((e) => e.id === ev.id) || lista.some((e) => e.id === ev.id) ? [] : [ev]), ...deHoy, ...lista.filter((e) => e.date !== hoy)].map((e) => <option key={e.id} value={e.id}>{fechaCorta(e.date)} · {e.name || 'Evento'}</option>)}
-          </select>
-          <button type="button" className="btn primary cg-boton-iniciar" onClick={() => iniciar(ev)}>▶ Iniciar</button>
-        </>
-      ) : <p className="muted">Todavía no hay eventos.</p>}
+      {otro && (
+        <details className="cg-otro-evento">
+          <summary>Otro evento (días anteriores)</summary>
+          <div className="cg-stack">
+            <select value={otro.id} onChange={(e) => setId(e.target.value)} aria-label="Evento">
+              {anteriores.map((e) => <option key={e.id} value={e.id}>{fechaCorta(e.date)} · {e.name || 'Evento'}</option>)}
+            </select>
+            <button type="button" className="btn" onClick={() => iniciar(otro)}>▶ Iniciar este</button>
+          </div>
+        </details>
+      )}
     </section>
   );
 }
