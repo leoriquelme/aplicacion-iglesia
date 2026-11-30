@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorDe, grupoDe, historial, iniciales, inscritosPorGrupo, participationId, personasParaProponer } from './participacion.js';
+import { colorDe, degradeDe, grupoDe, historial, iniciales, inscritosPorGrupo, participationId, personasParaProponer } from './participacion.js';
 
 const now = new Date(2026, 10, 19, 12, 0);
 const events = [
@@ -114,5 +114,12 @@ describe('personasParaProponer', () => {
     expect(sugeridos).toEqual([]);
     expect(resto.map((p) => p.name)).toEqual(['Andrés Escárate']);
     expect(personasParaProponer(people, parts, [], 'MUÑ').sugeridos.map((p) => p.key)).toEqual(['b']);
+  });
+});
+
+describe('degradeDe', () => {
+  it('da siempre el mismo degradado para la misma persona', () => {
+    expect(degradeDe('ana')).toBe(degradeDe('ana'));
+    expect(degradeDe('ana')).toMatch(/^linear-gradient\(160deg, #[0-9a-f]{6}, #[0-9a-f]{6}\)$/);
   });
 });

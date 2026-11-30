@@ -15,7 +15,7 @@
   --muted: #586181;
   --border: rgba(18, 26, 51, 0.1);
   --primary: #2d58e6;
-  --primary-2: #5a82ff;
+  --primary-2: #4a72f4;
   --primary-soft: rgba(45, 88, 230, 0.11);
   --primary-text: #ffffff;
   --ok: #128a5e;
@@ -25,7 +25,7 @@
   /* Colores de cada app (también se usan como luces del fondo) */
   --t-adora: #f0a030;   --t-adora-2: #f7c55a;
   --t-congrega: #e9506c; --t-congrega-2: #f68a6e;
-  --t-asis: #13a571;    --t-asis-2: #45cf9c;
+  --t-asis: #0b8a5d;    --t-asis-2: #1aa673;
 
   /* Vidrio */
   --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7));
@@ -268,3 +268,260 @@ main.content { animation: entrar 380ms var(--suave) both; }
 /* Nombre de la iglesia arriba: si no cabe, termina en "…" */
 .topbar .church-chip { display: block; max-width: 11rem; line-height: 1.9; }
 .topbar .church-chip > * { vertical-align: -0.2em; margin-right: 0.3rem; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   Resto de la app: el mismo vidrio en todas las pantallas
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* Tonos de apoyo (antes pastel): ahora son luces del mismo vitral */
+:root {
+  --lila-bg: rgba(45, 88, 230, 0.1);    --lila-fg: #2d58e6;
+  --menta-bg: rgba(19, 165, 113, 0.12); --menta-fg: #0f8a5e;
+  --durazno-bg: rgba(240, 160, 48, 0.16); --durazno-fg: #b4650a;
+  --cielo-bg: rgba(40, 150, 220, 0.12); --cielo-fg: #1a73b8;
+  --rosa-bg: rgba(233, 80, 108, 0.12);  --rosa-fg: #c63554;
+  --limon-bg: rgba(220, 180, 40, 0.16); --limon-fg: #8a6a00;
+  --chorus-bg: rgba(18, 26, 51, 0.05);
+  --campo: rgba(255, 255, 255, 0.72);
+}
+:root[data-theme='oscuro'] {
+  --lila-bg: rgba(134, 162, 255, 0.16);  --lila-fg: #a9bdff;
+  --menta-bg: rgba(82, 214, 162, 0.14);  --menta-fg: #7fe3bb;
+  --durazno-bg: rgba(247, 180, 80, 0.15); --durazno-fg: #ffc979;
+  --cielo-bg: rgba(90, 180, 245, 0.15);  --cielo-fg: #9fd2ff;
+  --rosa-bg: rgba(255, 120, 150, 0.15);  --rosa-fg: #ffadc0;
+  --limon-bg: rgba(240, 210, 90, 0.14);  --limon-fg: #f0d77a;
+  --chorus-bg: rgba(255, 255, 255, 0.06);
+  --campo: rgba(255, 255, 255, 0.06);
+}
+
+/* Todo lo que es una tarjeta o fila suelta usa el mismo vidrio */
+.song-row, .song-tile, .setlist-item, .order-panel, .grupo-filas, .bloque-evento, .cg .cg-tarjeta-evento {
+  background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+}
+:root[data-theme='oscuro'] :is(.song-row, .song-tile, .setlist-item, .order-panel) { border-color: var(--glass-edge); }
+.song-row, .bloque-evento, .event-card, .cg .cg-tarjeta-evento, a.dato {
+  transition: transform 460ms var(--resorte), box-shadow 240ms ease;
+}
+.song-row:active, .bloque-evento:active, a.dato:active, .cg .cg-tarjeta-evento:active { transform: scale(0.98); transition-duration: 90ms; }
+@media (hover: hover) {
+  .song-row:hover, .song-tile:hover, .bloque-evento:hover, .cg .cg-tarjeta-evento:hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-up); border-color: var(--glass-edge); }
+}
+
+/* Luz de color en la esquina de una tarjeta: --tinte decide el color */
+.dato, .cg-stat, .perfil-resumen, .iglesia-tarjeta, .bloque-evento.proximo, .bloque-iglesia {
+  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte, var(--primary)) 20%, transparent), transparent 62%), var(--glass);
+  border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+}
+.datos-grid .dato { box-shadow: var(--glass-shadow); }
+.datos-grid .dato:nth-child(1) { --tinte: var(--primary); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 20%, transparent), transparent 62%), var(--glass); }
+.datos-grid .dato:nth-child(2) { --tinte: var(--t-asis); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 20%, transparent), transparent 62%), var(--glass); }
+.datos-grid .dato:nth-child(3) { --tinte: var(--t-adora); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 22%, transparent), transparent 62%), var(--glass); }
+.datos-grid .dato:nth-child(4) { --tinte: var(--t-congrega); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 18%, transparent), transparent 62%), var(--glass); }
+.datos-grid .dato strong, .cg-stat b { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.datos-grid .dato:nth-child(1) strong { color: var(--lila-fg); }
+.datos-grid .dato:nth-child(2) strong { color: var(--menta-fg); }
+.datos-grid .dato:nth-child(3) strong { color: var(--durazno-fg); }
+.datos-grid .dato:nth-child(4) strong { color: var(--rosa-fg); }
+.perfil-resumen { --tinte: var(--primary); border-radius: 26px; }
+.perfil-resumen .role-pill { background: var(--primary-soft); color: var(--primary); }
+.iglesia-tarjeta { --tinte: var(--t-asis); }
+.iglesia-tarjeta .muted { color: var(--muted); }
+.bloque-evento.proximo { --tinte: var(--t-adora); box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-adora) 45%, transparent); }
+:root[data-theme='oscuro'] .bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-adora) 55%, transparent); }
+
+/* Íconos cuadrados con degradado y trazo blanco, como en los ajustes del teléfono */
+.bloque-icono, .logo-tarjeta:not(img), .bloque-musica-icono {
+  color: #fff; border-radius: 14px;
+  background: linear-gradient(155deg, var(--primary-2), var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 18px -8px var(--primary);
+}
+.grupo-filas .fila-label > .icon {
+  border-radius: 9px; color: #fff; stroke-width: 2.1;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--p-c, var(--primary)) 72%, #fff), var(--p-c, var(--primary)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.grupo-filas > :nth-child(6n+1) { --p-c: #2d58e6; }
+.grupo-filas > :nth-child(6n+2) { --p-c: #13a571; }
+.grupo-filas > :nth-child(6n+3) { --p-c: #ea8a1a; }
+.grupo-filas > :nth-child(6n+4) { --p-c: #1a8fd8; }
+.grupo-filas > :nth-child(6n+5) { --p-c: #e9506c; }
+.grupo-filas > :nth-child(6n+6) { --p-c: #8a63e0; }
+.fila-abre > summary .fila-label > .icon { background: linear-gradient(155deg, color-mix(in srgb, var(--p-c, var(--primary)) 72%, #fff), var(--p-c, var(--primary))); color: #fff; }
+.grupo-filas .fila { transition: background-color 160ms ease; }
+.grupo-filas .fila:active { background: var(--chorus-bg); }
+
+/* Insignias */
+.badge, .badge-dorado { background: var(--durazno-bg); color: var(--durazno-fg); font-weight: 700; }
+.role-pill, .role-pill.role-admin { background: var(--primary-soft); color: var(--primary); }
+.role-pill.role-director { background: var(--cielo-bg); color: var(--cielo-fg); }
+
+/* Círculos con iniciales: borde de luz */
+.avatar { border-color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18); letter-spacing: 0.01em; }
+:root[data-theme='oscuro'] .avatar { border-color: rgba(255, 255, 255, 0.14); }
+.avatar-xl { box-shadow: 0 12px 26px -12px rgba(18, 26, 51, 0.45); }
+
+/* Campos de texto */
+input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea,
+.cg input:not([type='checkbox']):not([type='radio']), .cg select, .cg textarea {
+  background: var(--campo); color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px;
+  min-height: 2.9rem; padding: 0.6rem 0.85rem; font-size: 1rem;
+  box-shadow: inset 0 1px 2px rgba(18, 26, 51, 0.05);
+  transition: border-color 160ms ease, box-shadow 200ms ease, background-color 160ms ease;
+}
+textarea, .cg textarea { min-height: 5.5rem; }
+input:focus, select:focus, textarea:focus,
+.cg input:focus, .cg select:focus, .cg textarea:focus {
+  outline: none; border-color: var(--primary); background: var(--surface);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+.search { border-radius: 18px; min-height: 3.2rem; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); }
+
+/* Interruptores y deslizador */
+input[type='range'] { accent-color: var(--primary); }
+
+/* Fichas para filtrar (Todos, Miembros…), tipos de evento y Agenda */
+.cg .cg-tag, .filtro-chip, .cg .cg-tipos-evento button, .cg-chip {
+  border: 1px solid var(--glass-edge); background: var(--glass); color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 0.5px var(--glass-line), 0 1px 2px rgba(18, 26, 51, 0.06);
+  border-radius: 999px; font-weight: 600; min-height: 2.3rem; padding: 0.35rem 0.9rem;
+  transition: transform 420ms var(--resorte), background-color 180ms ease, color 180ms ease;
+}
+:root[data-theme='oscuro'] :is(.cg .cg-tag, .filtro-chip, .cg .cg-tipos-evento button) { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.cg .cg-tag[aria-pressed='true'], .filtro-chip.activo, .cg .cg-tipos-evento button[aria-pressed='true'] {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(180deg, var(--primary-2), var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -6px var(--primary);
+}
+:root[data-theme='oscuro'] :is(.cg .cg-tag[aria-pressed='true'], .filtro-chip.activo, .cg .cg-tipos-evento button[aria-pressed='true']) { color: var(--primary-text); }
+
+/* Control segmentado: un riel y una pastilla blanca que marca lo elegido */
+.cg .cg-seg {
+  display: inline-flex; gap: 2px; padding: 3px; border: 0; border-radius: 14px; overflow: visible;
+  background: rgba(18, 26, 51, 0.07);
+}
+:root[data-theme='oscuro'] .cg .cg-seg { background: rgba(255, 255, 255, 0.07); }
+.cg .cg-seg button {
+  background: transparent; color: var(--muted); border: 0; border-radius: 11px; min-height: 2.4rem;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 420ms var(--resorte);
+}
+.cg .cg-seg button[aria-pressed='true'] {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(18, 26, 51, 0.12), 0 3px 10px -4px rgba(18, 26, 51, 0.2);
+}
+:root[data-theme='oscuro'] .cg .cg-seg button[aria-pressed='true'] { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+
+/* Listas de Congrega */
+.cg .cg-rec { border-radius: 16px; }
+.cg .cg-aviso { border-radius: 16px; background: var(--durazno-bg); }
+.cg .cg-aviso.info { background: var(--primary-soft); }
+.cg .cg-aviso.ok { background: var(--menta-bg); color: var(--menta-fg); }
+
+/* Ventanas: vidrio sobre fondo desenfocado, aparecen con un pequeño salto */
+.modal-fondo {
+  background: rgba(10, 14, 30, 0.38);
+  -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+  animation: aparecer 200ms ease-out;
+}
+.modal {
+  background: var(--glass-solid); color: var(--text);
+  border: 1px solid var(--glass-edge); border-radius: 28px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 30px 70px -20px rgba(10, 14, 30, 0.55);
+  animation: modal-entra 380ms var(--resorte) both;
+}
+@keyframes modal-entra { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+.toast {
+  border-radius: 18px; padding: 0.7rem 1.1rem; font-weight: 600;
+  box-shadow: 0 18px 40px -14px rgba(10, 14, 30, 0.5);
+  animation: modal-entra 380ms var(--resorte) both;
+}
+
+/* Barra "en vivo" y avisos de arriba: vidrio */
+.en-vivo-barra { background: var(--glass-chrome); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-bottom: 0.5px solid var(--glass-line); }
+
+/* Pantalla de bienvenida */
+.welcome-card { border-radius: 30px; box-shadow: var(--glass-shadow-up); animation: subir 560ms var(--suave) both; }
+.google-btn { background: var(--surface); }
+
+/* ── Tomar asistencia: la pantalla del domingo ─────────────────────────── */
+.cg .cg-estacion { background: transparent; }
+.cg .cg-estacion-buscar {
+  background: var(--glass-chrome);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  margin: 0 -1rem; padding: 0.6rem 1rem;
+  box-shadow: 0 0.5px 0 var(--glass-line);
+}
+.cg .cg-estacion-buscar input { font-size: 1.25rem; min-height: 3.4rem; border-radius: 18px; background: var(--surface); }
+.cg .cg-estacion-filtros { display: flex; }
+.cg .cg-estacion-filtros button { flex: 1 1 0; min-width: 0; font-size: 0.95rem; padding: 0.45rem 0.2rem; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.cg .cg-estacion-filtros .cg-filtro-n { margin: 0; font-size: 1.1rem; font-weight: 800; opacity: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.cg .cg-estacion-filtros button:not([aria-pressed='true']) .cg-filtro-n { color: var(--muted); }
+.cg .cg-tarjeta {
+  position: relative; border: 1px solid var(--glass-edge); border-radius: 24px;
+  background: var(--glass); box-shadow: var(--glass-shadow);
+  transition: transform 460ms var(--resorte), background-color 220ms ease, box-shadow 220ms ease;
+}
+.cg .cg-tarjeta:active { transform: scale(0.95); transition-duration: 90ms; }
+.cg .cg-tarjeta .avatar-xl { transition: transform 460ms var(--resorte); }
+.cg .cg-tarjeta.presente {
+  border-color: color-mix(in srgb, var(--t-asis) 40%, transparent);
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--t-asis) 24%, transparent), transparent 70%), var(--glass);
+  box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-asis) 55%, transparent);
+  animation: presente 520ms var(--resorte);
+}
+.cg .cg-tarjeta.presente.ayudando {
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%), var(--glass);
+  box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+/* Visto bueno verde arriba a la derecha */
+.cg .cg-tarjeta.presente::after {
+  content: ''; position: absolute; top: 0.6rem; right: 0.6rem; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: linear-gradient(160deg, var(--t-asis-2), var(--t-asis)) center / 100% no-repeat;
+  box-shadow: 0 4px 10px -3px var(--t-asis), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: visto 460ms var(--resorte) both;
+}
+.cg .cg-tarjeta.presente::before {
+  content: ''; position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; width: 1.6rem; height: 1.6rem;
+  background: center / 62% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  animation: visto 460ms var(--resorte) both;
+}
+.cg .cg-tarjeta.presente.ayudando::after { background: linear-gradient(160deg, var(--primary-2), var(--primary)); box-shadow: 0 4px 10px -3px var(--primary); }
+@keyframes presente { 0% { transform: scale(0.95); } 55% { transform: scale(1.03); } 100% { transform: none; } }
+@keyframes visto { from { opacity: 0; transform: scale(0.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.cg .cg-tarjeta.presente .cg-tarjeta-meta { color: var(--ok); }
+.cg .cg-tarjeta.presente.ayudando .cg-tarjeta-meta { color: var(--primary); }
+.cg .cg-tarjeta-nombre { font-weight: 750; letter-spacing: -0.01em; }
+/* Asistencia / Voluntario / Visita bajo cada tarjeta: que quepan las tres palabras */
+.cg .cg-tipo-estacion { display: flex; width: 100%; }
+.cg .cg-tipo-estacion button { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; min-height: 2.3rem; font-size: 0.78rem; letter-spacing: -0.015em; }
+.cg .cg-tipo-estacion button[aria-pressed='true'] { color: var(--text); }
+.cg .cg-barra-final .btn { min-height: 3.4rem; font-size: 1.08rem; box-shadow: var(--glass-shadow-up); }
+.cg .cg-barra-final .cg-agregar-visita { background: var(--glass-chrome); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.cg .cg-barra-final .btn.primary { background: linear-gradient(180deg, var(--t-asis-2), var(--t-asis)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 30px -10px var(--t-asis); }
+.cg .cg-fiesta, .cg .cg-tarjeta-fiesta { background: var(--glass); border: 1px solid var(--glass-edge); }
+.cg .cg-fiesta.hoy, .cg .cg-tarjeta-fiesta.hoy { background: var(--durazno-bg); border-color: color-mix(in srgb, var(--t-adora) 50%, transparent); color: var(--durazno-fg); }
+
+/* Botones de los servicios de hoy (Asistencia → Hoy): grandes y verdes, como la app */
+.cg .cg-boton-servicio.primary { background: linear-gradient(180deg, var(--t-asis-2), var(--t-asis)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 26px -10px var(--t-asis); min-height: 3.8rem; border-radius: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal, .toast, .welcome-card, .cg .cg-tarjeta.presente, .cg .cg-tarjeta.presente::after, .cg .cg-tarjeta.presente::before { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .modal-fondo, .en-vivo-barra, .cg .cg-estacion-buscar, .cg .cg-barra-final .cg-agregar-visita { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cg .cg-estacion-buscar { background: var(--bg); }
+}
+
+/* Selectores dentro de una fila de Ajustes: sin caja, como texto que se toca */
+.grupo-filas .fila select { background: transparent; border-color: transparent; box-shadow: none; min-height: 2.4rem; padding-right: 0.4rem; }
+.grupo-filas .fila select:focus { box-shadow: 0 0 0 4px var(--primary-soft); }
+
+/* Imprimir: sin luces ni vidrio */
+@media print {
+  body::before { display: none; }
+  html, body { background: #fff; }
+  .card, .grupo-filas { background: #fff; box-shadow: none; border-color: #ddd; }
+}

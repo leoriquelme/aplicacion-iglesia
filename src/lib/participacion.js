@@ -85,6 +85,19 @@ export function colorDe(key = '') {
   return `hsl(${h} 55% 45%)`;
 }
 
+// Ocho degradados que combinan con el diseño (vitral): cada persona siempre tiene el mismo.
+const DEGRADES = [
+  ['#5a82ff', '#2d58e6'], ['#2fc2b4', '#0f8f8a'], ['#3fcf8e', '#12925f'], ['#f5b544', '#d4810f'],
+  ['#f78a6b', '#d9553a'], ['#f27396', '#c8385f'], ['#a184f5', '#6c4fd6'], ['#4cb4f5', '#1a7fc4'],
+];
+/** Círculo con iniciales: degradado con luz arriba, elegido por el nombre o la clave. */
+export function degradeDe(key = '') {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const [a, b] = DEGRADES[h % DEGRADES.length];
+  return `linear-gradient(160deg, ${a}, ${b})`;
+}
+
 /**
  * Lista para "Proponer a alguien": quita a los ya inscritos o propuestos, filtra por nombre
  * (sin importar tildes ni mayúsculas) y separa en dos grupos, cada uno en orden alfabético:
