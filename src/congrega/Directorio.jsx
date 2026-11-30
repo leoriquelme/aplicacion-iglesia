@@ -1,4 +1,5 @@
-// Directorio de hermanos: solo quienes aceptaron aparecer (en Mi ficha), con su celular y correo.
+// Hermanos: todos los de la iglesia con su nombre y foto (como People de Planning Center).
+// El celular y el correo solo de quienes aceptaron aparecer en el directorio (en Mi ficha). Es voluntario.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
@@ -8,19 +9,22 @@ import { linkWhatsApp, numeroWhatsApp } from '../lib/saludos.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 
 export default function Directorio() {
-  const { churchId, people, familias, myUid } = useCongrega();
+  const { churchId, people, familias, myUid, verPrivado } = useCongrega();
   const dir = useDirectorio(churchId);
   const [q, setQ] = useState('');
-  const lista = people.filter((p) => dir.has(p.key) && activo(p) && norm(nombreDe(p)).includes(norm(q.trim())))
+  // El hermano no ve quién está inactivo o falleció (es dato privado): por eso le mostramos a quienes usan la app
+  // y a quienes compartieron su contacto. El Pastor y el Administrador ven a todos los activos.
+  const visible = (p) => (verPrivado ? activo(p) : Boolean(p.uid) || dir.has(p.key));
+  const lista = people.filter((p) => visible(p) && !p.ejemplo && norm(nombreDe(p)).includes(norm(q.trim())))
     .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
   return (
     <div className="cg-stack">
-      <div className="page-head"><div><h1>Directorio</h1><p className="muted">Hermanos que decidieron compartir su contacto</p></div></div>
-      {!dir.has(myUid) && <div className="card small">¿Quieres aparecer? Actívalo en <Link to="/congrega/mificha">Mi ficha</Link>. Es voluntario.</div>}
-      {dir.size > 6 && <input type="search" placeholder="Buscar por nombre" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar en el directorio" />}
-      {!lista.length && <div className="card muted">{q ? 'Nadie con ese nombre.' : 'Todavía nadie aparece en el directorio.'}</div>}
+      <div className="page-head"><div><h1>Hermanos</h1><p className="muted">{lista.length} en la iglesia. El celular aparece solo si la persona decidió compartirlo.</p></div></div>
+      {!dir.has(myUid) && <div className="card small">¿Quieres que los hermanos vean tu celular? Actívalo en <Link to="/congrega/mificha">Mi ficha</Link>. Es voluntario.</div>}
+      {people.length > 6 && <input type="search" placeholder="Buscar por nombre" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar en el directorio" />}
+      {!lista.length && <div className="card muted">{q ? 'Nadie con ese nombre.' : 'Todavía no hay hermanos.'}</div>}
       {lista.map((p) => {
-        const c = dir.get(p.key);
+        const c = dir.get(p.key) || {};
         const fam = p.familiaId && familias.get(p.familiaId);
         return (
           <article key={p.key} className="card cg-item directorio-item">

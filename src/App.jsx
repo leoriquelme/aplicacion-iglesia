@@ -81,6 +81,7 @@ const TABS = [
 const TABS_CONGREGA = [
   { id: 'inicio', to: '/congrega', label: 'Inicio', icon: 'home', end: true },
   { id: 'personas', to: '/congrega/personas', label: 'Personas', icon: 'users' },
+  { id: 'hermanos', to: '/congrega/directorio', label: 'Hermanos', icon: 'users' },
   { id: 'agenda', to: '/congrega/agenda', label: 'Agenda', icon: 'calendar' },
   { id: 'oracion', to: '/congrega/oracion', label: 'Oración', icon: 'pray' },
   { id: 'mificha', to: '/congrega/mificha', label: 'Mi ficha', icon: 'user' },
@@ -147,7 +148,7 @@ export default function App() {
     <div className="app">
       {!presenting && (
         <header className="topbar">
-          <Link className="brand" to="/iglesia" title="Volver a la iglesia y cambiar de app"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="brand-context">{enAsistencia ? 'Asistencia' : enCongrega ? 'Congrega' : enApps ? 'Iglesia' : 'Adora'}</span><span className="beta-pill">{APP_ETAPA}</span><span className="brand-cambiar" aria-hidden="true">▾</span></Link>
+          <Link className="brand" to="/iglesia" title="Volver a la iglesia y cambiar de app"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="brand-context">{enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Tu iglesia') : 'Adora'}</span><span className="beta-pill">{APP_ETAPA}</span><span className="brand-cambiar" aria-hidden="true">▾</span></Link>
           {!enApps && (!enCongrega || (mode === 'cloud' && church)) && <nav className="tabs">
             {tabs.map((t) => (
               <NavLink

@@ -497,6 +497,20 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await updateDoc(doc(ana(), 'churches', C, 'members', 'beto'), { perfiles: ['pastor'] });
     await assertSucceeds(getDocs(collection(beto(), 'churches', C, 'notas')));
   });
+  it('equipo de asistencia: cualquiera pide entrar; el Administrador acepta', async () => {
+    const juan = () => cuenta('juan');
+    const pedir = (db, estado = 'solicitud', por = 'juan') => setDoc(doc(db, 'churches', C, 'equipoEstacion', 'juan'), { estado, por, at: 1, nombre: 'Juan' });
+    await assertFails(pedir(juan(), 'aceptado'));
+    await assertFails(pedir(juan(), 'invitado'));
+    await assertSucceeds(pedir(juan()));
+    // La solicitud no da permiso para marcar.
+    await assertFails(marca(juan(), 'juan'));
+    // No se puede aceptar solo.
+    await assertFails(updateDoc(doc(juan(), 'churches', C, 'equipoEstacion', 'juan'), { estado: 'aceptado', at: 2 }));
+    await assertSucceeds(updateDoc(doc(ana(), 'churches', C, 'equipoEstacion', 'juan'), { estado: 'aceptado', at: 2, por: 'ana' }));
+    // Cancelar o rechazar: borrarla.
+    await assertSucceeds(deleteDoc(doc(juan(), 'churches', C, 'equipoEstacion', 'juan')));
+  });
   it('el Pastor corrige nombre, foto, familia y estado; el hermano no', async () => {
     await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'churches', C, 'people', 'p1'), { name: 'Pedro', uid: '', role: 'colaborador' }));
     const juan = () => cuenta('juan');

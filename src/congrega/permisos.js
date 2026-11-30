@@ -74,7 +74,7 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
 export function pestanasCongrega(p) {
   const t = ['inicio']; // quien no ve personas tiene el Inicio del hermano
   if (p.verPersonas) t.push('personas');
-  else t.push('agenda', 'oracion', 'mificha');
+  else t.push('hermanos', 'oracion', 'mificha'); // la agenda se abre desde el Inicio
   t.push('ajustes');
   return t;
 }
@@ -85,7 +85,7 @@ export function pestanasCongrega(p) {
  * Sin acceso (ni marca ni invitado) → lista vacía.
  */
 export function pestanasAsistencia(p, miEquipo) {
-  if (!p.marca && !miEquipo) return [];
+  if (!p.marca && miEquipo !== 'invitado' && miEquipo !== 'aceptado') return []; // 'solicitud' aún no entra
   const t = ['hoy'];
   if (p.asisAdmin || miEquipo === 'aceptado') t.push('turnos');
   if (p.asisAdmin) t.push('eventos');

@@ -435,9 +435,17 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['estado', 'por', 'at', 'nombre'])
           && request.resource.data.estado == 'invitado' && request.resource.data.por == request.auth.uid
           && request.resource.data.at is int && shortText(request.resource.data.get('nombre', ''), 60);
-        allow update: if isMember(c) && uid == request.auth.uid
+        // Cualquiera de la iglesia puede pedir ser parte del equipo (estado 'solicitud', desde la app Asistencia).
+        allow create: if isMember(c) && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['estado', 'por', 'at', 'nombre'])
+          && request.resource.data.estado == 'solicitud' && request.resource.data.por == request.auth.uid
+          && request.resource.data.at is int && shortText(request.resource.data.get('nombre', ''), 60);
+        allow update: if (isMember(c) && uid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'at'])
-          && resource.data.estado == 'invitado' && request.resource.data.estado == 'aceptado';
+          && resource.data.estado == 'invitado' && request.resource.data.estado == 'aceptado')
+          // El Coordinador de asistencia o el Administrador acepta la solicitud.
+          || (isAsisAdmin(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'at', 'por'])
+            && resource.data.estado == 'solicitud' && request.resource.data.estado == 'aceptado' && request.resource.data.por == request.auth.uid);
         allow delete: if isAsisAdmin(c) || (isMember(c) && uid == request.auth.uid);
       }
       // Turnos de estación: alguien del equipo se ofrece para un evento; el Administrador o el Administrativo aprueba.

@@ -1,5 +1,8 @@
 import { VistaComoAjustes } from '../components/VistaComo.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
+import { AjustesFinal, FilaAbre, Grupo, PerfilCard } from '../components/Comunicacion.jsx';
+import InstalarCard from '../components/InstalarCard.jsx';
+import Icon from '../components/Icon.jsx';
 import { useEffect, useState } from 'react';
 import { collection, deleteField, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
@@ -10,16 +13,32 @@ import { Link } from 'react-router-dom';
 import { PERFILES_EXTRA, PERFIL_PRINCIPAL, QUE_HACE, nombrePerfil, puedeCambiarPerfil } from './permisos.js';
 
 export default function Ajustes() {
-  const { isAdmin, dueno } = useCongrega();
+  const { isAdmin, dueno, settings, updateSettings } = useCongrega();
   return (
-    <div className="cg-stack">
+    <div className="cg-stack ajustes">
       <div className="page-head"><h1>Ajustes</h1></div>
+      {/* Igual que en Adora: mi perfil (foto, nombre, cumpleaños) arriba. */}
+      <PerfilCard to="/congrega/perfil" state={{ from: 'congrega' }} />
+      {settings && updateSettings && (
+        <Grupo titulo="Personal">
+          <label className="fila">
+            <span className="fila-label"><Icon name="moon" /> Modo oscuro</span>
+            <select className="fila-select" value={settings.tema} onChange={(e) => updateSettings({ tema: e.target.value })}>
+              <option value="auto">Automático</option>
+              <option value="oscuro">Siempre</option>
+              <option value="claro">Nunca</option>
+            </select>
+          </label>
+          <FilaAbre label={<><Icon name="phone" /> Instalar la app</>}><InstalarCard bare /></FilaAbre>
+        </Grupo>
+      )}
       <VistaComoAjustes />
       {isAdmin && <Link to="/iglesia/accesos" className="card cg-row cg-entre"><span>Los roles de acceso ahora están en <strong>Iglesia → Personas y accesos</strong></span><span aria-hidden="true">›</span></Link>}
       {isAdmin && <EdicionMasiva />}
       {isAdmin && <ImportarFotosAcceso />}
       {isAdmin && <UnirPerfiles />}
       {dueno && <Registro />}
+      <AjustesFinal />
     </div>
   );
 }
@@ -104,7 +123,7 @@ export function PerfilesAcceso() {
           );
         })}
       </div>
-      <p className="muted small">Solo aparecen quienes ya entraron con una cuenta. A los demás se les cambian los datos en Congrega → Personas.</p>
+      <p className="muted small">Solo aparecen quienes ya entraron con una cuenta. A los demás se les cambian los datos en Mi iglesia → Personas.</p>
     </section>
   );
 }

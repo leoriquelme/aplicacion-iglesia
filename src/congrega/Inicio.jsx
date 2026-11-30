@@ -303,7 +303,7 @@ export default function Inicio() {
 
   return (
     <div className="cg-stack">
-      <div className="page-head"><div><h1>Congrega</h1><p className="muted">Personas y asistencia de la iglesia</p></div></div>
+      <div className="page-head"><div><h1>Mi iglesia</h1><p className="muted">Personas y asistencia de la iglesia</p></div></div>
       <div className="cg-accesos"><AccesoOracion /><AccesoAgenda /></div>
       <AvisosIglesia />
       <div className="datos-grid">

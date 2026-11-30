@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { readLocalData, useStore } from '../lib/store.jsx';
 import SongView from '../components/SongView.jsx';
 import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
-import { AjustesFinal, FilaAbre, Grupo, IglesiaTarjeta, PerfilCard } from '../components/Comunicacion.jsx';
+import { AjustesFinal, FilaAbre, Grupo, PerfilCard } from '../components/Comunicacion.jsx';
 import InstalarCard from '../components/InstalarCard.jsx';
 import IglesiaPrueba from '../components/IglesiaPrueba.jsx';
 import ProbarPedalera from '../components/ProbarPedalera.jsx';
@@ -43,7 +43,6 @@ export default function Ajustes() {
     <div className="page ajustes">
       <h1>Ajustes</h1>
       <PerfilCard />
-      <IglesiaTarjeta />
 
       <Grupo titulo="Personal">
         <div className="fila">

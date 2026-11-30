@@ -6,6 +6,7 @@ import Personas from './Personas.jsx';
 import ImportarFotos from './ImportarFotos.jsx';
 import Ficha from './Ficha.jsx';
 import Ajustes from './Ajustes.jsx';
+import { EditarPerfil } from '../components/Comunicacion.jsx';
 import MiFicha from './MiFicha.jsx';
 import InicioHermano from './InicioHermano.jsx';
 import Agenda from './Agenda.jsx';
@@ -19,7 +20,7 @@ import './congrega.css';
 export default function Congrega() {
   const { mode, church } = useStore();
   if (mode !== 'cloud' || !church) {
-    return <div className="card">Congrega funciona con una iglesia abierta. <Link to="/iglesia">Entra a tu iglesia</Link> y vuelve aquí.</div>;
+    return <div className="card">Mi iglesia funciona con una iglesia abierta. <Link to="/iglesia">Entra a tu iglesia</Link> y vuelve aquí.</div>;
   }
   return (
     <CongregaProvider>
@@ -51,6 +52,7 @@ function Paginas() {
         <Route path="oracion" element={<Oracion />} />
         <Route path="directorio" element={<Directorio />} />
         <Route path="ajustes" element={<Ajustes />} />
+        <Route path="perfil" element={<EditarPerfil />} />
         <Route path="*" element={<Navigate to="/congrega" replace />} />
       </Routes>
     </div>
