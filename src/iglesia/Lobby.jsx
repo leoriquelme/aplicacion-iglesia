@@ -104,6 +104,7 @@ export default function Lobby() {
         {/* Todo lo de la iglesia, aquí mismo junto a su nombre y logo. */}
         <div className="grupo-filas lobby-filas">
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
+          {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
           <InvitarCard />
           <CodigoAcceso />
           <MisIglesias actual={church.id} soloFilas />

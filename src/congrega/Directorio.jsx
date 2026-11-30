@@ -14,7 +14,7 @@ export default function Directorio() {
   const [q, setQ] = useState('');
   // El hermano no ve quién está inactivo o falleció (es dato privado): por eso le mostramos a quienes usan la app
   // y a quienes compartieron su contacto. El Pastor y el Administrador ven a todos los activos.
-  const visible = (p) => (verPrivado ? activo(p) : Boolean(p.uid) || dir.has(p.key));
+  const visible = (p) => (verPrivado ? activo(p) && p.tipo !== 'Visita' : Boolean(p.uid) || dir.has(p.key));
   const lista = people.filter((p) => visible(p) && !p.ejemplo && norm(nombreDe(p)).includes(norm(q.trim())))
     .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
   return (

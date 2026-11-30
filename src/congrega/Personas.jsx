@@ -60,8 +60,11 @@ export default function Personas() {
   const [abiertas, setAbiertas] = useState(() => new Set());
   const alternar = (id) => setAbiertas((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const q = norm(buscar);
+  const nVisitas = people.filter((p) => activo(p) && p.tipo === 'Visita').length;
   const filas = people.filter((p) => {
     if (filtro === 'inactivos' ? activo(p) : !activo(p)) return false;
+    // Mi iglesia muestra solo a quienes participan: las visitas se deciden en el lobby (Visitas).
+    if (filtro !== 'inactivos' && p.tipo === 'Visita') return false;
     if (filtro === 'miembros' && !esMiembro(p)) return false;
     if (filtro === 'ninos' && !p.esNino) return false;
     if (habitual && p.tipo !== habitual) return false;
@@ -112,13 +115,14 @@ export default function Personas() {
         {verClasificacion && filtro !== 'repetidos' && (
           <select className="cg-tag cg-habitual" value={habitual} onChange={(e) => setHabitual(e.target.value)} aria-label="Asistencia habitual">
             <option value="">Asistencia: cualquiera</option>
-            {TIPOS.map((t) => <option key={t} value={t}>Asistencia: {t}</option>)}
+            {TIPOS.filter((t) => t !== 'Visita').map((t) => <option key={t} value={t}>Asistencia: {t}</option>)}
           </select>
         )}
       </div>
       {filtro === 'repetidos' ? <><p className="muted">Elige qué perfil queda y presiona Unir. Si alguno es otra persona, toca "Es otra". También puedes unir dos perfiles cualquiera en Ajustes → Unir perfiles.</p><Repetidos /></> : (
         <>
           <div className="muted">{filas.length} {filas.length === 1 ? 'persona' : 'personas'}{filtro === 'activos' && !habitual ? ' · toca una familia para ver a sus integrantes' : ''}</div>
+          {nVisitas > 0 && filtro !== 'inactivos' && (c.asisAdmin || c.editarPersonas) && <Link className="cg-aviso info" to="/iglesia/visitas">{nVisitas} {nVisitas === 1 ? 'visita espera' : 'visitas esperan'} decisión. Toca para decidir quién queda en Mi iglesia ›</Link>}
           {cuerpo}
         </>
       )}
