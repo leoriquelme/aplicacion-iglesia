@@ -105,7 +105,7 @@ export default function ImportarFotos() {
         <Link className="btn ghost" to="/congrega/personas">Volver</Link>
       </div>
       <section className="card cg-stack">
-        <p><strong>Cómo se emparejan:</strong> cada foto debe llamarse como la persona, por ejemplo <code>Juan Pérez.jpg</code>. No importan las tildes, mayúsculas, guiones ni guiones bajos. Basta el nombre y un apellido si no hay otra persona que calce. También sirve el número de Planning Center (<code>12345678.jpg</code>).</p>
+        <p><strong>Cómo se emparejan:</strong> cada foto debe llamarse como la persona, por ejemplo <code>Juan Pérez.jpg</code>. No importan las tildes, mayúsculas, guiones ni guiones bajos. Basta el nombre y un apellido si no hay otra persona que calce. También sirve el formato en que Planning Center exporta las fotos (<code>Juan_Pérez__12345678.jpg</code>): primero se busca por el número y, si no, por el nombre.</p>
         <p className="muted small">Si un nombre calza con varias personas o con ninguna, no se adivina: eliges a la persona en la lista antes de guardar. Puedes volver a importar cuando quieras para actualizar las fotos.</p>
         <p className="muted small">🔒 Las fotos se achican (192 px) y se guardan en la ficha de cada persona dentro de la iglesia. Las ven solo quienes entraron a la iglesia con su cuenta; no quedan públicas en internet.</p>
         <div className="cg-row">

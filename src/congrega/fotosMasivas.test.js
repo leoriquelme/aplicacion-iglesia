@@ -22,6 +22,11 @@ describe('buscarPersona', () => {
   it('apodo y apellido', () => expect(buscarPersona('Cote Nunez.png', people).key).toBe('b'));
   it('nombre de cuenta', () => expect(buscarPersona('pedro_diaz.webp', people).key).toBe('d'));
   it('palabras de más en el archivo', () => expect(buscarPersona('Pedro Díaz 2024.jpg', people).key).toBe('d'));
+  it('formato de Planning Center: nombre y número', () => {
+    expect(buscarPersona('Ana_Rojas__123456.jpg', people).key).toBe('pco-123456');
+    expect(buscarPersona('Pedro_Diaz__99999999.jpg', people).key).toBe('d');
+    expect(buscarPersona('fotos/Juan_Rojas__55555.JPG', people).key).toBe('c');
+  });
   it('número de Planning Center', () => expect(buscarPersona('123456.jpg', people).key).toBe('pco-123456'));
   it('solo el nombre de pila no se adivina', () => {
     const r = buscarPersona('Juan.jpg', people);
