@@ -105,8 +105,8 @@ export function AvisosEstacion() {
       ))}
       {porAprobar.length > 0 && (
         <div className="cg-row cg-entre">
-          <span><strong>{porAprobar.length === 1 ? `${porAprobar[0].nombre} se ofrece` : `${porAprobar.length} personas se ofrecen`} para la estación</strong><br /><span className="muted">Apruébalo en la Estación.</span></span>
-          <Link className="btn small primary" to="/congrega/estacion">Revisar</Link>
+          <span><strong>{porAprobar.length === 1 ? `${porAprobar[0].nombre} se ofrece` : `${porAprobar.length} personas se ofrecen`} para la estación</strong><br /><span className="muted">Apruébalo en Asistencia → Turnos.</span></span>
+          <Link className="btn small primary" to="/asistencia/turnos">Revisar</Link>
         </div>
       )}
       {error && <div className="cg-aviso" role="alert">{error}</div>}

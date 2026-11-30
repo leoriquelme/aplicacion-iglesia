@@ -10,7 +10,7 @@ import Icon from './components/Icon.jsx';
 import { enVivoActivo } from './lib/envivo.js';
 import IglesiaLogo from './components/IglesiaLogo.jsx';
 import { useEquipoEstacion } from './congrega/estacion.jsx';
-import { entradaPermisos, permisosDe, pestanasCongrega } from './congrega/permisos.js';
+import { entradaPermisos, permisosDe, pestanasAsistencia, pestanasCongrega } from './congrega/permisos.js';
 import { BarraVistaComo } from './components/VistaComo.jsx';
 import { SincronizarMusica } from './lib/musicaPublica.jsx';
 
@@ -32,10 +32,12 @@ const cargarImportar = () => import('./pages/Importar.jsx');
 const cargarEditarPerfil = () => import('./components/Comunicacion.jsx');
 const cargarCongrega = () => import('./congrega/Congrega.jsx');
 const cargarApps = () => import('./congrega/Apps.jsx');
+const cargarAsistencia = () => import('./asistencia/AsistenciaApp.jsx');
 const cargarMusica = () => import('./pages/Musica.jsx');
 const cargarAfiche = () => import('./pages/Afiche.jsx');
 const Congrega = lazy(cargarCongrega);
 const Apps = lazy(cargarApps);
+const AsistenciaApp = lazy(cargarAsistencia);
 const Musica = lazy(cargarMusica);
 const Afiche = lazy(cargarAfiche);
 const Cancion = lazy(cargarCancion);
@@ -52,7 +54,7 @@ const Sugerencias = lazy(cargarSugerencias);
 const Imprimir = lazy(cargarImprimir);
 const Importar = lazy(cargarImportar);
 const EditarPerfil = lazy(() => cargarEditarPerfil().then((m) => ({ default: m.EditarPerfil })));
-const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarEditarPerfil, cargarCongrega, cargarApps, cargarMusica, cargarAfiche];
+const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarEditarPerfil, cargarCongrega, cargarApps, cargarAsistencia, cargarMusica, cargarAfiche];
 
 /** Baja las demás páginas cuando el teléfono está libre, así después cambian al instante y sirven sin internet. */
 function usePrecargarPaginas() {
@@ -78,13 +80,17 @@ const TABS = [
 // Cada perfil ve solo sus pestañas (permisos.js → pestanasCongrega).
 const TABS_CONGREGA = [
   { id: 'inicio', to: '/congrega', label: 'Inicio', icon: 'home', end: true },
-  { id: 'asistencia', to: '/congrega/asistencia', label: 'Asistencia', icon: 'hand' },
-  { id: 'estacion', to: '/congrega/estacion', label: 'Estación', icon: 'laptop' },
   { id: 'personas', to: '/congrega/personas', label: 'Personas', icon: 'users' },
   { id: 'agenda', to: '/congrega/agenda', label: 'Agenda', icon: 'calendar' },
   { id: 'oracion', to: '/congrega/oracion', label: 'Oración', icon: 'pray' },
   { id: 'mificha', to: '/congrega/mificha', label: 'Mi ficha', icon: 'user' },
   { id: 'ajustes', to: '/congrega/ajustes', label: 'Ajustes', icon: 'settings' },
+];
+// App Asistencia: solo tomar asistencia (permisos.js → pestanasAsistencia).
+const TABS_ASISTENCIA = [
+  { id: 'hoy', to: '/asistencia', label: 'Hoy', icon: 'hand', end: true },
+  { id: 'turnos', to: '/asistencia/turnos', label: 'Turnos', icon: 'users' },
+  { id: 'eventos', to: '/asistencia/eventos', label: 'Eventos', icon: 'calendar' },
 ];
 
 export default function App() {
@@ -92,10 +98,13 @@ export default function App() {
   // Páginas abiertas desde Ajustes (ej. la página de la iglesia): la pestaña Ajustes sigue marcada.
   const desdeAjustes = state?.from === 'ajustes';
   // Presentación y Estación de asistencia usan la pantalla completa, sin barra ni menú.
-  const presenting = pathname.startsWith('/presentar') || pathname.startsWith('/congrega/estacion/marcar');
+  const presenting = pathname.startsWith('/presentar') || pathname.startsWith('/asistencia/marcar');
   const { mode, church, me, live, myUid, role, events = [], eventsReady = true, saveEvent, can, churchId, misPerfiles = [], vistaComo } = useStore();
-  const equipoEstacion = useEquipoEstacion(mode === 'cloud' && pathname.startsWith('/congrega') ? churchId : null);
-  const pestanas = pestanasCongrega(permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, equipoEstacion.get(myUid)?.estado === 'aceptado')));
+  const equipoEstacion = useEquipoEstacion(mode === 'cloud' && (pathname.startsWith('/congrega') || pathname.startsWith('/asistencia')) ? churchId : null);
+  const miEquipo = vistaComo ? (vistaComo.enEquipo ? 'aceptado' : undefined) : equipoEstacion.get(myUid)?.estado;
+  const permisos = permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, equipoEstacion.get(myUid)?.estado === 'aceptado'));
+  const pestanas = pestanasCongrega(permisos);
+  const pestanasAsis = pestanasAsistencia(permisos, miEquipo);
   const liveEvent = enVivoActivo(live) ? events.find((e) => e.id === live.eventId) : null;
   const personal = mode === 'personal';
   usePrecargarPaginas();
@@ -124,18 +133,21 @@ export default function App() {
     const app = appElegida();
     if (!app) navigate('/apps', { replace: true });
     else if (app === 'congrega') navigate('/congrega', { replace: true });
+    else if (app === 'asistencia') navigate('/asistencia', { replace: true });
   }, [mode, church, pathname, navigate]);
-  const enCongrega = pathname.startsWith('/congrega');
+  const enAsistencia = pathname.startsWith('/asistencia');
+  const enCongrega = pathname.startsWith('/congrega') || enAsistencia;
   const enApps = pathname === '/apps';
   // Sin iglesia abierta: solo Inicio, Canciones y Ajustes (a la iglesia se entra desde Ajustes o con un link).
-  const tabs = enCongrega ? TABS_CONGREGA.filter((t) => pestanas.includes(t.id))
+  const tabs = enAsistencia ? TABS_ASISTENCIA.filter((t) => pestanasAsis.includes(t.id))
+    : enCongrega ? TABS_CONGREGA.filter((t) => pestanas.includes(t.id))
     : personal ? TABS.filter((t) => ['/', '/canciones', '/ajustes'].includes(t.to)) : TABS;
 
   return (
     <div className="app">
       {!presenting && (
         <header className="topbar">
-          <Link className="brand" to="/apps" title="Cambiar de módulo"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="brand-context">{enCongrega ? 'Congrega' : enApps ? 'Apps' : 'Adora'}</span><span className="beta-pill">{APP_ETAPA}</span><span className="brand-cambiar" aria-hidden="true">▾</span></Link>
+          <Link className="brand" to="/apps" title="Cambiar de módulo"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="brand-context">{enAsistencia ? 'Asistencia' : enCongrega ? 'Congrega' : enApps ? 'Apps' : 'Adora'}</span><span className="beta-pill">{APP_ETAPA}</span><span className="brand-cambiar" aria-hidden="true">▾</span></Link>
           {!enApps && (!enCongrega || (mode === 'cloud' && church)) && <nav className="tabs">
             {tabs.map((t) => (
               <NavLink
@@ -197,6 +209,7 @@ export default function App() {
           <Route path="/musica" element={<Musica />} />
           <Route path="/apps" element={<Apps />} />
           <Route path="/congrega/*" element={<Congrega />} />
+          <Route path="/asistencia/*" element={<AsistenciaApp />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>

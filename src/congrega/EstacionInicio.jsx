@@ -1,9 +1,10 @@
-// Pestaña Estación: se entra aquí primero y se toca "Iniciar" para abrir la pantalla de marcar.
+// App Asistencia: pestañas "Hoy" (iniciar la toma de asistencia) y "Turnos" (equipo y turnos).
+// Hoy: los servicios del día como botones grandes (máximo 2 por día); un toque abre la pantalla de marcar.
 // El Administrador y el Administrativo de asistencia eligen el equipo de estación (hasta 8),
 // aprueban a quien se ofrece para un servicio y pueden iniciar cualquier evento.
-// Quien está en el equipo se ofrece para los próximos servicios e inicia la estación en su turno aprobado.
+// Quien está en el equipo se ofrece para los próximos servicios e inicia en su turno aprobado.
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fechaCorta, formatLong, sortEvents, todayISO } from '../lib/dates.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { nombreDe, norm, useCongrega } from './datos.jsx';
@@ -11,32 +12,49 @@ import { estacion, proximosEventos, turnoId, useTurnos } from './estacion.jsx';
 import { MAX_EQUIPO_ESTACION } from './permisos.js';
 import { AbrirEvento } from './AbrirEvento.jsx';
 import { AvisoCerrado } from './Asistencia.jsx';
+import { MAX_SERVICIOS_DIA, serviciosDelDia } from '../asistencia/servicios.js';
 
 const cerca = (date, hoy) => Math.abs((new Date(`${date}T12:00:00`) - new Date(`${hoy}T12:00:00`)) / 86400000) <= 1;
 
+/** Pestaña Hoy: los servicios de hoy como botones para empezar a marcar. */
 export default function EstacionInicio() {
   const c = useCongrega();
-  const { churchId, myUid, me, events = [], people, equipo, asisAdmin, marca, saveEvent, anotar } = c;
+  const { churchId, myUid, events = [], equipo, asisAdmin, marca, saveEvent } = c;
   const turnos = useTurnos(churchId, myUid, asisAdmin);
   const navigate = useNavigate();
   const cerrado = useLocation().state?.cerrado;
   const hoy = todayISO();
-  const [error, setError] = useState('');
-  const falla = (e) => setError(`No se pudo: ${e.message}`);
-  const proximos = useMemo(() => proximosEventos(events, hoy), [events, hoy]);
   const iniciar = (ev) => {
     document.documentElement.requestFullscreen?.().catch?.(() => {});
-    navigate(`/congrega/estacion/marcar?ev=${encodeURIComponent(ev.id)}`);
+    navigate(`/asistencia/marcar?ev=${encodeURIComponent(ev.id)}`);
   };
   const mio = equipo.get(myUid);
 
   return (
     <div className="cg-stack">
-      <div className="page-head"><h1>Estación</h1></div>
+      <div className="page-head"><h1>Hoy</h1><span className="muted">{formatLong(hoy)}</span></div>
       <AvisoCerrado cerrado={cerrado} />
-      {error && <div className="cg-aviso" role="alert">{error}</div>}
-      {mio?.estado === 'invitado' && <div className="cg-aviso info">Acepta la invitación de arriba para ser parte del equipo de estación.</div>}
+      {mio?.estado === 'invitado' && <div className="cg-aviso info">Acepta la invitación de arriba para ser parte del equipo de asistencia.</div>}
       {marca && (asisAdmin ? <IniciarAdmin events={events} hoy={hoy} iniciar={iniciar} saveEvent={saveEvent} /> : <IniciarTurno turnos={turnos} events={events} hoy={hoy} myUid={myUid} iniciar={iniciar} />)}
+    </div>
+  );
+}
+
+/** Pestaña Turnos: ofrecerse (equipo) o aprobar turnos y elegir el equipo (Administrador / Administrativo). */
+export function Turnos() {
+  const c = useCongrega();
+  const { churchId, myUid, me, events = [], people, equipo, asisAdmin, anotar } = c;
+  const turnos = useTurnos(churchId, myUid, asisAdmin);
+  const hoy = todayISO();
+  const [error, setError] = useState('');
+  const falla = (e) => setError(`No se pudo: ${e.message}`);
+  const proximos = useMemo(() => proximosEventos(events, hoy), [events, hoy]);
+  const mio = equipo.get(myUid);
+  return (
+    <div className="cg-stack">
+      <div className="page-head"><h1>Turnos</h1></div>
+      {error && <div className="cg-aviso" role="alert">{error}</div>}
+      {mio?.estado === 'invitado' && <div className="cg-aviso info">Acepta la invitación de arriba para ser parte del equipo de asistencia.</div>}
       {!asisAdmin && mio?.estado === 'aceptado' && <MisTurnos proximos={proximos} turnos={turnos} c={c} falla={falla} />}
       {asisAdmin && <Aprobar proximos={proximos} turnos={turnos} c={c} falla={falla} />}
       {asisAdmin && <Equipo equipo={equipo} people={people} c={c} falla={falla} me={me} anotar={anotar} />}
@@ -45,18 +63,19 @@ export default function EstacionInicio() {
 }
 
 /**
- * Administrador / Administrativo: los servicios de hoy (normalmente 1 o 2) como botones grandes, un toque y empieza.
+ * Administrador / Administrativo: los servicios de hoy (máximo 2) como botones grandes, un toque y empieza.
  * Otro día (para completar uno pasado) queda escondido en "Otro evento".
  */
 function IniciarAdmin({ events, hoy, iniciar, saveEvent }) {
   const lista = useMemo(() => sortEvents(events.filter((e) => e.date && e.date <= hoy), -1).slice(0, 20), [events, hoy]);
-  const deHoy = useMemo(() => sortEvents(events.filter((e) => e.date === hoy)), [events, hoy]);
-  const anteriores = lista.filter((e) => e.date !== hoy);
+  const deHoy = useMemo(() => serviciosDelDia(events, hoy), [events, hoy]);
+  const anteriores = lista.filter((e) => !deHoy.some((x) => x.id === e.id));
   const [id, setId] = useState('');
   const otro = anteriores.find((e) => e.id === id) || anteriores[0];
+  const lleno = deHoy.length >= MAX_SERVICIOS_DIA;
   return (
     <section className="card cg-stack cg-iniciar">
-      <h2>Iniciar estación</h2>
+      <h2>Tomar asistencia</h2>
       {deHoy.length ? (
         <div className="cg-stack">
           <p className="muted">Servicios de hoy. Toca uno para empezar a marcar.</p>
@@ -67,7 +86,8 @@ function IniciarAdmin({ events, hoy, iniciar, saveEvent }) {
           ))}
         </div>
       ) : <p className="muted">Hoy no hay servicios. Abre uno con “+ Abrir evento”.</p>}
-      <AbrirEvento saveEvent={saveEvent} onCreado={setId} />
+      {lleno ? <p className="muted small">Ya hay {MAX_SERVICIOS_DIA} servicios hoy (el máximo por día).</p>
+        : <AbrirEvento saveEvent={saveEvent} principal={!deHoy.length} onCreado={(nuevo) => iniciar({ id: nuevo })} />}
       {otro && (
         <details className="cg-otro-evento">
           <summary>Otro evento (días anteriores)</summary>
@@ -85,17 +105,17 @@ function IniciarAdmin({ events, hoy, iniciar, saveEvent }) {
 
 /** Equipo de estación: inicia solo el evento de su turno aprobado (hoy o mañana). */
 function IniciarTurno({ turnos, events, hoy, myUid, iniciar }) {
-  const hoyMios = [...turnos.values()].filter((t) => t.uid === myUid && t.estado === 'aprobado' && cerca(t.date || '', hoy))
-    .map((t) => events.find((e) => e.id === t.eventId)).filter(Boolean);
+  const hoyMios = sortEvents([...turnos.values()].filter((t) => t.uid === myUid && t.estado === 'aprobado' && cerca(t.date || '', hoy))
+    .map((t) => events.find((e) => e.id === t.eventId)).filter(Boolean)).slice(0, MAX_SERVICIOS_DIA);
   return (
     <section className="card cg-stack cg-iniciar">
-      <h2>Iniciar estación</h2>
+      <h2>Tomar asistencia</h2>
       {hoyMios.length ? hoyMios.map((ev) => (
         <div key={ev.id} className="cg-stack">
           <div><strong>{ev.name || 'Servicio'}</strong><div className="muted">{formatLong(ev.date)}</div></div>
-          <button type="button" className="btn primary cg-boton-iniciar" onClick={() => iniciar(ev)}>▶ Iniciar</button>
+          <button type="button" className="btn primary cg-boton-iniciar cg-boton-servicio" onClick={() => iniciar(ev)}>▶ Iniciar{ev.time ? <span className="cg-boton-hora"> · {ev.time}</span> : ''}</button>
         </div>
-      )) : <p className="muted">No tienes un turno aprobado para hoy. Ofrécete para un servicio abajo; cuando lo aprueben, aquí aparece el botón Iniciar.</p>}
+      )) : <p className="muted">No tienes un turno aprobado para hoy. Ofrécete para un servicio en <Link to="/asistencia/turnos">Turnos</Link>; cuando lo aprueben, aquí aparece el botón.</p>}
     </section>
   );
 }

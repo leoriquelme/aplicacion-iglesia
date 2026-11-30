@@ -1,25 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { entradaPermisos, permisosDe, pestanasCongrega, puedeCambiarPerfil, vistaPorId } from './permisos.js';
+import { entradaPermisos, permisosDe, pestanasAsistencia, pestanasCongrega, puedeCambiarPerfil, vistaPorId } from './permisos.js';
 
 describe('permisos por perfil', () => {
   it('Administrador: todo', () => {
     const p = permisosDe({ role: 'admin', esDueno: true });
     expect(p).toMatchObject({ dueno: true, admin: true, pastor: true, asisAdmin: true, marca: true, soloHoy: false, verPrivado: true });
-    expect(pestanasCongrega(p)).toEqual(['inicio', 'asistencia', 'estacion', 'personas', 'ajustes']);
+    expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'ajustes']);
+    expect(pestanasAsistencia(p)).toEqual(['hoy', 'turnos', 'eventos']);
   });
   it('Pastor: fichas privadas y reportes, sin marcar ni ajustes', () => {
     const p = permisosDe({ role: 'colaborador', perfiles: ['pastor'] });
     expect(p).toMatchObject({ admin: false, pastor: true, marca: false, verPrivado: true, verAsistencia: true });
     expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'ajustes']);
+    expect(pestanasAsistencia(p)).toEqual([]);
   });
   it('Director musical: solo nombres en Congrega', () => {
     const p = permisosDe({ role: 'director' });
     expect(p).toMatchObject({ verPersonas: true, verPrivado: false, marca: false });
   });
-  it('Encargado de asistencia (equipo de estación): solo estación y su ficha', () => {
+  it('Encargado de asistencia (equipo de estación): Hoy y Turnos en Asistencia; en Congrega lo del hermano', () => {
     const p = permisosDe({ role: 'miembro', enEquipo: true });
     expect(p).toMatchObject({ marca: true, soloHoy: true, verPersonas: false, verPrivado: false });
-    expect(pestanasCongrega(p)).toEqual(['inicio', 'estacion', 'oracion', 'mificha', 'ajustes']);
+    expect(pestanasCongrega(p)).toEqual(['inicio', 'agenda', 'oracion', 'mificha', 'ajustes']);
+    expect(pestanasAsistencia(p, 'aceptado')).toEqual(['hoy', 'turnos']);
+  });
+  it('Invitado al equipo (aún sin aceptar): solo Hoy, para ver la invitación', () => {
+    expect(pestanasAsistencia(permisosDe({ role: 'miembro' }), 'invitado')).toEqual(['hoy']);
+    expect(pestanasAsistencia(permisosDe({ role: 'miembro' }))).toEqual([]);
   });
   it('Administrativo de asistencia: asistencia completa', () => {
     const p = permisosDe({ role: 'colaborador', perfiles: ['asisAdmin'] });
@@ -46,9 +53,9 @@ describe('ver la app como otro perfil', () => {
     expect(e.esDueno).toBe(false);
     expect(pestanasCongrega(permisosDe(e))).toEqual(['inicio', 'agenda', 'oracion', 'mificha', 'ajustes']);
   });
-  it('como Encargado de asistencia aparece Estación aunque no esté en el equipo', () => {
+  it('como Encargado de asistencia puede entrar a Asistencia aunque no esté en el equipo', () => {
     const v = vistaPorId('encargado');
-    expect(pestanasCongrega(permisosDe(entradaPermisos({ role: v.role, misPerfiles: v.perfiles, vistaComo: v }, false)))).toContain('estacion');
+    expect(pestanasAsistencia(permisosDe(entradaPermisos({ role: v.role, misPerfiles: v.perfiles, vistaComo: v }, false)))).toContain('hoy');
   });
   it('sin "ver como" queda igual que antes', () => {
     expect(entradaPermisos({ role: 'admin', church: { ownerUid: 'ana' }, myUid: 'ana' }, true)).toEqual({ role: 'admin', perfiles: [], enEquipo: true, esDueno: true });
