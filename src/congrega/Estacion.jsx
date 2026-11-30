@@ -25,6 +25,7 @@ export default function Estacion() {
   const [familia, setFamilia] = useState(null);
   const [visita, setVisita] = useState(null);
   const [error, setError] = useState('');
+  const [nuevas, setNuevas] = useState(null); // visitas de hoy por decidir al cerrar: { key: 'iglesia' | 'visita' }
   const [completa, setCompleta] = useState(Boolean(document.fullscreenElement));
   useEffect(() => {
     const f = () => setCompleta(Boolean(document.fullscreenElement));
@@ -56,6 +57,17 @@ export default function Estacion() {
   const hoy = todayISO();
   const fiesta = (p) => celebraciones(p, ev.date || hoy);
   const festejados = people.filter((p) => activo(p) && fiesta(p).length);
+  const visitasNuevas = people.filter((p) => p.tipo === 'Visita' && activo(p) && m.presentes.has(p.key) && (p.primeraVisita || '') === (ev.date || ''));
+  const cerrar = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    navigate('/asistencia', { state: { cerrado: { nombre: ev.name || 'Evento', n: m.presentes.size } } });
+  };
+  const guardarNuevas = async () => {
+    try {
+      for (const p of visitasNuevas) if (nuevas[p.key] === 'iglesia') await ctx.aplicarCambio(p, { tipo: 'Ocasional' });
+      setNuevas(null); cerrar();
+    } catch { setError('No se pudo guardar. Inténtalo de nuevo.'); setNuevas(null); }
+  };
   const pantallaCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
 
   return (
@@ -123,8 +135,10 @@ export default function Estacion() {
       <div className="cg-barra-final">
         <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Agregar visita</button>
         <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => {
-          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-          navigate('/asistencia', { state: { cerrado: { nombre: ev.name || 'Evento', n: m.presentes.size } } });
+          // Si hoy se agregaron visitas, el Coordinador decide si quedan en Mi iglesia o solo como visita.
+          const hoyNuevas = ctx.asisAdmin ? visitasNuevas : [];
+          if (hoyNuevas.length) { setNuevas(Object.fromEntries(hoyNuevas.map((p) => [p.key, 'visita']))); return; }
+          cerrar();
         }}>✓ Terminar y cerrar</button>
       </div>
 
@@ -136,6 +150,26 @@ export default function Estacion() {
             <p className="muted">Marcamos a la familia {familias.get(familia.familiaId)?.name || ''}. Si alguien no vino, tócalo para quitarlo.</p>
             <Familia p={familia} m={m} conTipo sinTipo={sinTipo} />
             <button type="button" className="btn primary" onClick={() => { setFamilia(null); setBuscar(''); }}>Listo</button>
+          </div>
+        </div>
+      )}
+      {nuevas && (
+        <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Visitas de hoy">
+          <div className="modal cg-stack cg-estacion-modal">
+            <h2>Visitas de hoy</h2>
+            <p className="muted">¿Las sumas a Mi iglesia o quedan solo como visita? Las visitas no aparecen en la lista de Mi iglesia; las puedes revisar después en el lobby, en Visitas.</p>
+            {visitasNuevas.map((p) => (
+              <div key={p.key} className="cg-row visitas-decidir">
+                <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
+                <strong className="cg-grow">{nombreDe(p)}</strong>
+                <div className="cg-seg" role="group" aria-label={`Qué hacer con ${nombreDe(p)}`}>
+                  <button type="button" aria-pressed={nuevas[p.key] === 'iglesia'} onClick={() => setNuevas({ ...nuevas, [p.key]: 'iglesia' })}>Sumar a Mi iglesia</button>
+                  <button type="button" aria-pressed={nuevas[p.key] === 'visita'} onClick={() => setNuevas({ ...nuevas, [p.key]: 'visita' })}>Solo visita</button>
+                </div>
+              </div>
+            ))}
+            <button type="button" className="btn primary" onClick={guardarNuevas}>Guardar y cerrar</button>
+            <button type="button" className="btn ghost" onClick={() => setNuevas(null)}>Volver a la asistencia</button>
           </div>
         </div>
       )}
