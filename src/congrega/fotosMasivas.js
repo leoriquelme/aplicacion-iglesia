@@ -1,7 +1,7 @@
 // Importar fotos de varias personas a la vez (carpeta, varias fotos o un .zip).
 // Cada foto se empareja con una persona por el NOMBRE DEL ARCHIVO, p. ej. "Juan Pérez.jpg".
 // Las tildes, mayúsculas, guiones y guiones bajos no importan. También sirve el número de
-// Planning Center ("12345678.jpg") para las personas importadas desde allí (ficha pco-12345678).
+// Planning Center ("12345678.jpg" o "Danilo_Reyes__12345678.jpg", como los exporta PCO).
 
 const EXT_IMAGEN = /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i;
 
@@ -47,6 +47,14 @@ const contiene = (grande, chica) => chica.length > 0 && chica.every((w) => grand
  * Devuelve { key, candidatos: [keys] }.
  */
 export function buscarPersona(ruta, people) {
+  // Formato de Planning Center: "Danilo_Reyes__199584533.jpg" → primero el número, si no, el nombre.
+  const base = String(ruta || '').split(/[/\\]/).pop().replace(/\.[^.]+$/, '');
+  const pco = /^(.*?)[\s_-]*(\d{5,})$/.exec(base);
+  if (pco && pco[1]) {
+    const p = people.find((x) => x.key === `pco-${pco[2]}`);
+    if (p) return { key: p.key, candidatos: [] };
+    return buscarPersona(pco[1], people);
+  }
   const n = nombreDeArchivo(ruta);
   if (!n) return { key: null, candidatos: [] };
   if (/^\d{3,}$/.test(n)) {
