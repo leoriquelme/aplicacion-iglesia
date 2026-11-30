@@ -139,6 +139,9 @@ export default function App() {
   const enAsistencia = pathname.startsWith('/asistencia');
   const enCongrega = pathname.startsWith('/congrega') || enAsistencia;
   const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/');
+  // Nombre de la pestaña del navegador: la app en la que estás.
+  const appActual = enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Iglesia') : 'Adora';
+  useEffect(() => { document.title = appActual === APP_NOMBRE ? `${APP_NOMBRE} (${APP_ETAPA})` : `${appActual} · ${APP_NOMBRE}`; }, [appActual]);
   // Sin iglesia abierta: solo Inicio, Canciones y Ajustes de Adora (a la iglesia se entra desde el lobby o con un link).
   const tabs = enAsistencia ? TABS_ASISTENCIA.filter((t) => pestanasAsis.includes(t.id))
     : enCongrega ? TABS_CONGREGA.filter((t) => pestanas.includes(t.id))
