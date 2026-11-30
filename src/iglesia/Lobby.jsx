@@ -1,6 +1,9 @@
 // Lobby "Iglesia": lo primero que se ve después de entrar, antes de elegir app.
 // Aquí vive todo lo de pertenecer a una iglesia (quién es tu iglesia, cuántos hermanos hay, invitar,
 // cambiar, unirse, crear o salir), para no repetirlo en cada app. Sin iglesia solo se puede usar Adora.
+import { useEffect, useState } from 'react';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { conCuenta, useStore } from '../lib/store.jsx';
 import Icon from '../components/Icon.jsx';
@@ -40,6 +43,13 @@ export default function Lobby() {
   const p = permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, mio === 'aceptado'));
   const delEquipo = p.marca || mio === 'invitado' || mio === 'aceptado';
   const usan = conCuenta(todas, isTest);
+  // Cuántos hermanos activos: solo quien puede ver el estado (Pastor y Administrador) sabe quién está inactivo o falleció.
+  const [estados, setEstados] = useState(null);
+  useEffect(() => {
+    if (!conIglesia || !p.pastor) { setEstados(null); return undefined; }
+    return onSnapshot(collection(db, 'churches', churchId, 'estadoPersonas'), (s) => setEstados(new Map(s.docs.map((d) => [d.id, d.data()]))), () => setEstados(null));
+  }, [conIglesia, p.pastor, churchId]);
+  const activos = estados ? todas.filter((x) => !x.ejemplo && (estados.get(x.key)?.estado || x.estado) !== 'inactivo').length : null;
 
   const apps = (
     <div className="cg-apps">
@@ -79,7 +89,7 @@ export default function Lobby() {
           <IglesiaLogo className="logo-tarjeta" />
           <div className="grow">
             <h1 className="lobby-nombre">{church.name}</h1>
-            <span className="muted">{todas.length} {todas.length === 1 ? 'hermano' : 'hermanos'} · {usan.length} {usan.length === 1 ? 'usa' : 'usan'} la app</span>
+            <span className="muted">{activos != null && <>{activos} {activos === 1 ? 'hermano activo' : 'hermanos activos'} · </>}{usan.length} {usan.length === 1 ? 'usa' : 'usan'} la app</span>
           </div>
         </div>
         <Avatares people={usan} max={7} size="sm" />

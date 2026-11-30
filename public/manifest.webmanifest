@@ -1,7 +1,7 @@
 {
-  "name": "Adora (Beta)",
-  "short_name": "Adora",
-  "description": "Canciones y acordes para la iglesia",
+  "name": "Iglesia (Beta)",
+  "short_name": "Iglesia",
+  "description": "Tu iglesia: hermanos, canciones, servicios y asistencia",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
@@ -9,9 +9,26 @@
   "background_color": "#f6f7fb",
   "theme_color": "#1f3a5f",
   "icons": [
-    { "src": "icono-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icono-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
