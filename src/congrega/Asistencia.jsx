@@ -7,6 +7,7 @@ import { coincide, marcadoDe } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
 import { etiquetaTipo, tipoEvento } from './eventos.js';
+import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -61,7 +62,7 @@ function ResumenJornada() {
           <h3>{formatLong(j.fecha)}</h3>
           {j.servicios.map((s) => (
             <div key={s.ev.id} className="cg-row cg-entre">
-              <span className="cg-quien"><Link className="cg-nombre" to={`/congrega/asistencia/${s.ev.id}`}>{s.ev.name || 'Servicio'}</Link>
+              <span className="cg-quien"><Link className="cg-nombre" to={`/asistencia/eventos/${s.ev.id}`}>{s.ev.name || 'Servicio'}</Link>
                 <span className="cg-meta">{s.regular} regulares · {s.visita} visitas · {s.colaborador} colaboradores</span>
               </span>
               <span className="cg-chip">{s.total} {s.total === 1 ? 'persona' : 'personas'}</span>
@@ -98,18 +99,18 @@ export default function Asistencia() {
   return (
     <div className="cg-stack">
       <div className="page-head">
-        <h1>Asistencia</h1>
-        <Link className="btn" to="/congrega/estacion">Abrir estación</Link>
+        <h1>Eventos</h1>
+        <Link className="btn" to="/asistencia">Tomar asistencia</Link>
       </div>
       <AvisoCerrado cerrado={cerrado} />
       <ResumenJornada />
       {puedeAbrir && (
-        <AbrirEvento saveEvent={saveEvent} principal={!events.some((e) => e.date === hoy)} onCreado={(id) => navigate(`/congrega/asistencia/${id}`)} />
+        <AbrirEvento saveEvent={saveEvent} principal={!events.some((e) => e.date === hoy)} onCreado={(id) => navigate(`/asistencia/eventos/${id}`)} />
       )}
       <h2 className="cg-h3">Últimos eventos</h2>
       <div className="cg-tarjetas-eventos">
         {lista.slice(0, 4).map((e) => (
-          <Link key={e.id} className="card cg-tarjeta-evento" to={`/congrega/asistencia/${e.id}`}>
+          <Link key={e.id} className="card cg-tarjeta-evento" to={`/asistencia/eventos/${e.id}`}>
             <span className="cg-te-fecha">{fechaCorta(e.date)}</span>
             <strong className="cg-te-nombre">{e.name || 'Evento'}</strong>
             <span className="cg-chip tipo-evento">{etiquetaTipo(tipoEvento(e))}</span>
@@ -126,7 +127,7 @@ export default function Asistencia() {
             {lista.slice(4).map((e) => (
               <div key={e.id} className="cg-item">
                 <span className="cg-quien"><span className="cg-nombre">{e.name || 'Evento'}</span><span className="cg-meta">{fechaCorta(e.date)} · {etiquetaTipo(tipoEvento(e))} · {plural(conteo.get(e.id) || 0, 'presente', 'presentes')}</span></span>
-                <Link className="btn small" to={`/congrega/asistencia/${e.id}`}>Revisar ›</Link>
+                <Link className="btn small" to={`/asistencia/eventos/${e.id}`}>Revisar ›</Link>
               </div>
             ))}
           </div>
@@ -153,7 +154,7 @@ export function RevisarAsistencia() {
   const [error, setError] = useState('');
 
   if (!marca) return <Navigate to="/congrega" replace />;
-  if (!ev) return <div className="card">{events.length ? 'No encontramos este evento.' : 'Cargando…'} <Link to="/congrega/asistencia">Volver a Asistencia</Link></div>;
+  if (!ev) return <div className="card">{events.length ? 'No encontramos este evento.' : 'Cargando…'} <Link to="/asistencia/eventos">Volver a Eventos</Link></div>;
 
   const m = marcadoDe(ctx, ev, setError);
   const { presentes } = m;
@@ -170,7 +171,7 @@ export function RevisarAsistencia() {
   return (
     <div className="cg-stack">
       <div className="cg-row cg-entre">
-        <Link className="btn ghost" to="/congrega/asistencia">← Asistencia</Link>
+        <Link className="btn ghost" to="/asistencia/eventos">← Eventos</Link>
       </div>
       {(
         <>
@@ -184,6 +185,7 @@ export function RevisarAsistencia() {
               <Contador m={m} />
             </div>
             {editando && <EditarEvento ev={ev} saveEvent={saveEvent} onListo={() => setEditando(false)} />}
+            {ctx.asisAdmin && <EliminarServicio ev={ev} n={presentes.size} />}
           </section>
           <div className="cg-row">
             <input className="cg-grow" type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre o familia…" aria-label="Buscar persona" />
@@ -259,10 +261,36 @@ export function RevisarAsistencia() {
           </div>
           <div className="cg-barra-final">
             <button type="button" className="btn cg-agregar-visita" onClick={() => { setVisita({ nombre: '', apellido: '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ Agregar visita</button>
-            <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => navigate('/congrega/asistencia', { state: { cerrado: { nombre: ev.name || 'Evento', n: presentes.size } } })}>✓ Terminar y cerrar</button>
+            <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => navigate('/asistencia/eventos', { state: { cerrado: { nombre: ev.name || 'Evento', n: presentes.size } } })}>✓ Terminar y cerrar</button>
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Servicio mal registrado: se borra su asistencia (deja de contar en gráficos y reportes).
+ * Si el evento no tiene canciones en Adora y quien borra puede editar eventos, también se borra el evento.
+ */
+function EliminarServicio({ ev, n }) {
+  const { borrarAsistenciaDe, deleteEvent, can, anotar } = useCongrega();
+  const navigate = useNavigate();
+  const borraEvento = Boolean(can?.events) && (ev.soloAsistencia || !(ev.items || []).length);
+  return (
+    <div className="cg-izq">
+      <ConfirmarEliminar
+        text="🗑 Eliminar este servicio"
+        question={borraEvento
+          ? `¿Eliminar “${ev.name || 'Evento'}” (${plural(n, 'persona marcada', 'personas marcadas')})? Ya no se contará en los gráficos.`
+          : `¿Borrar la asistencia de “${ev.name || 'Evento'}” (${plural(n, 'persona marcada', 'personas marcadas')})? Ya no se contará en los gráficos. El evento sigue en Adora${(ev.items || []).length ? ' porque tiene canciones' : ''}.`}
+        onConfirm={async () => {
+          await borrarAsistenciaDe(ev.id);
+          if (borraEvento) await deleteEvent(ev.id);
+          anotar('Eliminó un servicio de asistencia', '', `${ev.name || 'Evento'} ${ev.date || ''}`);
+        }}
+        onDone={() => navigate('/asistencia/eventos', { replace: true })}
+      />
     </div>
   );
 }

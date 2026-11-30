@@ -65,18 +65,25 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
   };
 }
 
-/** Pestañas de Congrega según los permisos. */
+/** Pestañas de Congrega según los permisos. La asistencia ahora vive en su propia app (pestanasAsistencia). */
 export function pestanasCongrega(p) {
   const t = ['inicio']; // quien no ve personas tiene el Inicio del hermano
-  if (p.asisAdmin) t.push('asistencia');
-  if (p.marca) t.push('estacion');
   if (p.verPersonas) t.push('personas');
-  else {
-    // Hermanos: Agenda (si no tiene Estación, para no pasar de 5 pestañas), Oración y Mi ficha.
-    if (!p.marca) t.push('agenda');
-    t.push('oracion', 'mificha');
-  }
+  else t.push('agenda', 'oracion', 'mificha');
   t.push('ajustes');
+  return t;
+}
+
+/**
+ * Pestañas de la app Asistencia. `miEquipo`: estado en el equipo de estación ('invitado' | 'aceptado' | undefined).
+ * Hoy: servicios del día para tomar asistencia. Turnos: ofrecerse o aprobar. Eventos: revisar y corregir.
+ * Sin acceso (ni marca ni invitado) → lista vacía.
+ */
+export function pestanasAsistencia(p, miEquipo) {
+  if (!p.marca && !miEquipo) return [];
+  const t = ['hoy'];
+  if (p.asisAdmin || miEquipo === 'aceptado') t.push('turnos');
+  if (p.asisAdmin) t.push('eventos');
   return t;
 }
 

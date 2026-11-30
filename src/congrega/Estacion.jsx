@@ -1,5 +1,5 @@
 // Estación de asistencia: pantalla completa para un teléfono o tablet en la entrada.
-// Se abre desde la pestaña Estación con el botón "Iniciar" (/congrega/estacion/marcar?ev=ID).
+// Se abre desde la pestaña Hoy tocando el servicio (/asistencia/marcar?ev=ID) de la app Asistencia.
 // Letra grande, fotos y un toque para marcar. Si la persona tiene familia, se abre su familia.
 // Avisa los cumpleaños y aniversarios de la semana.
 import { useEffect, useState } from 'react';
@@ -33,10 +33,10 @@ export default function Estacion() {
   }, []);
 
   if (!marca) {
-    return <div className="cg-estacion"><div className="card"><p>Para marcar asistencia necesitas estar en el equipo de estación.</p><Link className="btn" to="/congrega">Volver</Link></div></div>;
+    return <div className="cg-estacion"><div className="card"><p>Para marcar asistencia necesitas estar en el equipo de estación.</p><Link className="btn" to="/asistencia">Volver</Link></div></div>;
   }
   if (!ev) {
-    return <div className="cg-estacion"><div className="card"><p>Elige el evento y toca <strong>Iniciar</strong> en la pestaña Estación.</p><Link className="btn" to="/congrega/estacion">Ir a Estación</Link></div></div>;
+    return <div className="cg-estacion"><div className="card"><p>Elige el evento y toca su botón en la pestaña <strong>Hoy</strong>.</p><Link className="btn" to="/asistencia">Ir a Hoy</Link></div></div>;
   }
 
   const m = marcadoDe(ctx, ev, setError);
@@ -61,7 +61,7 @@ export default function Estacion() {
   return (
     <div className="cg-estacion">
       <header className="cg-estacion-head">
-        <Link className="btn ghost" to="/congrega/estacion" onClick={() => document.fullscreenElement && document.exitFullscreen().catch(() => {})}>← Salir</Link>
+        <Link className="btn ghost" to="/asistencia" onClick={() => document.fullscreenElement && document.exitFullscreen().catch(() => {})}>← Salir</Link>
         <div className="cg-grow">
           {ctx.asisAdmin && !elegido ? (
             <select value={ev.id} onChange={(e) => setEventId(e.target.value)} aria-label="Evento">
@@ -124,7 +124,7 @@ export default function Estacion() {
         <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Agregar visita</button>
         <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => {
           if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-          navigate('/congrega/estacion', { state: { cerrado: { nombre: ev.name || 'Evento', n: m.presentes.size } } });
+          navigate('/asistencia', { state: { cerrado: { nombre: ev.name || 'Evento', n: m.presentes.size } } });
         }}>✓ Terminar y cerrar</button>
       </div>
 
