@@ -27,7 +27,7 @@ export default function Miembros() {
     <div className="page">
       {desde === 'ajustes'
         ? <Link to="/ajustes" className="back">← Ajustes</Link>
-        : <Link to="/iglesia" className="back">← Iglesia</Link>}
+        : <Link to="/iglesia" className="back">← Volver</Link>}
       <header className="iglesia-cabeza">
         <div className="perfil-foto">
           <IglesiaLogo className="logo-grande" size="2.4rem" />
@@ -40,7 +40,7 @@ export default function Miembros() {
         <h1>{church?.name}</h1>
         {can.users && church?.logo && <button className="btn ghost small" onClick={() => setChurchLogo(null)}>Quitar logo</button>}
       </header>
-      <p className="muted">{people.length} {people.length === 1 ? 'persona usa' : 'personas usan'} la app{sinCuenta > 0 ? <> · las otras {sinCuenta} están en <Link to="/congrega/personas">Congrega</Link></> : ''}</p>
+      <p className="muted">{people.length} {people.length === 1 ? 'persona usa' : 'personas usan'} la app{sinCuenta > 0 ? <> · las otras {sinCuenta} están en <Link to="/congrega/personas">Mi iglesia</Link></> : ''}</p>
       {can.users ? (
         <div className="cg"><CongregaProvider><PerfilesAcceso /></CongregaProvider></div>
       ) : (

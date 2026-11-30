@@ -197,15 +197,17 @@ function Aprobar({ proximos, turnos, c, falla }) {
 function Equipo({ equipo, people, c, falla, me, anotar }) {
   const { churchId, myUid } = c;
   const [elegido, setElegido] = useState('');
-  const lleno = equipo.size >= MAX_EQUIPO_ESTACION;
+  // Las solicitudes (gente que pidió entrar) se aceptan desde el aviso de arriba y no cuentan para el límite.
+  const miembrosEquipo = [...equipo.entries()].filter(([, x]) => x.estado !== 'solicitud');
+  const lleno = miembrosEquipo.length >= MAX_EQUIPO_ESTACION;
   const conCuenta = people.filter((p) => p.uid && !equipo.has(p.key)).sort((a, b) => norm(nombreDe(a)).localeCompare(norm(nombreDe(b))));
   const persona = (uid) => people.find((p) => p.key === uid);
   return (
     <section className="card cg-stack">
-      <h2>Equipo de estación <span className="muted">· {equipo.size} de {MAX_EQUIPO_ESTACION}</span></h2>
+      <h2>Equipo de estación <span className="muted">· {miembrosEquipo.length} de {MAX_EQUIPO_ESTACION}</span></h2>
       <p className="muted">Quienes pueden tomar la estación. Reciben una invitación en su Inicio; cuando aceptan, se ofrecen para los servicios y tú apruebas. No ven teléfonos, direcciones ni notas.</p>
       <div className="card cg-lista">
-        {[...equipo.entries()].map(([uid, x]) => {
+        {miembrosEquipo.map(([uid, x]) => {
           const p = persona(uid);
           return (
             <div key={uid} className="cg-item">
@@ -215,7 +217,7 @@ function Equipo({ equipo, people, c, falla, me, anotar }) {
             </div>
           );
         })}
-        {!equipo.size && <div className="muted cg-vacio">Todavía no hay nadie. Invita a quienes ayudan en la entrada.</div>}
+        {!miembrosEquipo.length && <div className="muted cg-vacio">Todavía no hay nadie. Invita a quienes ayudan en la entrada.</div>}
       </div>
       {lleno ? <p className="muted">El equipo está completo ({MAX_EQUIPO_ESTACION}). Quita a alguien para invitar a otra persona.</p> : (
         <div className="cg-row">

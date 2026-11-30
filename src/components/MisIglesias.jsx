@@ -11,7 +11,7 @@ import { Fila, FilaAbre, Grupo } from './Comunicacion.jsx';
  * Mis iglesias: cambiar de iglesia, unirme con un código o crear una.
  * Máximo MAX_IGLESIAS en total (creadas + unidas).
  */
-export default function MisIglesias({ actual = null }) {
+export default function MisIglesias({ actual = null, soloFilas = false }) {
   const { profile, user, setSession } = useAuth();
   const navigate = useNavigate();
   const name = profile?.name || user.displayName || '';
@@ -68,14 +68,15 @@ export default function MisIglesias({ actual = null }) {
   // Dentro de una iglesia: no se repite la iglesia actual; cambiar a otra o unirse/crear en una fila que se abre.
   if (actual) {
     const otras = mias.filter((c) => c.id !== actual);
-    return (
-      <Grupo>
+    const filas = (
+      <>
         {otras.map((c) => (
           <Fila key={c.id} label={<><Icon name="church" /> Cambiar a {c.name}</>} onClick={busy ? undefined : hacer(() => abrirIglesia(c.id, name))} />
         ))}
-        <FilaAbre label={<><Icon name="users" /> Unirme o crear una iglesia</>}>{opciones}</FilaAbre>
-      </Grupo>
+        <FilaAbre label={<><Icon name="users" /> Unirme o crear otra iglesia</>}>{opciones}</FilaAbre>
+      </>
     );
+    return soloFilas ? filas : <Grupo>{filas}</Grupo>;
   }
 
   return (

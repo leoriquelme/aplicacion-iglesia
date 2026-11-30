@@ -52,18 +52,19 @@ export function FilaAbre({ label, valor, children }) {
 }
 
 /** Arriba de Ajustes: foto, nombre, perfil y botón "Editar perfil". */
-export function PerfilCard() {
-  const { mode, me, role } = useStore();
+export function PerfilCard({ to = '/ajustes/perfil', state }) {
+  const { mode, me, role, church, myUid } = useStore();
   const cloud = mode === 'cloud';
   const personal = mode === 'personal';
+  const etiqueta = church?.ownerUid && church.ownerUid === myUid ? 'Dueño' : ROLES[role]?.label || 'Hermano';
   const nombre = cloud || personal ? me?.name : 'Mi equipo';
   return (
     <header className="perfil-resumen">
       <Avatar name={nombre || '?'} personKey={me?.key} size="xl" photo={me?.photo || ''} />
       <div className="perfil-resumen-datos">
         <h2 className="perfil-nombre">{nombre}</h2>
-        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Hermano'}</span>}
-        {(cloud || personal) && <Link className="btn perfil-editar" to="/ajustes/perfil">Editar perfil</Link>}
+        {cloud && <span className={`role-pill role-${role}`}>{etiqueta}</span>}
+        {(cloud || personal) && <Link className="btn perfil-editar" to={to} state={state}>Editar perfil</Link>}
       </div>
     </header>
   );
@@ -93,9 +94,10 @@ export function IglesiaTarjeta() {
 
 /** Pantalla "Editar perfil": foto, nombre, correo y mis equipos. */
 export function EditarPerfil() {
-  const { mode, me, role, updateMyName, setMyPhoto } = useStore();
+  const { mode, me, role, updateMyName, setMyPhoto, church, myUid } = useStore();
+  const etiqueta = church?.ownerUid && church.ownerUid === myUid ? 'Dueño' : ROLES[role]?.label || 'Hermano';
   const desde = useLocation().state?.from;
-  const volver = desde === 'lobby' ? <Link to="/iglesia" className="back">← Iglesia</Link>
+  const volver = desde === 'lobby' ? <Link to="/iglesia" className="back">← Volver</Link>
     : desde === 'congrega' ? <Link to="/congrega/ajustes" className="back">← Ajustes</Link>
     : <Link to="/ajustes" className="back">← Ajustes</Link>;
   const [editing, setEditing] = useState(false);
@@ -129,7 +131,7 @@ export function EditarPerfil() {
           )}
         </div>
         <h1 className="perfil-nombre">{me?.name}</h1>
-        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Hermano'}</span>}
+        {cloud && <span className={`role-pill role-${role}`}>{etiqueta}</span>}
         {me?.photo && setMyPhoto && <button className="btn ghost small" onClick={() => setMyPhoto(null)}>Quitar foto</button>}
       </header>
 
@@ -198,7 +200,7 @@ function Nacimiento({ fecha }) {
  * En el lobby "Iglesia": salir de la iglesia (volver a mi vista personal,
  * sigo siendo miembro) o dejar de ser miembro (hace falta el código para volver).
  */
-export function SalirIglesia() {
+export function SalirIglesia({ soloFilas = false }) {
   const { mode, churchId, church } = useStore();
   const { setSession: setS, user } = useAuth() || {};
   const navigate = useNavigate();
@@ -206,9 +208,8 @@ export function SalirIglesia() {
   if (mode !== 'cloud') return null;
   const salir = () => { navigate('/iglesia'); setS?.(null); };
   const soyDueno = church?.ownerUid && church.ownerUid === user?.uid;
-  return (
+  const filas = (
     <>
-      <Grupo>
         <Fila label={<><Icon name="church" /> Salir de la iglesia</>} onClick={() => { marcarIglesiaCerrada(true); salir(); }} flecha={false} />
         {!soyDueno && (
           <ConfirmX label={`Dejar de ser miembro de ${church?.name}`} className="fila fila-peligro" text={`Dejar de ser miembro de ${church?.name}`} armedText="¿Seguro? Necesitarás el código para volver a entrar"
@@ -216,7 +217,12 @@ export function SalirIglesia() {
               try { await salirDeIglesia(churchId); salir(); } catch (e) { setMsg(`No se pudo: ${e.message}`); }
             }} />
         )}
-      </Grupo>
+    </>
+  );
+  if (soloFilas) return <>{filas}{msg && <p className="error">{msg}</p>}</>;
+  return (
+    <>
+      <Grupo>{filas}</Grupo>
       <p className="muted small">Al salir sigues siendo miembro: vuelves a entrar cuando quieras desde aquí.</p>
       {msg && <p className="error">{msg}</p>}
     </>

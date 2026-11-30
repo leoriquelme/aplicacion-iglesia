@@ -36,7 +36,7 @@ export const NOVEDADES = [
   {
     id: 'n-2026-11-27-oracion', fecha: '2026-11-27', icono: 'pray', to: '/congrega/oracion', boton: 'Ir a Oración',
     titulo: 'Peticiones de oración',
-    texto: 'En Congrega → Oración puedes pedir oración. Tú eliges si la ven solo los pastores o toda la iglesia, y los hermanos tocan "Voy a orar".',
+    texto: 'En Mi iglesia → Oración puedes pedir oración. Tú eliges si la ven solo los pastores o toda la iglesia, y los hermanos tocan "Voy a orar".',
   },
   {
     id: 'n-2026-11-27-agenda', fecha: '2026-11-27', icono: 'calendar', to: '/congrega/agenda', boton: 'Ver agenda',
@@ -46,7 +46,7 @@ export const NOVEDADES = [
   {
     id: 'n-2026-11-27-avisos', fecha: '2026-11-27', icono: 'sparkle',
     titulo: 'Avisos de la iglesia',
-    texto: 'El Pastor y el Administrador pueden publicar avisos con fecha de término. Salen en el Inicio de Congrega y se comparten por WhatsApp con un toque.',
+    texto: 'El Pastor y el Administrador pueden publicar avisos con fecha de término. Salen en el Inicio de Mi iglesia y se comparten por WhatsApp con un toque.',
   },
   {
     id: 'n-2026-11-27-musica', fecha: '2026-11-27', icono: 'music', to: '/musica', boton: 'Escuchar',

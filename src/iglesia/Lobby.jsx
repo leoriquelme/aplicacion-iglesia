@@ -9,15 +9,15 @@ import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
 import { CodigoAcceso } from '../components/Administracion.jsx';
-import { Fila, Grupo, SalirIglesia } from '../components/Comunicacion.jsx';
+import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
-import { useEquipoEstacion } from '../congrega/estacion.jsx';
+import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
 import '../congrega/congrega.css';
 
 const APPS = [
   { id: 'adora', ruta: '/', nombre: 'Adora', icon: 'music', texto: 'Canciones, servicios, equipos y letras en vivo.' },
-  { id: 'congrega', ruta: '/congrega', nombre: 'Congrega', icon: 'users', texto: 'Avisos, personas, familias y cumpleaños.', iglesia: true },
+  { id: 'congrega', ruta: '/congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Avisos, hermanos, oración, cumpleaños y tu ficha.', iglesia: true },
   { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Toma la asistencia de los servicios de hoy.', iglesia: true, equipo: true },
 ];
 
@@ -38,19 +38,20 @@ export default function Lobby() {
   const equipo = useEquipoEstacion(conIglesia ? churchId : null);
   const mio = equipo.get(myUid)?.estado;
   const p = permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, mio === 'aceptado'));
-  const delEquipo = p.marca || Boolean(mio);
+  const delEquipo = p.marca || mio === 'invitado' || mio === 'aceptado';
   const usan = conCuenta(todas, isTest);
 
   const apps = (
     <div className="cg-apps">
       {APPS.map((a, i) => {
         const sinIglesia = a.iglesia && !conIglesia;
+        // Asistencia está abierta a todos: quien no es del equipo ve para qué sirve y puede pedir entrar.
         const sinEquipo = !sinIglesia && a.equipo && !delEquipo;
-        const bloqueada = sinIglesia || sinEquipo;
+        const bloqueada = sinIglesia;
         return (
           <button key={a.id} type="button" className="card cg-app" data-app={a.id} style={{ '--i': i }} disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
             <span className="cg-app-icono"><Icon name={a.icon} size="1.6em" /></span>
-            <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? 'Primero únete a una iglesia.' : sinEquipo ? 'Solo para el equipo de asistencia.' : a.texto}</span></span>
+            <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? 'Primero únete a una iglesia.' : sinEquipo ? 'Conoce cómo funciona y ofrécete para ayudar.' : a.texto}</span></span>
             <Icon name="chevronRight" size="1.3em" className="cg-app-flecha" />
           </button>
         );
@@ -90,20 +91,20 @@ export default function Lobby() {
           </span>
           <span className="lobby-perfil">Mi perfil <Icon name="chevronRight" /></span>
         </Link>
+        {/* Todo lo de la iglesia, aquí mismo junto a su nombre y logo. */}
+        <div className="grupo-filas lobby-filas">
+          <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
+          <InvitarCard />
+          <CodigoAcceso />
+          <MisIglesias actual={church.id} soloFilas />
+          <SalirIglesia soloFilas />
+        </div>
       </section>
 
+      <AvisosEstacion />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}
 
-      <h2 className="lobby-seccion">Iglesia</h2>
-      <Grupo>
-        {can?.users && <Fila label={<><Icon name="users" /> Personas y accesos</>} to="/iglesia/accesos" />}
-        {!can?.users && <Fila label={<><Icon name="users" /> Quiénes usan la app</>} to="/iglesia/accesos" />}
-        <InvitarCard />
-        <CodigoAcceso />
-      </Grupo>
-      <MisIglesias actual={church.id} />
-      <SalirIglesia />
     </div>
   );
 }
