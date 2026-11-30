@@ -5,6 +5,7 @@ import { LocalStoreProvider, SettingsProvider } from './lib/store.jsx';
 import { cloudEnabled } from './lib/firebase.js';
 import App from './App.jsx';
 import './styles.css';
+import './diseno.css';
 
 import CloudRoot from './CloudRoot.jsx';
 import { guardarInvitacionDelLink } from './lib/invitacion.js';

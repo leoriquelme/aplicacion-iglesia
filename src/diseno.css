@@ -1,0 +1,270 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Diseño "Vitral": luz de colores que entra por un vitral y paneles de vidrio encima.
+   Esta capa va al final y manda sobre el resto (styles.css y congrega.css).
+   - Fondo: manchas de luz fijas (azul, dorado, rosa, verde) que no se mueven ni cuestan nada.
+   - Vidrio: tarjetas semitransparentes con borde de luz arriba. El desenfoque real
+     (backdrop-filter) solo va en lo que flota: barra de arriba, barra de abajo y el selector.
+   - Movimiento: entradas cortas y botones que se hunden al tocar. Se apaga con "reducir movimiento".
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --bg: #eef1f8;
+  --surface: #ffffff;
+  --surface-2: #f3f5fb;
+  --text: #121a33;
+  --muted: #586181;
+  --border: rgba(18, 26, 51, 0.1);
+  --primary: #2d58e6;
+  --primary-2: #5a82ff;
+  --primary-soft: rgba(45, 88, 230, 0.11);
+  --primary-text: #ffffff;
+  --ok: #128a5e;
+  --danger: #d23f5a;
+  --radius: 22px;
+
+  /* Colores de cada app (también se usan como luces del fondo) */
+  --t-adora: #f0a030;   --t-adora-2: #f7c55a;
+  --t-congrega: #e9506c; --t-congrega-2: #f68a6e;
+  --t-asis: #13a571;    --t-asis-2: #45cf9c;
+
+  /* Vidrio */
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.7));
+  --glass-solid: rgba(255, 255, 255, 0.9);
+  --glass-chrome: rgba(250, 251, 255, 0.66);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-line: rgba(18, 26, 51, 0.07);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 0.5px var(--glass-line),
+    0 1px 2px rgba(18, 26, 51, 0.05),
+    0 14px 34px -18px rgba(24, 36, 90, 0.28);
+  --glass-shadow-up:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 0.5px var(--glass-line),
+    0 2px 6px rgba(18, 26, 51, 0.06),
+    0 22px 44px -18px rgba(24, 36, 90, 0.34);
+  --blur: blur(22px) saturate(180%);
+  --shadow: var(--glass-shadow);
+  --shadow-float: var(--glass-shadow-up);
+
+  /* Movimiento */
+  --resorte: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme='oscuro'] {
+  --bg: #090e1d;
+  --surface: #141a2d;
+  --surface-2: #1b2238;
+  --text: #eef1fb;
+  --muted: #a2abc8;
+  --border: rgba(255, 255, 255, 0.1);
+  --primary: #86a2ff;
+  --primary-2: #a9bdff;
+  --primary-soft: rgba(134, 162, 255, 0.16);
+  --primary-text: #0b1024;
+  --ok: #52d6a2;
+  --danger: #ff8aa0;
+  --glass: linear-gradient(180deg, rgba(34, 43, 72, 0.72), rgba(22, 29, 50, 0.62));
+  --glass-solid: rgba(26, 33, 56, 0.94);
+  --glass-chrome: rgba(16, 22, 40, 0.6);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-line: rgba(255, 255, 255, 0.06);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 16px 36px -18px rgba(0, 0, 0, 0.7);
+  --glass-shadow-up:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 24px 48px -18px rgba(0, 0, 0, 0.8);
+}
+
+/* ── Fondo: luz del vitral ─────────────────────────────────────────────── */
+html { background: var(--bg); }
+body { background: transparent; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70% 42% at 0% 0%, rgba(90, 130, 255, 0.3), transparent 72%),
+    radial-gradient(55% 36% at 100% 12%, rgba(247, 190, 80, 0.26), transparent 72%),
+    radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
+    radial-gradient(55% 38% at 0% 72%, rgba(40, 200, 150, 0.14), transparent 72%),
+    var(--bg);
+}
+:root[data-theme='oscuro'] body::before {
+  background:
+    radial-gradient(70% 42% at 0% 0%, rgba(70, 110, 255, 0.34), transparent 72%),
+    radial-gradient(55% 36% at 100% 12%, rgba(240, 160, 48, 0.16), transparent 72%),
+    radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
+    radial-gradient(55% 38% at 0% 72%, rgba(19, 165, 113, 0.14), transparent 72%),
+    var(--bg);
+}
+.app { background: transparent; }
+
+/* ── Tipografía ────────────────────────────────────────────────────────── */
+body { font-size: 16px; line-height: 1.5; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
+h2 { font-weight: 750; letter-spacing: -0.02em; }
+h3 { font-weight: 700; letter-spacing: -0.01em; }
+.muted { color: var(--muted); }
+
+/* ── Vidrio: tarjetas ──────────────────────────────────────────────────── */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+}
+:root[data-theme='oscuro'] .card { border-color: var(--glass-edge); }
+
+/* ── Botones ───────────────────────────────────────────────────────────── */
+.btn {
+  min-height: 2.75rem; padding: 0.6rem 1.15rem; gap: 0.45rem;
+  border-radius: 999px; font-weight: 650; letter-spacing: -0.005em;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px var(--glass-line), 0 1px 3px rgba(18, 26, 51, 0.08);
+  transition: transform 420ms var(--resorte), box-shadow 200ms ease, background-color 200ms ease, filter 200ms ease, opacity 200ms ease;
+}
+:root[data-theme='oscuro'] .btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.btn.primary {
+  color: #fff; border: 0;
+  background: linear-gradient(180deg, var(--primary-2), var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 8px 20px -8px color-mix(in srgb, var(--primary) 75%, transparent);
+}
+:root[data-theme='oscuro'] .btn.primary { color: var(--primary-text); }
+.btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.btn.ghost:hover { background: var(--primary-soft); }
+.btn.small { min-height: 2.2rem; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+.btn.danger { color: var(--danger); }
+.btn:disabled { opacity: 0.45; }
+.btn:not(:disabled):active, button:not(:disabled):active { transform: scale(0.96); transition-duration: 90ms; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px var(--glass-line), 0 8px 18px -8px rgba(24, 36, 90, 0.3); }
+  .btn.primary:not(:disabled):hover { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 12px 26px -10px color-mix(in srgb, var(--primary) 85%, transparent); }
+}
+.btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent); outline-offset: 2px;
+}
+
+/* ── Barra de arriba ───────────────────────────────────────────────────── */
+/* El desenfoque va en un ::before: si fuera en la barra misma, la barra de pestañas
+   (fixed, que vive adentro) quedaría pegada arriba en Safari. */
+.topbar {
+  background: transparent; border-bottom: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  isolation: isolate;
+}
+.topbar::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--glass-chrome);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  box-shadow: inset 0 -0.5px 0 var(--glass-line);
+}
+.brand { font-weight: 800; letter-spacing: -0.03em; }
+.brand-mark {
+  border: 0; border-radius: 0.7rem; color: #fff;
+  background: linear-gradient(160deg, var(--primary-2), var(--primary));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -6px color-mix(in srgb, var(--primary) 80%, transparent);
+}
+.brand-context { background: var(--primary-soft); color: var(--primary); }
+.topbar .church-chip {
+  background: var(--glass); border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px var(--glass-line);
+  color: var(--muted); font-weight: 600; font-size: 0.8rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ── Pestañas ──────────────────────────────────────────────────────────── */
+.tabs { background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
+.tab { color: var(--muted); font-weight: 650; transition: color 200ms ease, background-color 200ms ease, transform 420ms var(--resorte); }
+.tab.active { color: var(--primary); background: var(--primary-soft); box-shadow: none; }
+.tab-icon { transition: transform 420ms var(--resorte); }
+.tab.active .tab-icon { transform: scale(1.12); }
+@media (max-width: 640px) {
+  .tabs {
+    left: 0.75rem; right: 0.75rem; bottom: calc(0.6rem + env(safe-area-inset-bottom));
+    padding: 0.35rem; border-radius: 30px;
+    background: var(--glass-chrome);
+    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+    box-shadow: var(--glass-shadow-up);
+  }
+  .tab { border-radius: 24px; padding: 0.5rem 0.2rem 0.45rem; font-size: 0.72rem; gap: 0.15rem; }
+  .tab.active { background: var(--primary-soft); }
+}
+
+/* ── Entrada de cada página ────────────────────────────────────────────── */
+main.content { animation: entrar 380ms var(--suave) both; }
+@keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes subir { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ── Selector de apps ──────────────────────────────────────────────────── */
+.cg-hub { gap: 0.4rem; padding-top: 0.6rem; }
+.cg-hub .cg-titulo { font-size: clamp(2rem, 8vw, 2.6rem); }
+.cg-hub > .muted { margin: 0 0 1.1rem; font-size: 1rem; max-width: 30rem; }
+.cg-apps .cg-app {
+  --t: var(--primary); --t2: var(--primary-2);
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 6.2rem; padding: 1.05rem 1rem 1.05rem 1.05rem; gap: 1rem;
+  border: 1px solid var(--glass-edge); border-radius: 26px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  box-shadow: var(--glass-shadow);
+  animation: subir 560ms var(--suave) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+  transition: transform 460ms var(--resorte), box-shadow 240ms ease;
+}
+.cg-apps .cg-app[data-app='adora'] { --t: var(--t-adora); --t2: var(--t-adora-2); }
+.cg-apps .cg-app[data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); }
+.cg-apps .cg-app[data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); }
+/* Luz del color de la app que entra por la izquierda del vidrio */
+.cg-apps .cg-app::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--t) 16%, transparent), transparent 55%);
+}
+.cg-apps .cg-app-icono {
+  width: 3.6rem; height: 3.6rem; border-radius: 1.05rem; color: #fff;
+  background: linear-gradient(155deg, var(--t2), var(--t));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.08), 0 10px 22px -10px var(--t);
+  transition: transform 460ms var(--resorte);
+}
+.cg-apps .cg-app-icono .icon { stroke-width: 2.1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15)); }
+.cg-apps .cg-app .cg-nombre { font-size: 1.22rem; font-weight: 750; letter-spacing: -0.02em; }
+.cg-apps .cg-app .cg-meta { font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
+.cg-app-flecha { flex: none; color: color-mix(in srgb, var(--muted) 70%, transparent); transition: transform 460ms var(--resorte); }
+.cg-apps .cg-app:not(:disabled):active { transform: scale(0.97); }
+.cg-apps .cg-app:not(:disabled):active .cg-app-icono { transform: scale(0.92); }
+@media (hover: hover) {
+  .cg-apps .cg-app:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-up); border-color: var(--glass-edge); }
+  .cg-apps .cg-app:not(:disabled):hover .cg-app-flecha { transform: translateX(3px); }
+}
+.cg-apps .cg-app:disabled { opacity: 1; }
+.cg-apps .cg-app:disabled .cg-app-icono { background: linear-gradient(155deg, #c3c8d6, #a4abbe); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.cg-apps .cg-app:disabled::before, .cg-apps .cg-app:disabled .cg-app-flecha { display: none; }
+.cg-apps .cg-app:disabled .cg-nombre { color: var(--muted); }
+:root[data-theme='oscuro'] .cg-apps .cg-app:disabled .cg-app-icono { background: linear-gradient(155deg, #4a5270, #353c56); }
+
+/* ── Sin desenfoque cuando el teléfono no puede o la persona pide menos transparencia ── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-chrome: rgba(250, 251, 255, 0.96); }
+  :root[data-theme='oscuro'] { --glass-chrome: rgba(16, 22, 40, 0.97); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--surface); --glass-chrome: var(--surface); }
+  .topbar::before, .tabs, .cg-apps .cg-app { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.content, .cg-apps .cg-app { animation: none; }
+  .tab.active .tab-icon { transform: none; }
+}
+
+/* Nombre de la iglesia arriba: si no cabe, termina en "…" */
+.topbar .church-chip { display: block; max-width: 11rem; line-height: 1.9; }
+.topbar .church-chip > * { vertical-align: -0.2em; margin-right: 0.3rem; }

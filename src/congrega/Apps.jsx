@@ -22,18 +22,19 @@ export default function Apps() {
   const p = permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, mio === 'aceptado'));
   const delEquipo = p.marca || Boolean(mio);
   return (
-    <div className="page cg cg-stack">
+    <div className="page cg cg-stack cg-hub">
       <h1 className="cg-titulo">¿Qué quieres usar?</h1>
       <p className="muted">Usas la misma cuenta en todas. Cambia cuando quieras tocando el nombre de arriba.</p>
       <div className="cg-apps">
-        {APPS.map((a) => {
+        {APPS.map((a, i) => {
           const sinIglesia = a.iglesia && !conIglesia;
           const sinEquipo = !sinIglesia && a.equipo && !delEquipo;
           const bloqueada = sinIglesia || sinEquipo;
           return (
-            <button key={a.id} type="button" className="card cg-app" disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
+            <button key={a.id} type="button" className="card cg-app" data-app={a.id} style={{ '--i': i }} disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
               <span className="cg-app-icono"><Icon name={a.icon} size="1.6em" /></span>
               <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? 'Primero entra a tu iglesia.' : sinEquipo ? 'Solo para el equipo de asistencia.' : a.texto}</span></span>
+              <Icon name="chevronRight" size="1.3em" className="cg-app-flecha" />
             </button>
           );
         })}
