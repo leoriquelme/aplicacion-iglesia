@@ -1,5 +1,6 @@
 import { VistaComoAjustes } from '../components/VistaComo.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
+import { estacion } from './estacion.jsx';
 import { AjustesFinal, FilaAbre, Grupo, PerfilCard } from '../components/Comunicacion.jsx';
 import InstalarCard from '../components/InstalarCard.jsx';
 import Icon from '../components/Icon.jsx';
@@ -101,12 +102,23 @@ export function PerfilesAcceso() {
                     </label>
                   )}
                   {m?.role !== 'admin' && (
-                    <div className="cg-dato"><span>Además es</span>
+                    <div className="cg-dato"><span>Además (se pueden sumar)</span>
                       <div className="cg-tags">
                         {PERFILES_EXTRA.map(([k, l]) => (
                           <button key={k} type="button" className="cg-tag" aria-pressed={extras.includes(k)}
                             onClick={() => guardar(p.key, m?.role || 'colaborador', extras.includes(k) ? extras.filter((x) => x !== k) : [...extras, k])}>{l}</button>
                         ))}
+                        {/* Equipo de asistencia: se invita (la persona acepta) o se quita. Lo mismo que en Asistencia → Turnos. */}
+                        {(() => {
+                          const e = equipo.get(p.key)?.estado;
+                          const enEq = e === 'aceptado' || e === 'invitado';
+                          return (
+                            <button type="button" className="cg-tag" aria-pressed={enEq}
+                              onClick={() => (enEq || e === 'solicitud' ? estacion.quitar(churchId, p.key) : estacion.invitar(churchId, p.key, nombreDe(p), myUid)).catch((er) => setError('No se pudo: ' + er.message))}>
+                              Equipo de asistencia{e === 'invitado' ? ' (invitado)' : ''}
+                            </button>
+                          );
+                        })()}
                       </div>
                     </div>
                   )}
