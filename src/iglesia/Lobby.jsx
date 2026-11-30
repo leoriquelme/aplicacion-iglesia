@@ -45,6 +45,7 @@ export default function Lobby() {
   const usan = conCuenta(todas, isTest);
   // Cuántos hermanos activos: solo quien puede ver el estado (Pastor y Administrador) sabe quién está inactivo o falleció.
   const [estados, setEstados] = useState(null);
+  const [opciones, setOpciones] = useState(false);
   useEffect(() => {
     if (!conIglesia || !p.pastor) { setEstados(null); return undefined; }
     return onSnapshot(collection(db, 'churches', churchId, 'estadoPersonas'), (s) => setEstados(new Map(s.docs.map((d) => [d.id, d.data()]))), () => setEstados(null));
@@ -101,15 +102,19 @@ export default function Lobby() {
           </span>
           <span className="lobby-perfil">Mi perfil <Icon name="chevronRight" /></span>
         </Link>
-        {/* Todo lo de la iglesia, aquí mismo junto a su nombre y logo. */}
-        <div className="grupo-filas lobby-filas">
+        {/* Todo lo de la iglesia queda guardado detrás de un solo botón, para que el lobby se vea limpio. */}
+        <button type="button" className="lobby-opciones-boton" aria-expanded={opciones} onClick={() => setOpciones((v) => !v)}>
+          <Icon name="settings" /> <span className="grow">Opciones de la iglesia</span>
+          <span className="lobby-opciones-flecha" aria-hidden="true">{opciones ? '▴' : '▾'}</span>
+        </button>
+        {opciones && <div className="grupo-filas lobby-filas">
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
           <InvitarCard />
           <CodigoAcceso />
           <MisIglesias actual={church.id} soloFilas />
           <SalirIglesia soloFilas />
-        </div>
+        </div>}
       </section>
 
       <AvisosEstacion />
