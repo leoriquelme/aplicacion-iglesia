@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { useStore } from '../lib/store.jsx';
+import { readLocalData, useStore } from '../lib/store.jsx';
 import SongView from '../components/SongView.jsx';
+import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
 import { AjustesFinal, FilaAbre, Grupo, IglesiaTarjeta, PerfilCard } from '../components/Comunicacion.jsx';
 import InstalarCard from '../components/InstalarCard.jsx';
 import IglesiaPrueba from '../components/IglesiaPrueba.jsx';
@@ -115,6 +116,15 @@ export default function Ajustes() {
               <Respaldo />
             </FilaAbre>
           )}
+          {store.mode === 'cloud' && store.can.edit && (
+            <FilaAbre label={<><Icon name="book" /> Himnos de ejemplo</>}>
+              <div className="row gap wrap">
+                <AgregarEjemplos />
+                <UploadLocal onDone={setMsg} />
+              </div>
+              {msg && <p className="ok">{msg}</p>}
+            </FilaAbre>
+          )}
           {store.mode === 'cloud' && (store.can.users || store.can.edit) && <IglesiaPrueba />}
         <FilaAbre label={<><Icon name="music" /> Probar pedalera</>}>
           <ProbarPedalera />
@@ -129,3 +139,29 @@ export default function Ajustes() {
   );
 }
 
+function UploadLocal({ onDone }) {
+  const { uploadLocal } = useStore();
+  const [busy, setBusy] = useState(false);
+  const local = readLocalData();
+  if (!local.songs.length) return null;
+  return (
+    <button
+      className="btn"
+      disabled={busy}
+      onClick={async () => {
+        if (!window.confirm(`¿Subir las ${local.songs.length} canciones guardadas en este equipo a la iglesia? Las que ya existen con el mismo título se saltan.`)) return;
+        setBusy(true);
+        try {
+          const n = await uploadLocal({ songs: local.songs, events: [] });
+          onDone(`Se subieron ${n} canciones a la iglesia.`);
+        } catch (e) {
+          onDone(`No se pudo subir: ${e.message}`);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <Icon name="upload" /> Subir las de este equipo ({local.songs.length})
+    </button>
+  );
+}

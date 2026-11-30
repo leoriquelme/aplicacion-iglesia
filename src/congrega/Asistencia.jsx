@@ -6,9 +6,7 @@ import { TIPOS_ASISTENCIA } from './unir.js';
 import { coincide, marcadoDe } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
-import { cambiosUnificar, etiquetaTipo, eventosParaUnificar, tipoEvento } from './eventos.js';
-import { doc, writeBatch } from 'firebase/firestore';
-import { db } from '../lib/firebase.js';
+import { etiquetaTipo, tipoEvento } from './eventos.js';
 import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -109,7 +107,6 @@ export default function Asistencia() {
       {puedeAbrir && (
         <AbrirEvento saveEvent={saveEvent} principal={!events.some((e) => e.date === hoy)} onCreado={(id) => navigate(`/asistencia/eventos/${id}`)} />
       )}
-      {ctx.asisAdmin && <UnificarNombres />}
       <h2 className="cg-h3">Últimos eventos</h2>
       <div className="cg-tarjetas-eventos">
         {lista.slice(0, 4).map((e) => (
@@ -276,52 +273,6 @@ export function RevisarAsistencia() {
  * Servicio mal registrado: se borra su asistencia (deja de contar en gráficos y reportes).
  * Si el evento no tiene canciones en Adora y quien borra puede editar eventos, también se borra el evento.
  */
-/** Unificar nombres de eventos anteriores: "Servicio de Adoración" y "Servicio de Oración". Solo aparece mientras queden eventos sin unificar. */
-function UnificarNombres() {
-  const { events = [], churchId, anotar } = useCongrega();
-  const pendientes = useMemo(() => sortEvents(eventosParaUnificar(events).map((x) => ({ ...x.ev, _u: x })), -1).map((e) => e._u), [events]);
-  const [fuera, setFuera] = useState(() => new Set());
-  const [procesando, setProcesando] = useState(false);
-  const [mensaje, setMensaje] = useState('');
-  if (!pendientes.length && !mensaje) return null;
-  const elegidos = pendientes.filter((x) => !fuera.has(x.ev.id));
-  const guardar = async (filas, cambio) => {
-    for (let i = 0; i < filas.length; i += 400) {
-      const b = writeBatch(db);
-      filas.slice(i, i + 400).forEach((f) => b.update(doc(db, 'churches', churchId, 'events', f.id), cambio(f)));
-      await b.commit();
-    }
-  };
-  const unificar = async () => {
-    setProcesando(true); setMensaje('');
-    try {
-      await guardar(elegidos.map((x) => ({ id: x.ev.id, x })), (f) => cambiosUnificar(f.x));
-      anotar('Unificó nombres de eventos', '', `${elegidos.length} eventos`);
-      setMensaje(`Listo: ${plural(elegidos.length, 'evento renombrado', 'eventos renombrados')}. `);
-    } catch (e) { setMensaje(`No se pudo completar: ${e.message}`); } finally { setProcesando(false); }
-  };
-  const cambiar = (id) => setFuera((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  return (
-    <details className="card cg-stack cg-unificar" open={pendientes.length > 0}>
-      <summary><strong>Unificar nombres de eventos anteriores</strong>{pendientes.length ? ` (${pendientes.length})` : ''}</summary>
-      {pendientes.length > 0 && (
-        <>
-          <p className="muted">Los cultos, servicios y reuniones de adoración o dominicales pasan a llamarse <strong>Servicio de Adoración</strong>, y los de oración <strong>Servicio de Oración</strong>. Desmarca los que quieras dejar con su nombre (por ejemplo, un servicio especial).</p>
-          <div className="cg-lista">
-            {pendientes.map(({ ev, nuevo }) => (
-              <label key={ev.id} className="cg-item">
-                <input type="checkbox" checked={!fuera.has(ev.id)} onChange={() => cambiar(ev.id)} />
-                <span className="cg-quien"><span className="cg-nombre">{ev.name || 'Sin nombre'} → {nuevo}</span><span className="cg-meta">{ev.date ? fechaCorta(ev.date) : 'Sin fecha'}</span></span>
-              </label>
-            ))}
-          </div>
-          <button type="button" className="btn primary" onClick={unificar} disabled={procesando || !elegidos.length}>{procesando ? 'Guardando…' : `Unificar ${plural(elegidos.length, 'evento', 'eventos')}`}</button>
-        </>
-      )}
-      {mensaje && <div className="cg-aviso info" role="status">{mensaje}</div>}
-    </details>
-  );
-}
 
 function EliminarServicio({ ev, n }) {
   const { borrarAsistenciaDe, deleteEvent, can, anotar } = useCongrega();
