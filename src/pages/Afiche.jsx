@@ -31,7 +31,7 @@ export default function Afiche() {
         <button className="btn primary" disabled={!link} onClick={() => window.print()}><Icon name="print" /> Imprimir o guardar PDF</button>
       </div>
       {esInvitacion && !can?.users && <p className="card no-print">Solo el Administrador puede imprimir el afiche de invitación.</p>}
-      {esInvitacion && can?.users && code === '' && <p className="card no-print">La iglesia no tiene código de acceso. Créalo en la pestaña Iglesia.</p>}
+      {esInvitacion && can?.users && code === '' && <p className="card no-print">La iglesia no tiene código de acceso. Créalo en Iglesia (toca el nombre de la app arriba).</p>}
       {link && (
         <div className="afiche hoja">
           <IglesiaLogo className="afiche-logo" />

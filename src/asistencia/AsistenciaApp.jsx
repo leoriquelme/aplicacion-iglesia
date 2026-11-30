@@ -4,7 +4,7 @@
 //   /asistencia/marcar     pantalla completa para marcar (?ev=ID)
 //   /asistencia/turnos     equipo de estación y turnos
 //   /asistencia/eventos    revisar y corregir asistencias (Administrador / Administrativo)
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { CongregaProvider, useCongrega } from '../congrega/datos.jsx';
 import Estacion from '../congrega/Estacion.jsx';
@@ -16,7 +16,7 @@ import '../congrega/congrega.css';
 export default function AsistenciaApp() {
   const { mode, church } = useStore();
   if (mode !== 'cloud' || !church) {
-    return <div className="card">Asistencia funciona con una iglesia abierta. Entra a tu iglesia desde <strong>Ajustes</strong> de Adora y vuelve aquí.</div>;
+    return <div className="card">Asistencia funciona con una iglesia abierta. <Link to="/iglesia">Entra a tu iglesia</Link> y vuelve aquí.</div>;
   }
   return (
     <CongregaProvider>
