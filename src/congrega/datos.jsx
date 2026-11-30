@@ -31,7 +31,7 @@ export function CongregaProvider({ children }) {
   const equipo = useEquipoEstacion(churchId);
   const perms = useMemo(() => permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, equipo.get(myUid)?.estado === 'aceptado')),
     [role, misPerfiles, equipo, myUid, church?.ownerUid, vistaComo]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { admin: isAdmin, marca, verPrivado, verAsistencia, asisAdmin } = perms;
+  const { admin: isAdmin, marca, verPrivado, verAsistencia, asisAdmin, verNotas, editarPersonas } = perms;
   const verClasificacion = verPrivado || asisAdmin;
   const [familias, setFamilias] = useState(new Map());
   const [fichas, setFichas] = useState(new Map());
@@ -74,9 +74,9 @@ export function CongregaProvider({ children }) {
   }, [churchId, verClasificacion]);
   // Notas pastorales y de salud (datos sensibles): solo Administrador y Pastor.
   useEffect(() => {
-    if (!churchId || !verPrivado) { setNotas(new Map()); return undefined; }
+    if (!churchId || !verNotas) { setNotas(new Map()); return undefined; }
     return onSnapshot(collection(db, 'churches', churchId, 'notas'), (s) => setNotas(new Map(s.docs.map((d) => [d.id, d.data()]))), () => setNotas(new Map()));
-  }, [churchId, verPrivado]);
+  }, [churchId, verNotas]);
   // Con qué cuenta de Google entró cada uno: solo Administrador y Pastor.
   useEffect(() => {
     if (!churchId || !verPrivado) { setCuentas(new Map()); return undefined; }
@@ -89,7 +89,7 @@ export function CongregaProvider({ children }) {
     const b = writeBatch(db); let n = 0;
     fichas.forEach((f, k) => {
       if (n > 400) return;
-      if (f.notas != null || f.notasMedicas != null) {
+      if (verNotas && (f.notas != null || f.notasMedicas != null)) {
         const nota = { ...(notas.get(k) || {}) };
         if (f.notas) nota.notas = [nota.notas, f.notas].filter(Boolean).join('\n\n').slice(0, 5000);
         if (f.notasMedicas) nota.notasMedicas = [nota.notasMedicas, f.notasMedicas].filter(Boolean).join('\n\n').slice(0, 3000);
@@ -107,7 +107,7 @@ export function CongregaProvider({ children }) {
       if (Object.keys(cambio).length) { b.update(doc(db, 'churches', churchId, 'people', k), cambio); n++; }
     });
     if (n) b.commit().catch(() => {});
-  }, [isAdmin, fichas, notas, people, churchId]);
+  }, [isAdmin, verNotas, fichas, notas, people, churchId]);
   useEffect(() => {
     if (!churchId || !verAsistencia) { setAsistencia(new Map()); setListo((l) => ({ ...l, asistencia: true })); return undefined; }
     return onSnapshot(collection(db, 'churches', churchId, 'asistencia'), (s) => {
@@ -155,13 +155,13 @@ export function CongregaProvider({ children }) {
   }, [churchId, myUid, marcar, ref]);
 
   /**
-   * Guarda una persona: la ficha visible (solo Administrador), la privada y las notas (Administrador y Pastor).
+   * Guarda una persona: la ficha visible (Administrador y Pastor), la privada (Administrador y Pastor) y las notas (Dueño y Pastor).
    * key null = persona nueva. `persona` null = no se toca la ficha visible.
    */
   const guardarPersona = useCallback(async (key, persona, ficha, cambios) => {
     const r = key ? ref('people', key) : doc(collection(db, 'churches', churchId, 'people'));
     const b = writeBatch(db);
-    if (persona && isAdmin) {
+    if (persona && editarPersonas) {
       // Fichas antiguas (antes de la migración) todavía traen estado y tipo en people/: se pasan a los
       // datos privados (si allí no están) y se quitan de la ficha visible al guardar. Si no, las reglas rechazan todo el guardado.
       const crudo = (key && peoplePublic.find((x) => x.key === key)) || {};
@@ -179,7 +179,7 @@ export function CongregaProvider({ children }) {
       if (fechaInactivo !== undefined) estadoPrivado.fechaInactivo = String(fechaInactivo || '').slice(0, 10);
       if (estadoPrivado.motivoInactivo === 'Fallecido/a') estadoPrivado.estado = 'inactivo';
       if (Object.keys(estadoPrivado).length) b.set(ref('estadoPersonas', r.id), estadoPrivado, { merge: true });
-      if (tipo !== undefined) b.set(ref('clasificacionPersonas', r.id), { tipo: String(tipo || '').slice(0, 20) }, { merge: true });
+      if (tipo !== undefined && asisAdmin) b.set(ref('clasificacionPersonas', r.id), { tipo: String(tipo || '').slice(0, 20) }, { merge: true });
     }
     const anterior = fichas.get(r.id) || {};
     const { notas: n1, notasMedicas: n2, ...resto } = ficha;
@@ -187,12 +187,12 @@ export function CongregaProvider({ children }) {
       ...resto, actualizadoEn: Date.now(), actualizadoPor: myUid,
       cambios: [...(anterior.cambios || []), ...(cambios?.length ? [{ at: Date.now(), by: myUid, campos: cambios }] : [])].slice(-50),
     }, { merge: true });
-    if (n1 !== undefined || n2 !== undefined) b.set(ref('notas', r.id), { notas: String(n1 || '').slice(0, 5000), notasMedicas: String(n2 || '').slice(0, 3000) });
+    if (verNotas && (n1 !== undefined || n2 !== undefined)) b.set(ref('notas', r.id), { notas: String(n1 || '').slice(0, 5000), notasMedicas: String(n2 || '').slice(0, 3000) });
     await b.commit();
     const quien = persona ? nombreDe(persona) : nombreDe(people.find((p) => p.key === r.id));
     anotar(key ? 'Editó una ficha' : 'Agregó una persona', quien, (cambios || []).join(', '));
     return r.id;
-  }, [ref, churchId, fichas, myUid, isAdmin, people, peoplePublic, estadoPersonas, clasificacionPersonas, anotar]);
+  }, [ref, churchId, fichas, myUid, editarPersonas, asisAdmin, verNotas, people, peoplePublic, estadoPersonas, clasificacionPersonas, anotar]);
 
   /** Cada persona actualiza sus propios datos de contacto y su consentimiento (fichas/{su uid}). */
   const guardarMisDatos = useCallback(async (datos, cambios) => {
@@ -309,11 +309,12 @@ export function CongregaProvider({ children }) {
     }
     await Promise.all(mover);
     const b2 = writeBatch(db);
-    unidas.forEach((k) => { b2.delete(ref('fichas', k)); b2.delete(ref('notas', k)); b2.delete(ref('people', k)); b2.delete(ref('estadoPersonas', k)); b2.delete(ref('clasificacionPersonas', k)); });
+    // Sin acceso a las notas (Administrador que no es Dueño ni Pastor) no se borran: así no se pierden.
+    unidas.forEach((k) => { b2.delete(ref('fichas', k)); if (verNotas) b2.delete(ref('notas', k)); b2.delete(ref('people', k)); b2.delete(ref('estadoPersonas', k)); b2.delete(ref('clasificacionPersonas', k)); });
     await b2.commit();
     anotar('Unió perfiles', nombreDe(persona), `${unidas.length + 1} fichas en una`);
     return kq;
-  }, [people, fichas, notas, asistencia, ref, myUid, churchId, anotar]);
+  }, [people, fichas, notas, asistencia, ref, myUid, churchId, anotar, verNotas]);
 
   /** Aplica una sugerencia del Inicio (tipo de asistencia o rango de edad). Administrador o Administrativo de asistencia. */
   const aplicarCambio = useCallback(async (p, cambio) => {

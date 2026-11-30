@@ -1,38 +1,38 @@
 // Perfiles de acceso de Congrega (y su relación con Adora).
 //
-// Cada persona con cuenta tiene un perfil principal (members.role, el mismo de Adora):
-//   admin (Administrador) · director (Director musical) · colaborador · miembro
-// y puede sumar perfiles extra (members.perfiles):
-//   pastor · asisAdmin (Administrativo de asistencia)
-// El Encargado de asistencia es quien está en el equipo de estación (equipoEstacion/{uid}, invitado y aceptado).
-// Quien creó la iglesia (church.ownerUid) es el Súper admin: nadie le cambia el perfil.
+// Árbol de mando (aprobado por Leonardo el 2026-11-30):
+//   Dueño (church.ownerUid, quien creó la iglesia) → Administrador → Pastor · Director musical · Coordinador de asistencia
+//   → Equipo de asistencia → Hermano (todos).
+// Cómo se guarda (los mismos datos de siempre, sin migración):
+//   members.role = admin (Administrador) · director (Director musical) · colaborador o miembro (los dos son Hermano)
+//   members.perfiles ⊆ [pastor, asisAdmin (Coordinador de asistencia)]
+//   Equipo de asistencia = equipoEstacion/{uid} invitado y aceptado.
 // Las reglas de Firebase (firestore.rules) aplican lo mismo; esto solo decide qué mostrar.
 
 export const PERFIL_PRINCIPAL = [
   ['admin', 'Administrador'],
   ['director', 'Director musical'],
-  ['colaborador', 'Colaborador'],
-  ['miembro', 'Miembro'],
+  ['colaborador', 'Hermano'],
 ];
 export const PERFILES_EXTRA = [
   ['pastor', 'Pastor'],
-  ['asisAdmin', 'Administrativo de asistencia'],
+  ['asisAdmin', 'Coordinador de asistencia'],
 ];
 export const MAX_EQUIPO_ESTACION = 8;
 
 /** Qué hace cada perfil, en palabras simples (se muestra en Ajustes). */
 export const QUE_HACE = {
-  dueno: 'Todo. Nombra o quita Administradores y ve el registro de cambios. Nadie le puede quitar el perfil.',
-  admin: 'Todo, menos nombrar Administradores: personas, familias, unir perfiles, asistencia y perfiles de los demás.',
-  pastor: 'Ve todas las fichas, con notas pastorales y de salud. Edita datos de contacto y notas. Ve asistencia y reportes.',
-  director: 'Adora completo (servicios, canciones, equipos). En Congrega ve solo nombres y fotos.',
-  asisAdmin: 'Crea eventos, marca y corrige asistencias pasadas, cambia el tipo (visita, regular) y ve los reportes.',
-  asistencia: 'Equipo de estación (hasta 8). Se ofrece para un evento y, si se aprueba, marca la asistencia de ese día y agrega visitas. No ve teléfonos ni direcciones.',
-  colaborador: 'Ve sus servicios en Adora y los nombres de su equipo. En Congrega, solo su ficha.',
-  miembro: 'Ve y actualiza solo su propia ficha (datos, foto, consentimiento) y ve a su familia.',
+  dueno: 'Todo. Nombra o quita Administradores, ve las notas pastorales y de salud y el registro de cambios. Nadie le puede quitar el perfil.',
+  admin: 'Todo en las 3 apps, menos nombrar Administradores y ver notas pastorales o de salud. Asigna los demás roles e invita.',
+  pastor: 'Congrega: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias, publica avisos y ve los reportes de asistencia.',
+  director: 'Adora: crea y edita canciones y servicios y pasa la letra en vivo. Ve a quienes participan en Adora.',
+  asisAdmin: 'Asistencia: crea eventos, arma el equipo, aprueba turnos, corrige días pasados y ve los reportes.',
+  asistencia: 'Equipo de asistencia (hasta 8): con turno aprobado, marca la asistencia de ese día y agrega visitas. No ve teléfonos ni direcciones.',
+  colaborador: 'Todos: ve canciones y servicios, se anota para servir, lee avisos, pide oración y actualiza su propia ficha.',
 };
+QUE_HACE.miembro = QUE_HACE.colaborador;
 
-export const nombrePerfil = (rol) => ({ ...Object.fromEntries([...PERFIL_PRINCIPAL, ...PERFILES_EXTRA]), asistencia: 'Encargado de asistencia', dueno: 'Súper admin' })[rol] || 'Colaborador';
+export const nombrePerfil = (rol) => ({ ...Object.fromEntries([...PERFIL_PRINCIPAL, ...PERFILES_EXTRA]), miembro: 'Hermano', asistencia: 'Equipo de asistencia', dueno: 'Dueño' })[rol] || 'Hermano';
 
 /**
  * Permisos de quien usa la app.
@@ -45,17 +45,22 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
   const asisAdmin = admin || extra.has('asisAdmin');
   const marca = asisAdmin || enEquipo === true;
   const director = role === 'director';
+  const dueno = esDueno && admin;
   return {
-    dueno: esDueno && admin,
+    dueno,
     admin,
     pastor,
     asisAdmin,
     marca,
-    /** Encargado de asistencia: solo el evento del día y con turno aprobado. */
+    /** Equipo de asistencia: solo el evento del día y con turno aprobado. */
     soloHoy: marca && !asisAdmin,
     director,
-    /** Ve la lista de personas de la iglesia. */
-    verPersonas: pastor || asisAdmin || director,
+    /** Ve la lista de personas de la iglesia (el Director ve a los de Adora en Adora). */
+    verPersonas: pastor || asisAdmin,
+    /** Corrige nombre, foto y familia de cualquiera. */
+    editarPersonas: pastor,
+    /** Notas pastorales y de salud (Ley 21.719): solo el Dueño y los Pastores. */
+    verNotas: dueno || extra.has('pastor'),
     /** Ve contacto, cumpleaños y notas de todos. */
     verPrivado: pastor,
     /** Ve la asistencia (para marcar o en reportes). */
@@ -96,17 +101,16 @@ export function puedeCambiarPerfil(yo, otro) {
 }
 
 /**
- * "Ver la app como…": el Súper admin elige un perfil para ver la app como la ven los demás.
+ * "Ver la app como…": el Dueño elige un perfil para ver la app como la ven los demás.
  * Solo cambia lo que se muestra en este equipo; su cuenta real no cambia.
  */
 export const VISTAS = [
-  { id: 'miembro', label: 'Miembro', role: 'miembro', perfiles: [] },
-  { id: 'colaborador', label: 'Colaborador', role: 'colaborador', perfiles: [] },
-  { id: 'encargado', label: 'Encargado de asistencia', role: 'miembro', perfiles: [], enEquipo: true },
-  { id: 'asisAdmin', label: 'Administrativo de asistencia', role: 'colaborador', perfiles: ['asisAdmin'] },
+  { id: 'colaborador', label: 'Hermano', role: 'colaborador', perfiles: [] },
+  { id: 'encargado', label: 'Equipo de asistencia', role: 'colaborador', perfiles: [], enEquipo: true },
+  { id: 'asisAdmin', label: 'Coordinador de asistencia', role: 'colaborador', perfiles: ['asisAdmin'] },
   { id: 'director', label: 'Director musical', role: 'director', perfiles: [] },
   { id: 'pastor', label: 'Pastor', role: 'colaborador', perfiles: ['pastor'] },
-  { id: 'admin', label: 'Administrador (sin ser Súper admin)', role: 'admin', perfiles: [] },
+  { id: 'admin', label: 'Administrador (sin ser Dueño)', role: 'admin', perfiles: [] },
 ];
 export const vistaPorId = (id) => VISTAS.find((v) => v.id === id) || null;
 

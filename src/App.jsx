@@ -137,7 +137,7 @@ export default function App() {
   }, [mode, church, pathname, navigate]);
   const enAsistencia = pathname.startsWith('/asistencia');
   const enCongrega = pathname.startsWith('/congrega') || enAsistencia;
-  const enApps = pathname === '/iglesia';
+  const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/');
   // Sin iglesia abierta: solo Inicio, Canciones y Ajustes de Adora (a la iglesia se entra desde el lobby o con un link).
   const tabs = enAsistencia ? TABS_ASISTENCIA.filter((t) => pestanasAsis.includes(t.id))
     : enCongrega ? TABS_CONGREGA.filter((t) => pestanas.includes(t.id))
@@ -208,6 +208,7 @@ export default function App() {
           <Route path="/imprimir/afiche/:tipo" element={<Afiche />} />
           <Route path="/musica" element={<Musica />} />
           <Route path="/iglesia" element={<Lobby />} />
+          <Route path="/iglesia/accesos" element={<Miembros />} />
           <Route path="/apps" element={<Navigate to="/iglesia" replace />} />
           <Route path="/congrega/*" element={<Congrega />} />
           <Route path="/asistencia/*" element={<AsistenciaApp />} />

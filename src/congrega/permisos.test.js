@@ -14,9 +14,21 @@ describe('permisos por perfil', () => {
     expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'ajustes']);
     expect(pestanasAsistencia(p)).toEqual([]);
   });
-  it('Director musical: solo nombres en Congrega', () => {
+  it('Director musical: Congrega como hermano (no ve la lista de personas)', () => {
     const p = permisosDe({ role: 'director' });
-    expect(p).toMatchObject({ verPersonas: true, verPrivado: false, marca: false });
+    expect(p).toMatchObject({ verPersonas: false, verPrivado: false, marca: false, editarPersonas: false });
+    expect(pestanasCongrega(p)).toEqual(['inicio', 'agenda', 'oracion', 'mificha', 'ajustes']);
+  });
+  it('notas pastorales y de salud: solo Dueño y Pastores', () => {
+    expect(permisosDe({ role: 'admin', esDueno: true }).verNotas).toBe(true);
+    expect(permisosDe({ role: 'admin' }).verNotas).toBe(false);
+    expect(permisosDe({ role: 'admin', perfiles: ['pastor'] }).verNotas).toBe(true);
+    expect(permisosDe({ role: 'colaborador', perfiles: ['pastor'] }).verNotas).toBe(true);
+    expect(permisosDe({ role: 'colaborador', perfiles: ['asisAdmin'] }).verNotas).toBe(false);
+  });
+  it('el Pastor corrige nombre, foto y familia', () => {
+    expect(permisosDe({ role: 'colaborador', perfiles: ['pastor'] }).editarPersonas).toBe(true);
+    expect(permisosDe({ role: 'colaborador', perfiles: ['asisAdmin'] }).editarPersonas).toBe(false);
   });
   it('Encargado de asistencia (equipo de estación): Hoy y Turnos en Asistencia; en Congrega lo del hermano', () => {
     const p = permisosDe({ role: 'miembro', enEquipo: true });
@@ -47,8 +59,8 @@ describe('permisos por perfil', () => {
 });
 
 describe('ver la app como otro perfil', () => {
-  it('el Súper admin viendo como Miembro tiene las pestañas del hermano y no es dueño', () => {
-    const v = vistaPorId('miembro');
+  it('el Dueño viendo como Hermano tiene las pestañas del hermano y no es dueño', () => {
+    const v = vistaPorId('colaborador');
     const e = entradaPermisos({ role: v.role, misPerfiles: v.perfiles, vistaComo: v, church: { ownerUid: 'ana' }, myUid: 'ana' }, false);
     expect(e.esDueno).toBe(false);
     expect(pestanasCongrega(permisosDe(e))).toEqual(['inicio', 'agenda', 'oracion', 'mificha', 'ajustes']);

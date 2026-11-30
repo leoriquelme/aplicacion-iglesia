@@ -467,7 +467,7 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C, 'fichas', 'juan'), { fechaBautismo: '2020-01-01' }));
     await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C, 'fichas', 'ana'), { telefono: '1' }));
   });
-  it('las notas pastorales y de salud: solo Administrador y Pastor', async () => {
+  it('las notas pastorales y de salud: solo el Dueño y los Pastores', async () => {
     await assertSucceeds(setDoc(doc(ana(), 'churches', C, 'notas', 'juan'), { notas: 'a', notasMedicas: 'b' }));
     await assertFails(setDoc(doc(ana(), 'churches', C, 'notas', 'juan'), { notas: 'a', telefono: '1' }));
     await assertFails(getDoc(doc(cuenta('juan'), 'churches', C, 'notas', 'juan')));
@@ -479,7 +479,36 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertSucceeds(getDocs(collection(cuenta('juan'), 'churches', C, 'asistencia')));
     await assertFails(marca(cuenta('juan'), 'juan'));
     await assertFails(deleteDoc(doc(cuenta('juan'), 'churches', C, 'notas', 'ana')));
-    await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'families', 'f9'), { name: 'X' }));
+    // El Pastor corrige nombre, foto y familia (desde 2026-11-30).
+    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'families', 'f9'), { name: 'X' }));
+  });
+  it('otro Administrador (que no es el Dueño ni Pastor) no ve ni escribe notas', async () => {
+    await assertSucceeds(setDoc(doc(ana(), 'churches', C, 'notas', 'juan'), { notas: 'a' }));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'churches', C, 'members', 'beto'), { key: 'beto', name: 'Beto', role: 'admin', joinedAt: 1 }));
+    const beto = () => cuenta('beto');
+    await assertFails(getDoc(doc(beto(), 'churches', C, 'notas', 'juan')));
+    await assertFails(getDocs(collection(beto(), 'churches', C, 'notas')));
+    await assertFails(setDoc(doc(beto(), 'churches', C, 'notas', 'juan'), { notas: 'b' }));
+    // Pero sigue guardando fichas y personas, y puede borrar a alguien (con sus notas).
+    await assertSucceeds(setDoc(doc(beto(), 'churches', C, 'fichas', 'juan'), { telefono: '1' }));
+    await assertSucceeds(updateDoc(doc(beto(), 'churches', C, 'people', 'juan'), { name: 'Juan Pérez' }));
+    await assertSucceeds(deleteDoc(doc(beto(), 'churches', C, 'notas', 'juan')));
+    // Si además es Pastor, sí las ve.
+    await updateDoc(doc(ana(), 'churches', C, 'members', 'beto'), { perfiles: ['pastor'] });
+    await assertSucceeds(getDocs(collection(beto(), 'churches', C, 'notas')));
+  });
+  it('el Pastor corrige nombre, foto, familia y estado; el hermano no', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'churches', C, 'people', 'p1'), { name: 'Pedro', uid: '', role: 'colaborador' }));
+    const juan = () => cuenta('juan');
+    await assertFails(updateDoc(doc(juan(), 'churches', C, 'people', 'p1'), { name: 'Pedro Soto' }));
+    await assertFails(setDoc(doc(juan(), 'churches', C, 'families', 'f1'), { name: 'Soto' }));
+    await updateDoc(doc(ana(), 'churches', C, 'members', 'juan'), { perfiles: ['pastor'] });
+    await assertSucceeds(updateDoc(doc(juan(), 'churches', C, 'people', 'p1'), { name: 'Pedro Soto', familiaId: 'f1', rolFamilia: 'Hijo/a' }));
+    await assertSucceeds(setDoc(doc(juan(), 'churches', C, 'families', 'f1'), { name: 'Soto' }));
+    await assertSucceeds(setDoc(doc(juan(), 'churches', C, 'estadoPersonas', 'p1'), { miembro: true, estado: 'activo' }));
+    await assertSucceeds(setDoc(doc(juan(), 'churches', C, 'people', 'p2'), { name: 'Nueva', uid: '', role: 'colaborador' }));
+    await assertFails(updateDoc(doc(juan(), 'churches', C, 'people', 'p1'), { tipo: 'Regular' }));
+    await assertFails(deleteDoc(doc(juan(), 'churches', C, 'people', 'p1')));
   });
   it('Encargado de asistencia: marca solo cerca del día del evento; el Administrativo, cualquier fecha', async () => {
     await invitar(ana());
