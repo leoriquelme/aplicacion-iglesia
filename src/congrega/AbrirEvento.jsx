@@ -1,4 +1,4 @@
-// Abrir un evento de asistencia eligiendo su tipo y nombre (Culto dominical, Día de oración, Jóvenes…).
+// Abrir un evento de asistencia eligiendo su tipo y nombre (Servicio de Adoración, Servicio de Oración, Jóvenes…).
 import { useState } from 'react';
 import { todayISO } from '../lib/dates.js';
 import { TIPOS_EVENTO, eventoNuevo, nombrePorDefecto, tipoEvento, tipoSugerido } from './eventos.js';
