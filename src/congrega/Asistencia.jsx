@@ -6,8 +6,8 @@ import { TIPOS_ASISTENCIA } from './unir.js';
 import { coincide, marcadoDe } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
-import { cambiosUnificar, etiquetaTipo, eventosParaRevertir, eventosParaUnificar, tipoEvento } from './eventos.js';
-import { deleteField, doc, writeBatch } from 'firebase/firestore';
+import { cambiosUnificar, etiquetaTipo, eventosParaUnificar, tipoEvento } from './eventos.js';
+import { doc, writeBatch } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
 import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 
@@ -276,15 +276,14 @@ export function RevisarAsistencia() {
  * Servicio mal registrado: se borra su asistencia (deja de contar en gráficos y reportes).
  * Si el evento no tiene canciones en Adora y quien borra puede editar eventos, también se borra el evento.
  */
-/** Unificar nombres de eventos anteriores: "Servicio de Adoración" y "Servicio de Oración". Se puede revertir. */
+/** Unificar nombres de eventos anteriores: "Servicio de Adoración" y "Servicio de Oración". Solo aparece mientras queden eventos sin unificar. */
 function UnificarNombres() {
   const { events = [], churchId, anotar } = useCongrega();
   const pendientes = useMemo(() => sortEvents(eventosParaUnificar(events).map((x) => ({ ...x.ev, _u: x })), -1).map((e) => e._u), [events]);
-  const revertibles = eventosParaRevertir(events);
   const [fuera, setFuera] = useState(() => new Set());
   const [procesando, setProcesando] = useState(false);
   const [mensaje, setMensaje] = useState('');
-  if (!pendientes.length && !revertibles.length && !mensaje) return null;
+  if (!pendientes.length && !mensaje) return null;
   const elegidos = pendientes.filter((x) => !fuera.has(x.ev.id));
   const guardar = async (filas, cambio) => {
     for (let i = 0; i < filas.length; i += 400) {
@@ -298,15 +297,7 @@ function UnificarNombres() {
     try {
       await guardar(elegidos.map((x) => ({ id: x.ev.id, x })), (f) => cambiosUnificar(f.x));
       anotar('Unificó nombres de eventos', '', `${elegidos.length} eventos`);
-      setMensaje(`Listo: ${plural(elegidos.length, 'evento renombrado', 'eventos renombrados')}. Los nombres anteriores quedaron guardados por si quieres revertir.`);
-    } catch (e) { setMensaje(`No se pudo completar: ${e.message}`); } finally { setProcesando(false); }
-  };
-  const revertir = async () => {
-    setProcesando(true); setMensaje('');
-    try {
-      await guardar(revertibles, (e) => ({ name: e.nombreAnterior || e.name, tipo: e.tipoAnterior || deleteField(), nombreAnterior: deleteField(), tipoAnterior: deleteField() }));
-      anotar('Revirtió nombres de eventos', '', `${revertibles.length} eventos`);
-      setMensaje(`Listo: ${plural(revertibles.length, 'evento volvió', 'eventos volvieron')} a su nombre anterior.`);
+      setMensaje(`Listo: ${plural(elegidos.length, 'evento renombrado', 'eventos renombrados')}. `);
     } catch (e) { setMensaje(`No se pudo completar: ${e.message}`); } finally { setProcesando(false); }
   };
   const cambiar = (id) => setFuera((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -326,12 +317,6 @@ function UnificarNombres() {
           </div>
           <button type="button" className="btn primary" onClick={unificar} disabled={procesando || !elegidos.length}>{procesando ? 'Guardando…' : `Unificar ${plural(elegidos.length, 'evento', 'eventos')}`}</button>
         </>
-      )}
-      {revertibles.length > 0 && (
-        <div className="cg-row cg-entre">
-          <span className="muted small">{plural(revertibles.length, 'evento unificado puede', 'eventos unificados pueden')} volver a su nombre anterior.</span>
-          <button type="button" className="btn small ghost" onClick={revertir} disabled={procesando}>Deshacer unificación</button>
-        </div>
       )}
       {mensaje && <div className="cg-aviso info" role="status">{mensaje}</div>}
     </details>
