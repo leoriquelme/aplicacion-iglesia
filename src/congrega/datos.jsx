@@ -131,6 +131,17 @@ export function CongregaProvider({ children }) {
     return undefined;
   }, [ref, myUid, sinTipo]);
 
+  /** Borra toda la asistencia de un evento (servicio mal registrado): deja de contar en gráficos y reportes. */
+  const borrarAsistenciaDe = useCallback(async (eventId) => {
+    const ids = [...asistencia.entries()].filter(([, a]) => a.eventId === eventId).map(([id]) => id);
+    for (let i = 0; i < ids.length; i += 400) {
+      const b = writeBatch(db);
+      ids.slice(i, i + 400).forEach((id) => b.delete(ref('asistencia', id)));
+      await b.commit();
+    }
+    return ids.length;
+  }, [asistencia, ref]);
+
   const registrarVisita = useCallback(async ({ nombre, apellido }, event) => {
     const r = doc(collection(db, 'churches', churchId, 'people'));
     await setDoc(r, {
@@ -329,9 +340,9 @@ export function CongregaProvider({ children }) {
   }, [ref, myUid, anotar, people]);
 
   const value = useMemo(() => ({
-    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar,
+    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
     marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

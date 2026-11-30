@@ -7,6 +7,7 @@ import { coincide, marcadoDe } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
 import { etiquetaTipo, tipoEvento } from './eventos.js';
+import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -184,6 +185,7 @@ export function RevisarAsistencia() {
               <Contador m={m} />
             </div>
             {editando && <EditarEvento ev={ev} saveEvent={saveEvent} onListo={() => setEditando(false)} />}
+            {ctx.asisAdmin && <EliminarServicio ev={ev} n={presentes.size} />}
           </section>
           <div className="cg-row">
             <input className="cg-grow" type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre o familia…" aria-label="Buscar persona" />
@@ -263,6 +265,32 @@ export function RevisarAsistencia() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Servicio mal registrado: se borra su asistencia (deja de contar en gráficos y reportes).
+ * Si el evento no tiene canciones en Adora y quien borra puede editar eventos, también se borra el evento.
+ */
+function EliminarServicio({ ev, n }) {
+  const { borrarAsistenciaDe, deleteEvent, can, anotar } = useCongrega();
+  const navigate = useNavigate();
+  const borraEvento = Boolean(can?.events) && (ev.soloAsistencia || !(ev.items || []).length);
+  return (
+    <div className="cg-izq">
+      <ConfirmarEliminar
+        text="🗑 Eliminar este servicio"
+        question={borraEvento
+          ? `¿Eliminar “${ev.name || 'Evento'}” (${plural(n, 'persona marcada', 'personas marcadas')})? Ya no se contará en los gráficos.`
+          : `¿Borrar la asistencia de “${ev.name || 'Evento'}” (${plural(n, 'persona marcada', 'personas marcadas')})? Ya no se contará en los gráficos. El evento sigue en Adora${(ev.items || []).length ? ' porque tiene canciones' : ''}.`}
+        onConfirm={async () => {
+          await borrarAsistenciaDe(ev.id);
+          if (borraEvento) await deleteEvent(ev.id);
+          anotar('Eliminó un servicio de asistencia', '', `${ev.name || 'Evento'} ${ev.date || ''}`);
+        }}
+        onDone={() => navigate('/asistencia/eventos', { replace: true })}
+      />
     </div>
   );
 }
