@@ -100,7 +100,6 @@ export default function Personas() {
         <h1>Personas</h1>
         {isAdmin && (
           <div className="cg-row">
-            <Link className="btn" to="/congrega/personas/fotos">📷 Importar fotos</Link>
             <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>
           </div>
         )}
