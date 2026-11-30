@@ -3,9 +3,6 @@ import { ROLES, conCuenta, useStore } from '../lib/store.jsx';
 import { UsersCard } from '../components/ChurchAdmin.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import Icon from '../components/Icon.jsx';
-import { CodigoAcceso } from '../components/Administracion.jsx';
-import InvitarCard from '../components/InvitarCard.jsx';
-import { Grupo, SalirIglesia } from '../components/Comunicacion.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import ElegirFoto from '../components/ElegirFoto.jsx';
 
@@ -14,21 +11,21 @@ export default function Miembros() {
   const { mode, church, people: todas = [], me, can, setChurchLogo, isTest } = useStore();
   const people = conCuenta(todas, isTest);
   const sinCuenta = todas.length - people.length;
-  const desdeAjustes = useLocation().state?.from === 'ajustes';
+  const desde = useLocation().state?.from;
   if (mode !== 'cloud') {
     return (
       <div className="page">
         <p>Para ver los miembros, entra con tu iglesia.</p>
-        <Link to="/ajustes">← Ajustes</Link>
+        <Link to="/iglesia">← Iglesia</Link>
       </div>
     );
   }
   const sorted = [...people].sort((a, b) => (b.role === 'admin') - (a.role === 'admin') || (b.role === 'director') - (a.role === 'director') || (a.name || '').localeCompare(b.name || '', 'es'));
   return (
     <div className="page">
-      {desdeAjustes
+      {desde === 'ajustes'
         ? <Link to="/ajustes" className="back">← Ajustes</Link>
-        : <Link to="/mi-iglesia" className="back">← Iglesia</Link>}
+        : <Link to="/iglesia" className="back">← Iglesia</Link>}
       <header className="iglesia-cabeza">
         <div className="perfil-foto">
           <IglesiaLogo className="logo-grande" size="2.4rem" />
@@ -42,13 +39,6 @@ export default function Miembros() {
         {can.users && church?.logo && <button className="btn ghost small" onClick={() => setChurchLogo(null)}>Quitar logo</button>}
       </header>
       <p className="muted">{people.length} {people.length === 1 ? 'persona usa' : 'personas usan'} la app{sinCuenta > 0 ? <> · las otras {sinCuenta} están en <Link to="/congrega/personas">Congrega</Link></> : ''}</p>
-      {/* Invitar y código de acceso: solo el Administrador. */}
-      {can.users && (
-        <Grupo>
-          <InvitarCard />
-          <CodigoAcceso />
-        </Grupo>
-      )}
       {can.users ? (
         <UsersCard />
       ) : (
@@ -62,7 +52,6 @@ export default function Miembros() {
           ))}
         </ul>
       )}
-      <SalirIglesia />
     </div>
   );
 }

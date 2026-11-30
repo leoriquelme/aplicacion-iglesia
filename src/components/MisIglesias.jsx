@@ -29,7 +29,7 @@ export default function MisIglesias({ actual = null }) {
     setAbierto(abierto === que ? '' : que);
   };
 
-  const abrir = (r) => { setSession({ churchId: r.churchId, churchName: r.churchName, at: Date.now() }); navigate('/'); };
+  const abrir = (r) => { setSession({ churchId: r.churchId, churchName: r.churchName, at: Date.now() }); navigate('/iglesia'); };
   const hacer = (fn) => async (...args) => {
     setBusy(true);
     setError('');
@@ -55,7 +55,7 @@ export default function MisIglesias({ actual = null }) {
       {alerta && (
         <div className="alerta-limite" role="alert">
           <strong>Llegaste al límite de {MAX_IGLESIAS} iglesias.</strong> Para unirte o crear otra, primero sal de una
-          (entra a ella y, abajo en la pestaña Iglesia, toca “Dejar de ser miembro”).
+          (entra a ella y, abajo en Iglesia, toca “Dejar de ser miembro”).
           <button className="btn small ghost" onClick={() => setAlerta(false)}>Entendido</button>
         </div>
       )}

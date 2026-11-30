@@ -525,3 +525,27 @@ input[type='range'] { accent-color: var(--primary); }
   html, body { background: #fff; }
   .card, .grupo-filas { background: #fff; box-shadow: none; border-color: #ddd; }
 }
+
+/* ── Lobby "Iglesia": antes de elegir app (color violeta) ──────────────── */
+:root { --t-iglesia: #5b4bd6; --t-iglesia-2: #8a7cf0; }
+.lobby { gap: 0.55rem; }
+.lobby .lobby-iglesia { display: flex; flex-direction: column; gap: 0.7rem; position: relative; overflow: hidden; isolation: isolate; animation: subir 520ms var(--suave) both; }
+.lobby .lobby-iglesia::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--t-iglesia) 16%, transparent), transparent 60%);
+}
+.lobby-iglesia-fila { display: flex; align-items: center; gap: 0.8rem; }
+.lobby-iglesia-fila .muted { font-size: 0.92rem; }
+.lobby .lobby-nombre { font-size: 1.3rem; line-height: 1.2; margin: 0 0 0.15rem; letter-spacing: -0.02em; }
+.lobby-yo { display: flex; align-items: center; gap: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--glass-line); color: inherit; text-decoration: none; }
+.lobby-yo strong { display: block; }
+.lobby-etiquetas { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.2rem; }
+.lobby-etiquetas .cg-chip { background: color-mix(in srgb, var(--t-iglesia) 12%, transparent); color: var(--t-iglesia); }
+:root[data-theme='oscuro'] .lobby-etiquetas .cg-chip { color: var(--t-iglesia-2); }
+.lobby-perfil { flex: none; display: inline-flex; align-items: center; gap: 0.1rem; font-weight: 700; font-size: 0.92rem; color: var(--t-iglesia); }
+:root[data-theme='oscuro'] .lobby-perfil { color: var(--t-iglesia-2); }
+.lobby .lobby-seccion { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.9rem 0.3rem 0.1rem; }
+.unirme-iglesia { display: flex; align-items: center; gap: 0.8rem; margin: 0.8rem 0; color: inherit; text-decoration: none; }
+.unirme-iglesia > .icon { flex: none; font-size: 1.5rem; color: var(--t-iglesia); }
+.unirme-iglesia strong { display: block; }
+.unirme-iglesia .muted { font-size: 0.9rem; }

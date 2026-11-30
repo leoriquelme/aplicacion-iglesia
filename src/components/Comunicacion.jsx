@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ROLES, conCuenta, useStore } from '../lib/store.jsx';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ROLES, useStore } from '../lib/store.jsx';
 import { guardarMiNacimiento, marcarIglesiaCerrada, salirDeIglesia, useAuth } from '../lib/cloud.jsx';
 import { formatoNacimiento, nacimientoValido } from '../lib/cumpleanos.js';
 import { cerrarSesion } from '../lib/acceso.js';
 import ConfirmX from './ConfirmX.jsx';
 import { APP_VERSION } from '../lib/version.js';
-import Avatares, { Avatar } from './Avatares.jsx';
+import { Avatar } from './Avatares.jsx';
 import IglesiaLogo from './IglesiaLogo.jsx';
 import ElegirFoto from './ElegirFoto.jsx';
 import { EquiposPerfil } from './MisEquipos.jsx';
@@ -69,33 +69,24 @@ export function PerfilCard() {
   );
 }
 
-/** Debajo del perfil: mi iglesia con sus miembros. Al tocarla se entra a la iglesia. */
+/** Debajo del perfil: la iglesia. Todo lo de la iglesia (hermanos, invitar, cambiar o salir) está en el lobby. */
 export function IglesiaTarjeta() {
-  const { mode, church, people: todas = [], isTest } = useStore();
-  const people = conCuenta(todas, isTest);
+  const { mode, church } = useStore();
   const { profile } = useAuth() || {};
   const tieneIglesias = Object.keys(profile?.churches || {}).length > 0;
   if (mode !== 'cloud' && mode !== 'personal') return null;
   const cloud = mode === 'cloud';
   return (
     <section className="grupo">
-      {/* Para cambiar de iglesia: pestaña Iglesia → Mis iglesias. */}
       <h2 className="grupo-titulo">Iglesia</h2>
-      {cloud ? (
-        <Link to="/mi-iglesia/miembros" state={{ from: 'ajustes' }} className="iglesia-tarjeta">
-          <IglesiaLogo className="logo-tarjeta" />
-          <span className="grow">
-            <strong>{church?.name}</strong>
-            <span className="muted">{people.length} {people.length === 1 ? 'persona usa' : 'personas usan'} la app</span>
-          </span>
-          <Avatares people={people} max={3} size="sm" />
-        </Link>
-      ) : (
-        <Link to="/mi-iglesia" className="iglesia-tarjeta">
-          <span className="grow"><strong>Mis iglesias</strong><span className="muted">{tieneIglesias ? 'Entrar, unirme o crear una' : 'Unirme o crear una'}</span></span>
-          <span className="fila-flecha" aria-hidden="true">›</span>
-        </Link>
-      )}
+      <Link to="/iglesia" className="iglesia-tarjeta">
+        {cloud && <IglesiaLogo className="logo-tarjeta" />}
+        <span className="grow">
+          <strong>{cloud ? church?.name : 'Tu iglesia'}</strong>
+          <span className="muted">{cloud ? 'Hermanos, invitar, cambiar de iglesia y apps' : tieneIglesias ? 'Entrar, unirme o crear una' : 'Unirme o crear una'}</span>
+        </span>
+        <span className="fila-flecha" aria-hidden="true">›</span>
+      </Link>
     </section>
   );
 }
@@ -103,12 +94,16 @@ export function IglesiaTarjeta() {
 /** Pantalla "Editar perfil": foto, nombre, correo y mis equipos. */
 export function EditarPerfil() {
   const { mode, me, role, updateMyName, setMyPhoto } = useStore();
+  const desde = useLocation().state?.from;
+  const volver = desde === 'lobby' ? <Link to="/iglesia" className="back">← Iglesia</Link>
+    : desde === 'congrega' ? <Link to="/congrega/ajustes" className="back">← Ajustes</Link>
+    : <Link to="/ajustes" className="back">← Ajustes</Link>;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
   const cloud = mode === 'cloud';
   const { user, profile } = useAuth() || {};
-  if (mode !== 'cloud' && mode !== 'personal') return <div className="page"><Link to="/ajustes" className="back">← Ajustes</Link></div>;
+  if (mode !== 'cloud' && mode !== 'personal') return <div className="page">{volver}</div>;
 
   const guardar = async () => {
     if (!name.trim()) return;
@@ -123,7 +118,7 @@ export function EditarPerfil() {
 
   return (
     <div className="page ajustes">
-      <Link to="/ajustes" className="back">← Ajustes</Link>
+      {volver}
       <header className="perfil-cabeza">
         <div className="perfil-foto">
           <Avatar name={me?.name || '?'} personKey={me?.key} size="xl" photo={me?.photo || ''} />
@@ -200,7 +195,7 @@ function Nacimiento({ fecha }) {
 }
 
 /**
- * Dentro de la iglesia (su página y la pestaña Iglesia): salir de la iglesia (volver a mi vista personal,
+ * En el lobby "Iglesia": salir de la iglesia (volver a mi vista personal,
  * sigo siendo miembro) o dejar de ser miembro (hace falta el código para volver).
  */
 export function SalirIglesia() {
@@ -209,7 +204,7 @@ export function SalirIglesia() {
   const navigate = useNavigate();
   const [msg, setMsg] = useState('');
   if (mode !== 'cloud') return null;
-  const salir = () => { navigate('/'); setS?.(null); };
+  const salir = () => { navigate('/iglesia'); setS?.(null); };
   const soyDueno = church?.ownerUid && church.ownerUid === user?.uid;
   return (
     <>
@@ -222,7 +217,7 @@ export function SalirIglesia() {
             }} />
         )}
       </Grupo>
-      <p className="muted small">Al salir sigues siendo miembro: vuelves a entrar cuando quieras desde Ajustes.</p>
+      <p className="muted small">Al salir sigues siendo miembro: vuelves a entrar cuando quieras desde aquí.</p>
       {msg && <p className="error">{msg}</p>}
     </>
   );

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { CongregaProvider, useCongrega } from './datos.jsx';
 import Inicio from './Inicio.jsx';
@@ -19,7 +19,7 @@ import './congrega.css';
 export default function Congrega() {
   const { mode, church } = useStore();
   if (mode !== 'cloud' || !church) {
-    return <div className="card">Congrega funciona con una iglesia abierta. Entra a tu iglesia desde <strong>Ajustes</strong> de Adora y vuelve aquí.</div>;
+    return <div className="card">Congrega funciona con una iglesia abierta. <Link to="/iglesia">Entra a tu iglesia</Link> y vuelve aquí.</div>;
   }
   return (
     <CongregaProvider>

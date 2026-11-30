@@ -1,0 +1,109 @@
+// Lobby "Iglesia": lo primero que se ve después de entrar, antes de elegir app.
+// Aquí vive todo lo de pertenecer a una iglesia (quién es tu iglesia, cuántos hermanos hay, invitar,
+// cambiar, unirse, crear o salir), para no repetirlo en cada app. Sin iglesia solo se puede usar Adora.
+import { Link, useNavigate } from 'react-router-dom';
+import { conCuenta, useStore } from '../lib/store.jsx';
+import Icon from '../components/Icon.jsx';
+import IglesiaLogo from '../components/IglesiaLogo.jsx';
+import Avatares, { Avatar } from '../components/Avatares.jsx';
+import MisIglesias from '../components/MisIglesias.jsx';
+import InvitarCard from '../components/InvitarCard.jsx';
+import { CodigoAcceso } from '../components/Administracion.jsx';
+import { Fila, Grupo, SalirIglesia } from '../components/Comunicacion.jsx';
+import { elegirApp } from '../congrega/apps.js';
+import { useEquipoEstacion } from '../congrega/estacion.jsx';
+import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
+import '../congrega/congrega.css';
+
+const APPS = [
+  { id: 'adora', ruta: '/', nombre: 'Adora', icon: 'music', texto: 'Canciones, servicios, equipos y letras en vivo.' },
+  { id: 'congrega', ruta: '/congrega', nombre: 'Congrega', icon: 'users', texto: 'Avisos, personas, familias y cumpleaños.', iglesia: true },
+  { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Toma la asistencia de los servicios de hoy.', iglesia: true, equipo: true },
+];
+
+/** Los perfiles de quien usa la app, para mostrarlos bajo su nombre. */
+export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
+  const t = [p.dueno ? 'Súper admin' : nombrePerfil(role)];
+  if (!p.admin) {
+    misPerfiles.forEach((x) => t.push(nombrePerfil(x)));
+    if (enEquipo) t.push('Encargado de asistencia');
+  }
+  return t;
+}
+
+export default function Lobby() {
+  const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can } = useStore();
+  const navigate = useNavigate();
+  const conIglesia = mode === 'cloud' && Boolean(church);
+  const equipo = useEquipoEstacion(conIglesia ? churchId : null);
+  const mio = equipo.get(myUid)?.estado;
+  const p = permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, mio === 'aceptado'));
+  const delEquipo = p.marca || Boolean(mio);
+  const usan = conCuenta(todas, isTest);
+
+  const apps = (
+    <div className="cg-apps">
+      {APPS.map((a, i) => {
+        const sinIglesia = a.iglesia && !conIglesia;
+        const sinEquipo = !sinIglesia && a.equipo && !delEquipo;
+        const bloqueada = sinIglesia || sinEquipo;
+        return (
+          <button key={a.id} type="button" className="card cg-app" data-app={a.id} style={{ '--i': i }} disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
+            <span className="cg-app-icono"><Icon name={a.icon} size="1.6em" /></span>
+            <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? 'Primero únete a una iglesia.' : sinEquipo ? 'Solo para el equipo de asistencia.' : a.texto}</span></span>
+            <Icon name="chevronRight" size="1.3em" className="cg-app-flecha" />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // Sin iglesia: unirse o crear una. Mientras tanto, solo Adora.
+  if (!conIglesia) {
+    return (
+      <div className="page cg cg-stack cg-hub lobby">
+        <h1 className="cg-titulo">Tu iglesia</h1>
+        <p className="muted">Únete a tu iglesia con el código que te dé su Administrador. Mientras tanto puedes usar Adora.</p>
+        <MisIglesias />
+        <h2 className="lobby-seccion">Apps</h2>
+        {apps}
+      </div>
+    );
+  }
+
+  return (
+    <div className="page cg cg-stack cg-hub lobby">
+      <section className="card lobby-iglesia">
+        <div className="lobby-iglesia-fila">
+          <IglesiaLogo className="logo-tarjeta" />
+          <div className="grow">
+            <h1 className="lobby-nombre">{church.name}</h1>
+            <span className="muted">{todas.length} {todas.length === 1 ? 'hermano' : 'hermanos'} · {usan.length} {usan.length === 1 ? 'usa' : 'usan'} la app</span>
+          </div>
+        </div>
+        <Avatares people={usan} max={7} size="sm" />
+        <Link to="/ajustes/perfil" state={{ from: 'lobby' }} className="lobby-yo">
+          <Avatar name={me?.name || '?'} personKey={me?.key} photo={me?.photo || ''} size="md" />
+          <span className="grow">
+            <strong>{me?.name}</strong>
+            <span className="lobby-etiquetas">{etiquetasDe({ p, role, misPerfiles, enEquipo: mio === 'aceptado' }).map((e) => <span key={e} className="cg-chip">{e}</span>)}</span>
+          </span>
+          <span className="lobby-perfil">Mi perfil <Icon name="chevronRight" /></span>
+        </Link>
+      </section>
+
+      <h2 className="lobby-seccion">Apps</h2>
+      {apps}
+
+      <h2 className="lobby-seccion">Iglesia</h2>
+      <Grupo>
+        {can?.users && <Fila label={<><Icon name="users" /> Personas y accesos</>} to="/mi-iglesia/miembros" state={{ from: 'lobby' }} />}
+        {!can?.users && <Fila label={<><Icon name="users" /> Quiénes usan la app</>} to="/mi-iglesia/miembros" state={{ from: 'lobby' }} />}
+        <InvitarCard />
+        <CodigoAcceso />
+      </Grupo>
+      <MisIglesias actual={church.id} />
+      <SalirIglesia />
+    </div>
+  );
+}
