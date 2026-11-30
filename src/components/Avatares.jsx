@@ -1,5 +1,5 @@
 import { useStore } from '../lib/store.jsx';
-import { colorDe, iniciales } from '../lib/participacion.js';
+import { degradeDe, iniciales } from '../lib/participacion.js';
 
 /** Círculo con la foto de la persona (si subió una) o con sus iniciales. */
 export function Avatar({ name, personKey, size = 'md', photo }) {
@@ -9,7 +9,7 @@ export function Avatar({ name, personKey, size = 'md', photo }) {
     return <img className={`avatar avatar-${size} avatar-foto`} src={foto} alt={name} title={name} />;
   }
   return (
-    <span className={`avatar avatar-${size}`} style={{ background: colorDe(personKey || name) }} title={name} aria-label={name}>
+    <span className={`avatar avatar-${size}`} style={{ background: degradeDe(personKey || name) }} title={name} aria-label={name}>
       {iniciales(name)}
     </span>
   );
