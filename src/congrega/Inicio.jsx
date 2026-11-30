@@ -280,7 +280,7 @@ export default function Inicio() {
   const listaComunas = [...comunas].map(([l, ps]) => barra(l, ps)).sort((a, b) => b.v - a.v).slice(0, 8);
   // Quiénes vinieron a cada evento (con el filtro Todos / Adultos / Niños).
   const vinieronA = (id, f = 'todos') => [...asistencia.values()].filter((a) => a.eventId === id).map((a) => porKey.get(a.personKey)).filter((p) => p && pasaFiltro(p, f));
-  // Filtro por tipo de evento (Culto dominical, Día de oración, Jóvenes…) y resumen por tipo.
+  // Filtro por tipo de evento (Servicio de Adoración, Servicio de Oración, Jóvenes…) y resumen por tipo.
   const porTipo = resumenPorTipo(evs, conteo);
   const evsTipo = filtroTipo === 'todos' ? evs : evs.filter((e) => tipoEvento(e) === filtroTipo);
   const grafico = evsTipo.slice(0, 12).reverse().map((e) => ({ e, ps: vinieronA(e.id, filtroEdad) }));
