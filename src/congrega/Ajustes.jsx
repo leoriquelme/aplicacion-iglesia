@@ -1,4 +1,5 @@
 import { VistaComoAjustes } from '../components/VistaComo.jsx';
+import ConfirmX from '../components/ConfirmX.jsx';
 import { useEffect, useState } from 'react';
 import { collection, deleteField, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
@@ -14,7 +15,7 @@ export default function Ajustes() {
     <div className="cg-stack">
       <div className="page-head"><h1>Ajustes</h1></div>
       <VistaComoAjustes />
-      {isAdmin && <PerfilesAcceso />}
+      {isAdmin && <Link to="/iglesia/accesos" className="card cg-row cg-entre"><span>Los roles de acceso ahora están en <strong>Iglesia → Personas y accesos</strong></span><span aria-hidden="true">›</span></Link>}
       {isAdmin && <EdicionMasiva />}
       {isAdmin && <ImportarFotosAcceso />}
       {isAdmin && <UnirPerfiles />}
@@ -23,9 +24,10 @@ export default function Ajustes() {
   );
 }
 
-/** Perfiles de acceso: perfil principal + perfiles extra de cada persona con cuenta. */
-function PerfilesAcceso() {
+/** Personas y accesos (en el lobby Iglesia): rol de cada persona con cuenta, quitar su foto o sacarla de la iglesia. */
+export function PerfilesAcceso() {
   const c = useCongrega();
+  const { removePerson, removePhoto } = c;
   const { people, churchId, church, myUid, cambiarPerfiles, equipo } = c;
   const [miembros, setMiembros] = useState(null);
   const [abierto, setAbierto] = useState('');
@@ -35,20 +37,20 @@ function PerfilesAcceso() {
   const conCuenta = people.filter((p) => p.uid && miembros?.has(p.key))
     .sort((a, b) => (b.key === owner) - (a.key === owner) || norm(nombreDe(a)).localeCompare(norm(nombreDe(b))));
   const etiquetas = (uid, m) => [
-    uid === owner ? 'Súper admin' : nombrePerfil(m?.role),
+    uid === owner ? 'Dueño' : nombrePerfil(m?.role),
     ...(m?.perfiles || []).map(nombrePerfil),
-    ...(equipo.get(uid)?.estado === 'aceptado' ? ['Encargado de asistencia'] : []),
+    ...(equipo.get(uid)?.estado === 'aceptado' ? ['Equipo de asistencia'] : []),
   ];
   const guardar = (uid, role, perfiles) => cambiarPerfiles(uid, role, perfiles).catch((e) => setError('No se pudo cambiar: ' + e.message));
 
   return (
     <section className="card cg-stack">
-      <h2>Perfiles de acceso</h2>
-      <p className="muted">Cambia el rol de acceso de cada persona con cuenta. Para corregir datos de las fichas de toda la congregación, usa Edición masiva más abajo.</p>
+      <h2>Personas y accesos</h2>
+      <p className="muted">Toca Cambiar para darle un rol a alguien. Todos parten como Hermano.</p>
       <details className="cg-que-hace">
-        <summary>Qué hace cada perfil</summary>
+        <summary>Qué hace cada rol</summary>
         <dl>
-          {[['dueno', 'Súper admin'], ...PERFIL_PRINCIPAL.slice(0, 1), ['pastor', 'Pastor'], ['director', 'Director musical'], ['asisAdmin', 'Administrativo de asistencia'], ['asistencia', 'Encargado de asistencia'], ['colaborador', 'Colaborador'], ['miembro', 'Miembro']].map(([k, l]) => (
+          {[['dueno', 'Dueño'], ...PERFIL_PRINCIPAL.slice(0, 1), ['pastor', 'Pastor'], ['director', 'Director musical'], ['asisAdmin', 'Coordinador de asistencia'], ['asistencia', 'Equipo de asistencia'], ['colaborador', 'Hermano']].map(([k, l]) => (
             <div key={k}><dt>{l}</dt><dd>{QUE_HACE[k]}</dd></div>
           ))}
         </dl>
@@ -73,8 +75,8 @@ function PerfilesAcceso() {
               {abiertoAqui && (
                 <div className="cg-perfil-editar">
                   {editable && !yo && (
-                    <label className="cg-dato"><span>Perfil principal</span>
-                      <select value={m?.role || 'colaborador'} onChange={(e) => guardar(p.key, e.target.value, extras)}>
+                    <label className="cg-dato"><span>Rol</span>
+                      <select value={m?.role === 'miembro' ? 'colaborador' : m?.role || 'colaborador'} onChange={(e) => guardar(p.key, e.target.value, extras)}>
                         {PERFIL_PRINCIPAL.filter(([k]) => k !== 'admin' || c.dueno || m?.role === 'admin').map(([k, l]) => <option key={k} value={k} disabled={k === 'admin' && !c.dueno}>{l}</option>)}
                       </select>
                     </label>
@@ -89,14 +91,20 @@ function PerfilesAcceso() {
                       </div>
                     </div>
                   )}
-                  {m?.role === 'admin' && <p className="muted small">El Administrador ya puede hacer todo lo de los demás perfiles.</p>}
+                  {m?.role === 'admin' && <p className="muted small">El Administrador ya puede hacer todo lo de los demás roles (menos ver notas pastorales y de salud, que son del Pastor).</p>}
+                  {editable && !yo && (
+                    <div className="cg-row" style={{ flexWrap: 'wrap', gap: '0.4rem' }}>
+                      {p.photo && removePhoto && <button type="button" className="btn small ghost" onClick={() => removePhoto(p.key)}>Quitar su foto</button>}
+                      {removePerson && <ConfirmX label={`Quitar a ${nombreDe(p)} de la iglesia`} className="btn small danger ghost" text="Quitar de la iglesia" armedText="¿Seguro? Podrá volver con el código" onConfirm={() => removePerson(p.key).catch((e) => setError('No se pudo: ' + e.message))} />}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      <p className="muted small">Solo aparecen quienes ya entraron con una cuenta. Los roles de acceso se administran individualmente aquí.</p>
+      <p className="muted small">Solo aparecen quienes ya entraron con una cuenta. A los demás se les cambian los datos en Congrega → Personas.</p>
     </section>
   );
 }
@@ -321,7 +329,7 @@ function EdicionMasiva() {
           <div className="cg-grid">
             <label className="cg-dato"><span>Dato que corregir</span>
               <select value={campo} onChange={(e) => { setCampo(e.target.value); setValor(''); setConfirmoConsentimiento(false); setConfirmoNotas(false); setConfirmarEdicion(false); }}>
-                {CAMPOS_MASIVOS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                {CAMPOS_MASIVOS.filter((x) => c.verNotas || !['notas', 'notasMedicas'].includes(x.key)).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
               </select>
             </label>
             <label className="cg-dato"><span>Nuevo valor{def.tipo === 'familia' ? '' : ' para todas las seleccionadas'}</span>
@@ -364,7 +372,7 @@ function EdicionMasiva() {
           )}
         </div>
       )}
-      <p className="muted small">Los perfiles principales y las notas pastorales o médicas no se cambian en bloque. Tú y el Súper admin no se pueden eliminar desde esta herramienta.</p>
+      <p className="muted small">Los perfiles principales y las notas pastorales o médicas no se cambian en bloque. Tú y el Dueño no se pueden eliminar desde esta herramienta.</p>
     </section>
   );
 }
@@ -380,7 +388,7 @@ function ImportarFotosAcceso() {
   );
 }
 
-/** Registro de cambios: solo el Súper admin. */
+/** Registro de cambios: solo el Dueño. */
 function Registro() {
   const { churchId } = useCongrega();
   const [filas, setFilas] = useState(null);
@@ -392,7 +400,7 @@ function Registro() {
   return (
     <section className="card cg-stack">
       <div className="cg-row cg-entre"><h2>Registro de cambios</h2><button type="button" className="btn small" onClick={() => setVer(!ver)}>{ver ? 'Ocultar' : 'Ver'}</button></div>
-      <p className="muted">Quién cambió qué y cuándo (los últimos 100). Solo lo ves tú, como Súper admin. No se puede borrar.</p>
+      <p className="muted">Quién cambió qué y cuándo (los últimos 100). Solo lo ves tú, como Dueño. No se puede borrar.</p>
       {ver && (
         <div className="card cg-lista">
           {!filas ? <div className="muted cg-vacio">Cargando…</div> : !filas.length ? <div className="muted cg-vacio">Todavía no hay cambios registrados.</div> : filas.map((f) => (

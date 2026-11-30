@@ -338,14 +338,15 @@ service cloud.firestore {
           && noPublicStatus(request.resource.data)
           && validName(request.resource.data.name)
           // El Administrador puede agregar fichas sin cuenta (p. ej. datos de prueba o importadas).
-          || (isAdmin(c) && noPublicStatus(request.resource.data) && request.resource.data.get('uid', '') == '' && validName(request.resource.data.name));
+          || (isPastor(c) && noPublicStatus(request.resource.data) && request.resource.data.get('uid', '') == '' && validName(request.resource.data.name));
         // Congrega: quien marca asistencia registra una visita nueva (sin cuenta, solo datos básicos).
         allow create: if canCheckin(c) && noPublicStatus(request.resource.data) && request.resource.data.get('uid', '') == ''
           && request.resource.data.keys().hasOnly(['name', 'nombre', 'apellido', 'uid', 'role', 'creadoEn', 'creadoPor', 'primeraVisita'])
           && validName(request.resource.data.name) && request.resource.data.get('role', 'colaborador') == 'colaborador';
         // El Administrador puede cambiar cualquier ficha (por ejemplo, quitar una foto inapropiada).
         // El Administrativo de asistencia corrige el tipo de asistencia y el rango de edad (sugerencias del Inicio).
-        allow update: if (isAdmin(c) && sinEstadoNuevo() && photoOk(request.resource.data))
+        // Administrador y Pastor corrigen nombre, foto, familia… (el Pastor desde 2026-11-30).
+        allow update: if (isPastor(c) && sinEstadoNuevo() && photoOk(request.resource.data))
           || (isAsisAdmin(c) && sinEstadoNuevo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rangoEdad', 'esNino'])
               && request.resource.data.get('tipo', '') in ['', 'Activo', 'Regular', 'Ocasional', 'Visita']
               && shortText(request.resource.data.get('rangoEdad', ''), 20)
@@ -363,12 +364,12 @@ service cloud.firestore {
       // Estado de miembro y actividad: solo Administrador y Pastor.
       match /estadoPersonas/{key} {
         allow read: if isPastor(c);
-        allow create: if (isAdmin(c) && validPrivateStatus(request.resource.data))
+        allow create: if (isPastor(c) && validPrivateStatus(request.resource.data))
           || (canCheckin(c) && request.resource.data.keys().hasOnly(['miembro', 'estado'])
             && request.resource.data.get('miembro', false) == false
             && request.resource.data.get('estado', 'activo') == 'activo'
             && exists(personPath(c, key)) && get(personPath(c, key)).data.get('uid', '') == '');
-        allow update: if isAdmin(c) && validPrivateStatus(request.resource.data);
+        allow update: if isPastor(c) && validPrivateStatus(request.resource.data);
         allow delete: if isAdmin(c);
       }
       // Clasificación de asistencia (incluye “Activo”): Admin, Pastor y Administrativo de asistencia.
@@ -384,7 +385,7 @@ service cloud.firestore {
       // ---------- Congrega ----------
       match /families/{fam} {
         allow read: if isMember(c);
-        allow write: if isAdmin(c) && (request.resource == null || validName(request.resource.data.name));
+        allow write: if isPastor(c) && (request.resource == null || validName(request.resource.data.name));
       }
       // Datos privados (contacto, nacimiento, consentimiento): Administrador y Pastor.
       // Cada persona con cuenta ve su propia ficha y actualiza sus datos de contacto y su consentimiento.
@@ -399,10 +400,11 @@ service cloud.firestore {
         allow create: if isMember(c) && key == request.auth.uid && request.resource.data.keys().hasOnly(misDatos());
         allow update: if isMember(c) && key == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(misDatos());
       }
-      // Datos sensibles (Ley 21.719): notas pastorales y de salud. Solo Administrador y Pastor.
+      // Datos sensibles (Ley 21.719): notas pastorales y de salud. Solo el Dueño y los Pastores (no otros Administradores).
+      function verNotas(c) { return isOwner(c) || tiene(c, 'pastor'); }
       match /notas/{key} {
-        allow read: if isPastor(c);
-        allow create, update: if isPastor(c) && request.resource.data.keys().hasOnly(['notas', 'notasMedicas'])
+        allow read: if verNotas(c);
+        allow create, update: if verNotas(c) && request.resource.data.keys().hasOnly(['notas', 'notasMedicas'])
           && shortText(request.resource.data.get('notas', ''), 5000) && shortText(request.resource.data.get('notasMedicas', ''), 3000);
         allow delete: if isAdmin(c);
       }

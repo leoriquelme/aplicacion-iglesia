@@ -62,7 +62,7 @@ export function PerfilCard() {
       <Avatar name={nombre || '?'} personKey={me?.key} size="xl" photo={me?.photo || ''} />
       <div className="perfil-resumen-datos">
         <h2 className="perfil-nombre">{nombre}</h2>
-        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Colaborador'}</span>}
+        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Hermano'}</span>}
         {(cloud || personal) && <Link className="btn perfil-editar" to="/ajustes/perfil">Editar perfil</Link>}
       </div>
     </header>
@@ -129,7 +129,7 @@ export function EditarPerfil() {
           )}
         </div>
         <h1 className="perfil-nombre">{me?.name}</h1>
-        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Colaborador'}</span>}
+        {cloud && <span className={`role-pill role-${role}`}>{ROLES[role]?.label || 'Hermano'}</span>}
         {me?.photo && setMyPhoto && <button className="btn ghost small" onClick={() => setMyPhoto(null)}>Quitar foto</button>}
       </header>
 

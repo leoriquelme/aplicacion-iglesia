@@ -23,10 +23,10 @@ const APPS = [
 
 /** Los perfiles de quien usa la app, para mostrarlos bajo su nombre. */
 export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
-  const t = [p.dueno ? 'Súper admin' : nombrePerfil(role)];
+  const t = [p.dueno ? 'Dueño' : nombrePerfil(role)];
   if (!p.admin) {
     misPerfiles.forEach((x) => t.push(nombrePerfil(x)));
-    if (enEquipo) t.push('Encargado de asistencia');
+    if (enEquipo) t.push('Equipo de asistencia');
   }
   return t;
 }
@@ -97,8 +97,8 @@ export default function Lobby() {
 
       <h2 className="lobby-seccion">Iglesia</h2>
       <Grupo>
-        {can?.users && <Fila label={<><Icon name="users" /> Personas y accesos</>} to="/mi-iglesia/miembros" state={{ from: 'lobby' }} />}
-        {!can?.users && <Fila label={<><Icon name="users" /> Quiénes usan la app</>} to="/mi-iglesia/miembros" state={{ from: 'lobby' }} />}
+        {can?.users && <Fila label={<><Icon name="users" /> Personas y accesos</>} to="/iglesia/accesos" />}
+        {!can?.users && <Fila label={<><Icon name="users" /> Quiénes usan la app</>} to="/iglesia/accesos" />}
         <InvitarCard />
         <CodigoAcceso />
       </Grupo>

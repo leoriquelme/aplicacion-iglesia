@@ -45,7 +45,7 @@ export default function Familia() {
             </form>
           )}
           <span className="muted">{ms.length} {ms.length === 1 ? 'integrante' : 'integrantes'}{inactivos ? ` · ${inactivos} inactivo${inactivos === 1 ? '' : 's'} (no se muestra${inactivos === 1 ? '' : 'n'})` : ''}</span>
-          {isAdmin && nombre == null && <div><button type="button" className="btn small" onClick={() => setNombre(fam.name)}>Cambiar nombre</button></div>}
+          {c.editarPersonas && nombre == null && <div><button type="button" className="btn small" onClick={() => setNombre(fam.name)}>Cambiar nombre</button></div>}
         </div>
       </div>
       {error && <div className="cg-aviso" role="alert">{error}</div>}
@@ -64,9 +64,9 @@ export default function Familia() {
                   {p.tipo && <span className="cg-chip">{p.tipo}</span>}
                 </span>
               </Link>
-              {(isAdmin || c.editarFicha) && (
+              {(c.editarPersonas || c.editarFicha) && (
               <div className="cg-integrante-acciones">
-              {isAdmin && (
+              {c.editarPersonas && (
                 <select className="cg-rol-familia" value={p.rolFamilia || ''} aria-label={`Rol de ${nombreDe(p)} en la familia`} onChange={(e) => updateDoc(persona(p.key), { rolFamilia: e.target.value || null }).catch(falla)}>
                   <option value="">Rol…</option>
                   {ROLES_FAMILIA.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -79,7 +79,7 @@ export default function Familia() {
           ))}
           {!ms.length && <div className="muted cg-vacio">Esta familia no tiene integrantes activos.</div>}
         </div>
-        {isAdmin && (
+        {c.editarPersonas && (
           <div className="cg-row">
             <select className="cg-grow" value={agregar} onChange={(e) => setAgregar(e.target.value)} aria-label="Agregar a la familia">
               <option value="">Agregar a alguien sin familia…</option>

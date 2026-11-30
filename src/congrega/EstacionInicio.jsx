@@ -127,7 +127,7 @@ function MisTurnos({ proximos, turnos, c, falla }) {
   return (
     <section className="card cg-stack">
       <h2>Próximos servicios</h2>
-      <p className="muted">Ofrécete para tomar asistencia. El Administrador o el Administrativo de asistencia lo aprueba.</p>
+      <p className="muted">Ofrécete para tomar asistencia. El Administrador o el Coordinador de asistencia lo aprueba.</p>
       {!proximos.length && <p className="muted">No hay servicios programados en las próximas semanas.</p>}
       <div className="card cg-lista">
         {proximos.map((ev) => {

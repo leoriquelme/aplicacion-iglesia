@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ROLES, conCuenta, useStore } from '../lib/store.jsx';
-import { UsersCard } from '../components/ChurchAdmin.jsx';
+import { CongregaProvider } from '../congrega/datos.jsx';
+import { PerfilesAcceso } from '../congrega/Ajustes.jsx';
+import '../congrega/congrega.css';
 import { Avatar } from '../components/Avatares.jsx';
 import Icon from '../components/Icon.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
@@ -40,14 +42,14 @@ export default function Miembros() {
       </header>
       <p className="muted">{people.length} {people.length === 1 ? 'persona usa' : 'personas usan'} la app{sinCuenta > 0 ? <> · las otras {sinCuenta} están en <Link to="/congrega/personas">Congrega</Link></> : ''}</p>
       {can.users ? (
-        <UsersCard />
+        <div className="cg"><CongregaProvider><PerfilesAcceso /></CongregaProvider></div>
       ) : (
         <ul className="card miembros">
           {sorted.map((p) => (
             <li key={p.key}>
               <Avatar name={p.name} personKey={p.key} />
               <span className="grow"><strong>{p.name}</strong>{p.key === me?.key && <span className="muted"> (tú)</span>}</span>
-              <span className={`role-pill role-${p.role}`}>{ROLES[p.role]?.label || 'Colaborador'}</span>
+              <span className={`role-pill role-${p.role}`}>{ROLES[p.role]?.label || 'Hermano'}</span>
             </li>
           ))}
         </ul>

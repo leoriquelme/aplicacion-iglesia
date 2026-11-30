@@ -39,7 +39,7 @@ export default function Ficha() {
   const [unir, setUnir] = useState(false);
   if (!c.verPersonas) return <Navigate to="/congrega/mificha" replace />;
   if (!p) return <div className="card">No encontramos a esta persona. <Link to="/congrega/personas">Volver a Personas</Link></div>;
-  if (editar && (isAdmin || (editarFicha && !nueva))) return <Editar p={p} k={nueva ? null : key} soloFicha={!isAdmin} onListo={() => setEditar(false)} />;
+  if (editar && (c.editarPersonas || (editarFicha && !nueva))) return <Editar p={p} k={nueva ? null : key} soloFicha={!c.editarPersonas} onListo={() => setEditar(false)} />;
 
   const d = { ...(fichas.get(key) || {}), ...(notas.get(key) || {}) };
   const basico = !verPrivado && !c.asisAdmin; // Director musical: solo nombre, foto y ministerios
@@ -52,8 +52,8 @@ export default function Ficha() {
     <div className="cg-stack">
       <div className="cg-row cg-entre">
         <Link className="btn ghost" to="/congrega/personas">← Personas</Link>
-        {!isAdmin && editarFicha && <button type="button" className="btn primary" onClick={() => setEditar(true)}>Editar datos</button>}
-        {isAdmin && (
+        {!c.editarPersonas && editarFicha && <button type="button" className="btn primary" onClick={() => setEditar(true)}>Editar datos</button>}
+        {c.editarPersonas && (
           <div className="cg-menu">
             <button type="button" className="btn primary" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>Editar ▾</button>
             {menu && (
@@ -62,7 +62,7 @@ export default function Ficha() {
                 <div className="cg-menu-panel" role="menu">
                   <button type="button" role="menuitem" onClick={() => { setMenu(false); setEditar(true); }}>✏️ Editar datos</button>
                   {p.familiaId && familias.get(p.familiaId) && <Link role="menuitem" to={`/congrega/familias/${p.familiaId}`}>👪 Perfil familiar</Link>}
-                  <button type="button" role="menuitem" onClick={() => { setMenu(false); setUnir(true); }}>🔗 Unir con otra ficha</button>
+                  {isAdmin && <button type="button" role="menuitem" onClick={() => { setMenu(false); setUnir(true); }}>🔗 Unir con otra ficha</button>}
                 </div>
               </>
             )}
@@ -73,7 +73,7 @@ export default function Ficha() {
         <Avatar name={nombreDe(p)} personKey={key} photo={p.photo || ''} size="xl" />
         <div className="cg-stack cg-grow">
           <h1 className="cg-titulo">{nombreDe(p)}</h1>
-          {isAdmin && (
+          {c.editarPersonas && (
             <div className="cg-row">
               <ElegirFoto className="btn small" label="Subir foto" onFoto={(foto) => updateDoc(doc(db, 'churches', c.churchId, 'people', key), { photo: foto })}>
                 {p.photo ? 'Cambiar foto' : 'Subir foto'}
@@ -111,7 +111,7 @@ export default function Ficha() {
         )}
       </fieldset>
       )}
-      {!verPrivado ? <div className="cg-aviso info">Los datos de contacto, cumpleaños y notas privadas solo los ven el Administrador y el Pastor.</div> : (
+      {!verPrivado ? <div className="cg-aviso info">Los datos de contacto, cumpleaños y notas privadas solo los ven el Administrador y el Pastor (las notas, solo el Dueño y el Pastor).</div> : (
         <>
           <fieldset className="card cg-grid"><legend>Datos personales</legend>
             <Dato label="Nombre completo" value={[p.nombre || p.name, d.segundoNombre, p.apellido].filter(Boolean).join(' ')} />
@@ -134,10 +134,12 @@ export default function Ficha() {
             <Dato label="Bautizado/a" value={d.bautizado ? `Sí${d.fechaBautismo ? `, ${fmt(d.fechaBautismo)}` : ''}` : sino(d.bautizado)} />
             {!activo(p) && verPrivado && <Dato label="Motivo de inactividad" value={[p.motivoInactivo, p.fechaInactivo && `desde ${fmt(p.fechaInactivo)}`].filter(Boolean).join(', ')} />}
           </fieldset>
-          <fieldset className="card cg-grid"><legend>Notas privadas <span className="muted">· solo Administrador y Pastor</span></legend>
+          {c.verNotas && (
+          <fieldset className="card cg-grid"><legend>Notas privadas <span className="muted">· solo Dueño y Pastor</span></legend>
             <Dato label="Notas pastorales" value={d.notas} full />
             <Dato label="Notas médicas" value={d.notasMedicas} full />
           </fieldset>
+          )}
           <fieldset className="card cg-grid"><legend>Consentimiento y registro</legend>
             <Dato label="Consentimiento de datos" value={d.consentimiento ? `Sí${d.fechaConsentimiento ? `, ${fmt(d.fechaConsentimiento)}` : ''}${d.medioConsentimiento ? ` (${d.medioConsentimiento})` : ''}` : 'No registrado'} />
             {d.notaConsentimiento && <Dato full label="Nota del consentimiento" value={d.notaConsentimiento} />}
@@ -174,9 +176,9 @@ function Opciones({ value, onChange, options, vacio = '—' }) {
 
 const PERSONA = ['nombre', 'apellido', 'apodo', 'tipo', 'miembro', 'rangoEdad', 'esNino', 'estado', 'motivoInactivo', 'fechaInactivo', 'familiaId', 'rolFamilia', 'teams'];
 
-/** Formulario de una persona. `soloFicha`: el Pastor edita solo datos privados (contacto, vida en la iglesia y notas). */
+/** Formulario de una persona. `soloFicha`: solo datos privados (contacto y vida en la iglesia), sin nombre ni familia. */
 function Editar({ p, k, onListo, soloFicha = false }) {
-  const { fichas, notas, familias, guardarPersona, crearFamilia, people } = useCongrega();
+  const { fichas, notas, familias, guardarPersona, crearFamilia, people, verNotas, asisAdmin } = useCongrega();
   const navigate = useNavigate();
   const d0 = (k && { ...(fichas.get(k) || {}), ...(notas.get(k) || {}) }) || {};
   const [f, setF] = useState({ ...d0, ...Object.fromEntries(PERSONA.map((x) => [x, p[x]])), nombre: p.nombre || (!p.apellido ? p.name : '') || '', teams: p.teams || [] });
@@ -198,7 +200,7 @@ function Editar({ p, k, onListo, soloFicha = false }) {
       persona.name = `${persona.nombre} ${persona.apellido}`.trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(f.fechaNacimiento || '')) persona.birthday = f.fechaNacimiento.slice(5);
       persona.aniversarioMD = /^\d{4}-\d{2}-\d{2}$/.test(f.aniversario || '') ? f.aniversario.slice(5) : null;
-      const ficha = Object.fromEntries(Object.entries(f).filter(([x]) => !PERSONA.includes(x) && !['cambios', 'actualizadoEn', 'actualizadoPor'].includes(x)));
+      const ficha = Object.fromEntries(Object.entries(f).filter(([x]) => !PERSONA.includes(x) && !['cambios', 'actualizadoEn', 'actualizadoPor', ...(verNotas ? [] : ['notas', 'notasMedicas'])].includes(x)));
       const cambios = Object.keys(f).filter((x) => !['cambios', 'actualizadoEn', 'actualizadoPor'].includes(x) && JSON.stringify(f[x] ?? '') !== JSON.stringify((PERSONA.includes(x) ? p[x] : d0[x]) ?? ''));
       const id = await guardarPersona(k, soloFicha ? null : persona, ficha, soloFicha ? cambios.filter((x) => !PERSONA.includes(x)) : cambios);
       if (k) onListo(); else navigate(`/congrega/personas/${id}`, { replace: true });
@@ -224,7 +226,7 @@ function Editar({ p, k, onListo, soloFicha = false }) {
       </fieldset>
       <fieldset className="card cg-grid"><legend>Situación en la iglesia</legend>
         <Campo label="Miembro"><Opciones value={sino(f.miembro)} onChange={(v) => set('miembro')(bool(v))} options={['Sí', 'No']} /></Campo>
-        <Campo label="Asistencia habitual"><Opciones value={f.tipo} onChange={set('tipo')} options={TIPOS} /></Campo>
+        {asisAdmin && <Campo label="Asistencia habitual"><Opciones value={f.tipo} onChange={set('tipo')} options={TIPOS} /></Campo>}
         <Campo label="Rango de edad"><Opciones value={f.rangoEdad} onChange={set('rangoEdad')} options={RANGOS} /></Campo>
         <Campo label="Es niño/a"><Opciones value={f.esNino ? 'Sí' : 'No'} onChange={(v) => set('esNino')(v === 'Sí')} options={['Sí', 'No']} /></Campo>
         <Campo label="Estado"><Opciones value={f.estado !== 'inactivo' ? 'Activo' : f.motivoInactivo === 'Fallecido/a' ? 'Fallecido/a' : 'Inactivo'} onChange={(v) => setF({ ...f, estado: v === 'Activo' ? 'activo' : 'inactivo', ...(v === 'Fallecido/a' ? { motivoInactivo: 'Fallecido/a' } : v === 'Inactivo' && f.motivoInactivo === 'Fallecido/a' ? { motivoInactivo: '' } : {}) })} options={['Activo', 'Inactivo', 'Fallecido/a']} /></Campo>
@@ -267,10 +269,12 @@ function Editar({ p, k, onListo, soloFicha = false }) {
         <Campo label="Bautizado/a"><Opciones value={sino(f.bautizado)} onChange={(v) => set('bautizado')(bool(v))} options={['Sí', 'No']} /></Campo>
         <Campo label="Fecha de bautismo"><input type="date" value={f.fechaBautismo || ''} onChange={set('fechaBautismo')} /></Campo>
       </fieldset>
-      <fieldset className="card cg-grid"><legend>Notas privadas <span className="muted">· solo Administrador y Pastor</span></legend>
+      {verNotas && (
+      <fieldset className="card cg-grid"><legend>Notas privadas <span className="muted">· solo Dueño y Pastor</span></legend>
         <Campo label="Notas pastorales" full><textarea value={f.notas || ''} onChange={set('notas')} rows={4} /></Campo>
         <Campo label="Notas médicas (alergias, enfermedades)" full><textarea value={f.notasMedicas || ''} onChange={set('notasMedicas')} rows={3} /></Campo>
       </fieldset>
+      )}
       <fieldset className="card cg-grid"><legend>Consentimiento</legend>
         <Campo label="¿Autorizó guardar sus datos?"><Opciones value={f.consentimiento ? 'Sí' : ''} onChange={(v) => set('consentimiento')(v === 'Sí')} options={['Sí', 'No']} /></Campo>
         <Campo label="Fecha"><input type="date" value={f.fechaConsentimiento || ''} onChange={set('fechaConsentimiento')} /></Campo>

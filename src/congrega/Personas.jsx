@@ -51,7 +51,8 @@ function FilaFamilia({ fam, ms, familias, abierta, onToggle }) {
 }
 
 export default function Personas() {
-  const { people, familias, isAdmin, verPrivado, verClasificacion } = useCongrega();
+  const c = useCongrega();
+  const { people, familias, isAdmin, verPrivado, verClasificacion } = c;
   const filtrosDisponibles = verPrivado ? FILTROS : FILTROS.filter(([k]) => !['miembros', 'inactivos'].includes(k));
   const [filtro, setFiltro] = useState('activos');
   const [buscar, setBuscar] = useState('');
@@ -98,7 +99,7 @@ export default function Personas() {
     <div className="cg-stack">
       <div className="page-head">
         <h1>Personas</h1>
-        {isAdmin && (
+        {c.editarPersonas && (
           <div className="cg-row">
             <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>
           </div>
