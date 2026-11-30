@@ -3,6 +3,7 @@ import { useStore } from '../lib/store.jsx';
 import { CongregaProvider, useCongrega } from './datos.jsx';
 import Inicio from './Inicio.jsx';
 import Personas from './Personas.jsx';
+import ImportarFotos from './ImportarFotos.jsx';
 import Ficha from './Ficha.jsx';
 import Ajustes from './Ajustes.jsx';
 import MiFicha from './MiFicha.jsx';
@@ -42,6 +43,7 @@ function Paginas() {
         <Route path="estacion" element={<Navigate to="/asistencia" replace />} />
         <Route path="estacion/marcar" element={<Navigate to={`/asistencia/marcar${search}`} replace />} />
         <Route path="personas" element={si(c.verPersonas, <Personas />)} />
+        <Route path="personas/fotos" element={<ImportarFotos />} />
         <Route path="personas/:key" element={<Ficha />} />
         <Route path="familias/:id" element={<Familia />} />
         <Route path="mificha" element={<MiFicha />} />

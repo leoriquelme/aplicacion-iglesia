@@ -380,3 +380,5 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-boton-hora { font-weight: 400; opacity: 0.85; }
 .cg-otro-evento summary { cursor: pointer; color: var(--muted); padding: 0.3rem 0; }
 .cg-otro-evento[open] summary { margin-bottom: 0.5rem; }
+.cg-foto-import { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.cg-item select { max-width: 100%; margin-top: 0.3rem; }

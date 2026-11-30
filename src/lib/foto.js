@@ -147,3 +147,17 @@ export function exportarRecorte(img, s, desplazamiento, V, lado = 192) {
   }
   throw new Error(`El teléfono no pudo preparar la foto. Cierra otras apps e inténtalo otra vez. (${pista}, ${w}×${h})`);
 }
+
+/**
+ * Foto de perfil automática (sin encuadrar a mano), para importar muchas a la vez:
+ * recorte cuadrado al centro; en fotos verticales se sube un poco, donde suele estar la cara.
+ */
+export async function fotoCuadrada(file, lado = 192) {
+  const img = await abrirImagen(file);
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const V = 256;
+  const s = escalaVisor(w, h, V, 1, 'cubrir');
+  const pos = limitarDesplazamiento({ x: 0, y: h > w ? (h * s - V) / 4 : 0 }, w, h, s, V, 'cubrir');
+  return exportarRecorte(img, s, pos, V, lado);
+}

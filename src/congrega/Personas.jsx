@@ -98,7 +98,12 @@ export default function Personas() {
     <div className="cg-stack">
       <div className="page-head">
         <h1>Personas</h1>
-        {isAdmin && <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>}
+        {isAdmin && (
+          <div className="cg-row">
+            <Link className="btn" to="/congrega/personas/fotos">📷 Importar fotos</Link>
+            <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>
+          </div>
+        )}
       </div>
       <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar persona, familia o ministerio…" aria-label="Buscar persona" />
       <div className="cg-tags" role="group" aria-label="Filtrar">
