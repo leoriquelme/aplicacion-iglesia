@@ -247,7 +247,8 @@ export default function Inicio() {
   const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, aplicarCambio, admin, church } = useCongrega();
   const [quienes, setQuienes] = useState(null);
   const [filtroEdad, setFiltroEdad] = useState('todos');
-  const [filtroTipo, setFiltroTipo] = useState('todos');
+  // null = aún no elige: se parte en el Servicio de Adoración (culto), la reunión principal.
+  const [filtroElegido, setFiltroTipo] = useState(null);
   // El círculo para ver y editar a las personas de cada gráfico: Administrativo de asistencia, Pastor y Administrador.
   const ver = pastor || asisAdmin;
   const porKey = new Map(people.map((p) => [p.key, p]));
@@ -282,6 +283,7 @@ export default function Inicio() {
   const vinieronA = (id, f = 'todos') => [...asistencia.values()].filter((a) => a.eventId === id).map((a) => porKey.get(a.personKey)).filter((p) => p && pasaFiltro(p, f));
   // Filtro por tipo de evento (Servicio de Adoración, Servicio de Oración, Jóvenes…) y resumen por tipo.
   const porTipo = resumenPorTipo(evs, conteo);
+  const filtroTipo = filtroElegido ?? (porTipo.some((r) => r.k === 'culto') ? 'culto' : 'todos');
   const evsTipo = filtroTipo === 'todos' ? evs : evs.filter((e) => tipoEvento(e) === filtroTipo);
   const grafico = evsTipo.slice(0, 12).reverse().map((e) => ({ e, ps: vinieronA(e.id, filtroEdad) }));
   const barrasTipo = porTipo.map((r) => ({ label: r.label, v: r.promedio, k: r.k, r }));
