@@ -247,7 +247,8 @@ export default function Inicio() {
   const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, aplicarCambio, admin, church } = useCongrega();
   const [quienes, setQuienes] = useState(null);
   const [filtroEdad, setFiltroEdad] = useState('todos');
-  const [filtroTipo, setFiltroTipo] = useState('todos');
+  // null = aún no elige: se parte en el Servicio de Adoración (culto), la reunión principal.
+  const [filtroElegido, setFiltroTipo] = useState(null);
   // El círculo para ver y editar a las personas de cada gráfico: Administrativo de asistencia, Pastor y Administrador.
   const ver = pastor || asisAdmin;
   const porKey = new Map(people.map((p) => [p.key, p]));
@@ -259,7 +260,6 @@ export default function Inicio() {
   const ult = evs[0]; const ant = evs[1];
   const nUlt = ult ? conteo.get(ult.id) : 0;
   const recientes = evs.slice(0, 4);
-  const prom = recientes.length ? Math.round(recientes.reduce((t, e) => t + conteo.get(e.id), 0) / recientes.length) : 0;
   const mes = hoy.slice(0, 7);
   const visitasMes = people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes).length;
   const proxEventos = events.filter((e) => e.date && e.date >= hoy).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
@@ -282,6 +282,7 @@ export default function Inicio() {
   const vinieronA = (id, f = 'todos') => [...asistencia.values()].filter((a) => a.eventId === id).map((a) => porKey.get(a.personKey)).filter((p) => p && pasaFiltro(p, f));
   // Filtro por tipo de evento (Servicio de Adoración, Servicio de Oración, Jóvenes…) y resumen por tipo.
   const porTipo = resumenPorTipo(evs, conteo);
+  const filtroTipo = filtroElegido ?? (porTipo.some((r) => r.k === 'culto') ? 'culto' : 'todos');
   const evsTipo = filtroTipo === 'todos' ? evs : evs.filter((e) => tipoEvento(e) === filtroTipo);
   const grafico = evsTipo.slice(0, 12).reverse().map((e) => ({ e, ps: vinieronA(e.id, filtroEdad) }));
   const barrasTipo = porTipo.map((r) => ({ label: r.label, v: r.promedio, k: r.k, r }));
@@ -300,6 +301,13 @@ export default function Inicio() {
   }
   const ir = (k) => navigate(`/congrega/personas/${k}`);
   const delta = ult && ant ? nUlt - conteo.get(ant.id) : null;
+  // Promedio mensual (mismo filtro de tipo que el gráfico). Si este mes aún no tiene registros, muestra el mes pasado.
+  const promMes = (ym) => { const xs = evsTipo.filter((e) => e.date.slice(0, 7) === ym); return xs.length ? { n: xs.length, v: Math.round(xs.reduce((t, e) => t + conteo.get(e.id), 0) / xs.length) } : null; };
+  const mesAntes = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${padFecha(m - 1)}`; };
+  const nombreMes = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString('es-CL', { month: 'long' });
+  const mesProm = promMes(mes) ? mes : mesAntes(mes);
+  const pm = promMes(mesProm); const pmAnt = promMes(mesAntes(mesProm));
+  const deltaMes = pm && pmAnt ? pm.v - pmAnt.v : null;
 
   return (
     <div className="cg-stack">
@@ -309,7 +317,8 @@ export default function Inicio() {
       <div className="datos-grid">
         <div className="card dato cg-dato-ver">{ver && ult && <VerQuienes titulo={`Asistencia ${corto(ult.date)}`} grupos={[{ label: ult.name || 'Evento', ps: vinieronA(ult.id) }]} onAbrir={setQuienes} />}<strong>{ult ? nUlt : '—'}</strong><span>{ult ? `Asistencia ${corto(ult.date)}` : marca ? 'Sin asistencia registrada' : 'Asistencia (solo quienes la marcan)'}</span>
           {delta != null && <span className={`cg-delta ${delta >= 0 ? 'sube' : 'baja'}`}>{delta > 0 ? `▲ ${delta} más` : delta < 0 ? `▼ ${-delta} menos` : 'Igual'} que la vez anterior</span>}</div>
-        <div className="card dato"><strong>{prom}</strong><span>Promedio últimos {recientes.length} eventos</span></div>
+        <div className="card dato"><strong>{pm ? pm.v : '—'}</strong><span>Promedio de {nombreMes(mesProm)}{filtroTipo !== 'todos' ? ` · ${etiquetaTipo(filtroTipo)}` : ''}{pm ? ` (${pm.n} ${pm.n === 1 ? 'evento' : 'eventos'})` : ''}</span>
+          {deltaMes != null && <span className={`cg-delta ${deltaMes >= 0 ? 'sube' : 'baja'}`}>{deltaMes > 0 ? `▲ ${deltaMes} más` : deltaMes < 0 ? `▼ ${-deltaMes} menos` : 'Igual'} que {nombreMes(mesAntes(mesProm))}</span>}</div>
         <Link className="card dato" to="/congrega/personas"><strong>{activos.length}</strong><span>Personas activas · {activos.filter(esMiembro).length} miembros ›</span></Link>
         <div className="card dato cg-dato-ver">{ver && visitasMes > 0 && <VerQuienes titulo="Visitas nuevas este mes" grupos={[{ label: 'Visitas', ps: people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes) }]} onAbrir={setQuienes} />}<strong>{verClasificacion ? visitasMes : '—'}</strong><span>Visitas nuevas este mes</span></div>
       </div>
