@@ -2,6 +2,14 @@
 import { activo, nombreDe, norm } from './datos.jsx';
 import { tipoPorDefecto } from './unir.js';
 
+export function mensajeErrorGuardado(error, accion = 'guardar la asistencia') {
+  const codigo = error?.code;
+  if (codigo === 'permission-denied') return `Firebase rechazó la operación al ${accion} (permission-denied). Revisa los permisos de tu cuenta y, si usas la estación, el turno aprobado para este evento.`;
+  if (codigo === 'unauthenticated') return 'Tu sesión dejó de ser válida. Vuelve a iniciar sesión.';
+  if (codigo === 'unavailable' || codigo === 'deadline-exceeded') return `Firebase no confirmó la operación al ${accion}. Revisa la conexión y comprueba el registro antes de reintentar.`;
+  return `No se pudo ${accion}${codigo ? ' (' + codigo + ')' : ''}.`;
+}
+
 /**
  * Todo lo necesario para marcar en un evento.
  * `ctx` es el valor de useCongrega(); `ev` el evento elegido; `onError(msg)` avisa fallas.
@@ -20,7 +28,7 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
     let anteriores = 0; asistencia.forEach((x) => { if (x.personKey === p.key && x.date && x.date < (ev?.date || '')) anteriores++; });
     return tipoPorDefecto(p, { sirve, anteriores });
   };
-  const falla = () => onError('No se pudo guardar. Revisa la conexión.');
+  const falla = (error) => onError(mensajeErrorGuardado(error));
   const toggle = (p) => marcar(ev, p.key, !presentes.has(p.key), tipoDe(p)).catch(falla);
   const cambiarTipo = (p, tipo) => marcar(ev, p.key, true, tipo, presentes.get(p.key)?.at).catch(falla);
   const marcarVarios = async (keys) => {
