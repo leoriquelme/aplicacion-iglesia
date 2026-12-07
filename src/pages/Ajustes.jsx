@@ -6,6 +6,7 @@ import { AjustesFinal, FilaAbre, Grupo, PerfilCard } from '../components/Comunic
 import InstalarCard from '../components/InstalarCard.jsx';
 import IglesiaPrueba from '../components/IglesiaPrueba.jsx';
 import ProbarPedalera from '../components/ProbarPedalera.jsx';
+import Afinador from '../components/Afinador.jsx';
 import { Respaldo } from '../components/Administracion.jsx';
 import Icon from '../components/Icon.jsx';
 import { VistaComoAjustes } from '../components/VistaComo.jsx';
@@ -125,6 +126,9 @@ export default function Ajustes() {
             </FilaAbre>
           )}
           {store.mode === 'cloud' && (store.can.users || store.can.edit) && <IglesiaPrueba />}
+        <FilaAbre label={<><Icon name="guitar" /> Afinador</>}>
+          <Afinador notacion={settings.notation} />
+        </FilaAbre>
         <FilaAbre label={<><Icon name="music" /> Probar pedalera</>}>
           <ProbarPedalera />
         </FilaAbre>
