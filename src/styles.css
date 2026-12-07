@@ -1914,8 +1914,6 @@ main.content {
   .afiche .qr { width: 9cm; height: 9cm; }
 }
 
-/* Página web de la iglesia (enlace destacado en Inicio de Mi iglesia) */
-.bloque-pagina { box-shadow: var(--shadow), 0 0 0 2px var(--primary-soft); }
 .hermano-eventos { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; }
 .hermano-eventos li + li { border-top: 1px solid var(--border); }
 .hermano-eventos a { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.55rem 0; color: var(--text); text-decoration: none; }
