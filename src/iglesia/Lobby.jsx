@@ -20,7 +20,7 @@ import '../congrega/congrega.css';
 
 const APPS = [
   { id: 'adora', ruta: '/', nombre: 'Adora', icon: 'music', texto: 'Canciones, servicios, equipos y letras en vivo.' },
-  { id: 'congrega', ruta: '/congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Avisos, hermanos, oración, cumpleaños y tu ficha.', iglesia: true },
+  { id: 'congrega', ruta: '/congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Hermanos, oración, cumpleaños, tu ficha y la página de la iglesia.', iglesia: true },
   { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Toma la asistencia de los servicios de hoy.', iglesia: true, equipo: true },
 ];
 

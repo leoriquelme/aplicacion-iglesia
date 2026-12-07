@@ -24,11 +24,11 @@ export const MAX_EQUIPO_ESTACION = 8;
 export const QUE_HACE = {
   dueno: 'Todo. Nombra o quita Administradores, ve las notas pastorales y de salud y el registro de cambios. Nadie le puede quitar el perfil.',
   admin: 'Todo en las 3 apps, menos nombrar Administradores y ver notas pastorales o de salud. Asigna los demás roles e invita.',
-  pastor: 'Congrega: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias, publica avisos y ve los reportes de asistencia.',
+  pastor: 'Congrega: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias y ve los reportes de asistencia.',
   director: 'Adora: crea y edita canciones y servicios y pasa la letra en vivo. Ve a quienes participan en Adora.',
   asisAdmin: 'Asistencia: crea eventos, arma el equipo, aprueba turnos, corrige días pasados y ve los reportes.',
   asistencia: 'Equipo de asistencia (hasta 8): con turno aprobado, marca la asistencia de ese día y agrega visitas. No ve teléfonos ni direcciones.',
-  colaborador: 'Todos: ve canciones y servicios, se anota para servir, lee avisos, pide oración y actualiza su propia ficha.',
+  colaborador: 'Todos: ve canciones y servicios, se anota para servir, pide oración y actualiza su propia ficha.',
 };
 QUE_HACE.miembro = QUE_HACE.colaborador;
 

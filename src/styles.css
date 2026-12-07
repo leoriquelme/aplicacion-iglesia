@@ -1914,18 +1914,8 @@ main.content {
   .afiche .qr { width: 9cm; height: 9cm; }
 }
 
-/* Avisos de la iglesia */
-.bloque-avisos { display: flex; flex-direction: column; gap: 0.7rem; }
-.avisos-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.avisos-head h2 { margin: 0; font-size: 1.2rem; }
-.aviso-item { border-top: 1px solid var(--border); padding-top: 0.6rem; }
-.aviso-item h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
-.aviso-item.fijado h3 { color: var(--primary); }
-.aviso-texto { margin: 0 0 0.4rem; white-space: pre-line; }
-.aviso-pie { align-items: center; }
-.aviso-form { display: flex; flex-direction: column; gap: 0.6rem; }
-.aviso-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
-.aviso-form label.aviso-fijar { flex-direction: row; align-items: center; align-self: flex-end; }
+/* Página web de la iglesia (enlace destacado en Inicio de Mi iglesia) */
+.bloque-pagina { box-shadow: var(--shadow), 0 0 0 2px var(--primary-soft); }
 .hermano-eventos { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; }
 .hermano-eventos li + li { border-top: 1px solid var(--border); }
 .hermano-eventos a { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.55rem 0; color: var(--text); text-decoration: none; }
