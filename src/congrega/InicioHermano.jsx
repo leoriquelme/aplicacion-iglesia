@@ -1,9 +1,9 @@
 // Inicio del hermano: lo que ve en Congrega quien no administra personas (Miembro, Colaborador,
-// Encargado de asistencia). Avisos, música, próximos eventos, cumpleaños y versículo, en una sola pantalla.
+// Encargado de asistencia). Página de la iglesia, música, próximos eventos, cumpleaños y versículo, en una sola pantalla.
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
-import AvisosIglesia from '../components/AvisosIglesia.jsx';
+import PaginaIglesia from '../components/PaginaIglesia.jsx';
 import MusicaCard from '../components/MusicaCard.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
@@ -25,7 +25,7 @@ export default function InicioHermano() {
     <div className="cg-stack inicio-hermano">
       <div className="page-head"><div><h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1><p className="muted">{church?.name}</p></div></div>
 
-      <AvisosIglesia />
+      <PaginaIglesia />
       <MusicaCard />
 
       <section className="card musica-bloque">
