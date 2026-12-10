@@ -102,9 +102,10 @@ export default function Personas() {
     <div className="cg-stack">
       <div className="page-head">
         <h1>Personas</h1>
-        {c.editarPersonas && (
+        {(c.editarPersonas || verPrivado) && (
           <div className="cg-row">
-            <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>
+            {verPrivado && <Link className="btn" to="/congrega/listas">Listas y correos</Link>}
+            {c.editarPersonas && <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>}
           </div>
         )}
       </div>
