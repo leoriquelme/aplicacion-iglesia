@@ -32,8 +32,10 @@ export default function MiFicha() {
     setEstado('guardando');
     try {
       const datos = Object.fromEntries(CAMPOS.map(([k]) => [k, (f[k] || '').trim()]).concat([['genero', f.genero || ''], ['estadoCivil', f.estadoCivil || '']]));
+      // Solo se guarda si la persona lo tocó (o ya existía): así nada falla si las reglas nuevas aún no están pegadas.
+      if (f.noCorreos === true || d.noCorreos != null) datos.noCorreos = f.noCorreos === true;
       if (f.consentimiento && !d.consentimiento) Object.assign(datos, { consentimiento: true, fechaConsentimiento: new Date().toISOString().slice(0, 10), medioConsentimiento: 'En la app, por la persona' });
-      const cambios = Object.keys(datos).filter((k) => (datos[k] ?? '') !== (d[k] ?? ''));
+      const cambios = Object.keys(datos).filter((k) => (k === 'noCorreos' ? datos[k] !== (d[k] === true) : (datos[k] ?? '') !== (d[k] ?? '')));
       await guardarMisDatos(datos, cambios);
       const md = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x.slice(5) : null);
       const pub = {};
@@ -77,6 +79,7 @@ export default function MiFicha() {
             ))}
             <div className="cg-dato"><span>Género</span><div className={d.genero ? '' : 'muted'}>{d.genero || '—'}</div></div>
             <div className="cg-dato"><span>Estado civil</span><div className={d.estadoCivil ? '' : 'muted'}>{d.estadoCivil || '—'}</div></div>
+            <div className="cg-dato"><span>Correos de la iglesia</span><div>{d.noCorreos ? 'No quiero recibir' : 'Sí, recibo'}</div></div>
             <div className="cg-dato full"><span>Consentimiento de datos (Ley 21.719)</span><div>{d.consentimiento ? `Autorizado${d.fechaConsentimiento ? ` el ${d.fechaConsentimiento}` : ''}` : 'No registrado'}</div></div>
           </fieldset>
           <div><button type="button" className="btn primary" onClick={() => { setEstado(''); setF({ ...d, consentimiento: Boolean(d.consentimiento) }); }}>Actualizar mis datos</button></div>
@@ -92,6 +95,10 @@ export default function MiFicha() {
             </label>
             <label className="cg-dato"><span>Estado civil</span>
               <select value={f.estadoCivil || ''} onChange={(e) => setF({ ...f, estadoCivil: e.target.value })}><option value="">—</option>{CIVIL.map((x) => <option key={x}>{x}</option>)}</select>
+            </label>
+            <label className="cg-dato full cg-consentimiento">
+              <span>Correos de la iglesia</span>
+              <span><input type="checkbox" className="cg-checkbox" checked={!f.noCorreos} onChange={(e) => setF({ ...f, noCorreos: !e.target.checked })} /> Quiero recibir los correos que envía la iglesia (avisos, actividades).</span>
             </label>
             {!d.consentimiento && (
               <label className="cg-dato full cg-consentimiento">

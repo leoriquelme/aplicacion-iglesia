@@ -391,7 +391,7 @@ service cloud.firestore {
       // Cada persona con cuenta ve su propia ficha y actualiza sus datos de contacto y su consentimiento.
       function misDatos() {
         return ['segundoNombre', 'fechaNacimiento', 'genero', 'estadoCivil', 'aniversario', 'telefono', 'email', 'direccion', 'comuna', 'region',
-          'consentimiento', 'fechaConsentimiento', 'medioConsentimiento', 'cambios', 'actualizadoEn', 'actualizadoPor'];
+          'consentimiento', 'fechaConsentimiento', 'medioConsentimiento', 'noCorreos', 'cambios', 'actualizadoEn', 'actualizadoPor'];
       }
       match /fichas/{key} {
         allow read, create, update: if isPastor(c);
@@ -519,6 +519,29 @@ service cloud.firestore {
           && shortText(request.resource.data.get('telefono', ''), 30) && shortText(request.resource.data.get('email', ''), 120)
           && request.resource.data.at is int;
         allow delete: if (isMember(c) && uid == request.auth.uid) || isAdmin(c);
+      }
+
+      // Listas de personas (automáticas por filtros o elegidas a mano): solo Administrador y Pastor.
+      function validLista(d) {
+        return d.keys().hasOnly(['nombre', 'tipo', 'filtros', 'incluir', 'excluir', 'por', 'at'])
+          && validName(d.nombre) && d.tipo in ['auto', 'manual'] && d.filtros is map
+          && d.incluir is list && d.incluir.size() <= 800 && d.excluir is list && d.excluir.size() <= 800
+          && shortText(d.get('por', ''), 128) && d.at is int;
+      }
+      match /listas/{id} {
+        allow read, delete: if isPastor(c);
+        allow create, update: if isPastor(c) && validLista(request.resource.data);
+      }
+      // Registro de correos enviados a una lista (sin las direcciones): solo Administrador y Pastor.
+      match /envios/{id} {
+        allow read: if isPastor(c);
+        allow create: if isPastor(c)
+          && request.resource.data.keys().hasOnly(['listaId', 'lista', 'asunto', 'n', 'por', 'porNombre', 'at'])
+          && request.resource.data.por == request.auth.uid
+          && shortText(request.resource.data.get('listaId', ''), 64) && shortText(request.resource.data.get('lista', ''), 60)
+          && shortText(request.resource.data.get('asunto', ''), 150) && shortText(request.resource.data.get('porNombre', ''), 60)
+          && request.resource.data.n is int && request.resource.data.at is int;
+        allow delete: if isAdmin(c);
       }
 
       // Avisos de la iglesia: todos los miembros los leen; el Pastor y el Administrador publican.

@@ -41,6 +41,8 @@ export function CongregaProvider({ children }) {
   const [estadoPersonas, setEstadoPersonas] = useState(new Map());
   const [clasificacionPersonas, setClasificacionPersonas] = useState(new Map());
   const [listo, setListo] = useState({ familias: false, asistencia: false });
+  const [listas, setListas] = useState([]);
+  const [envios, setEnvios] = useState([]);
   const people = useMemo(() => peoplePublic.map((p) => {
     const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...publico } = p;
     const estadoPrivado = estadoPersonas.get(p.key) || { miembro, estado, motivoInactivo, fechaInactivo };
@@ -108,6 +110,15 @@ export function CongregaProvider({ children }) {
     });
     if (n) b.commit().catch(() => {});
   }, [isAdmin, verNotas, fichas, notas, people, churchId]);
+  // Listas de personas y correos enviados: Administrador y Pastor (los que ven los correos de las fichas).
+  useEffect(() => {
+    if (!churchId || !verPrivado) { setListas([]); return undefined; }
+    return onSnapshot(collection(db, 'churches', churchId, 'listas'), (s) => setListas(s.docs.map((d) => ({ ...d.data(), id: d.id }))), () => setListas([]));
+  }, [churchId, verPrivado]);
+  useEffect(() => {
+    if (!churchId || !verPrivado) { setEnvios([]); return undefined; }
+    return onSnapshot(collection(db, 'churches', churchId, 'envios'), (s) => setEnvios(s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.at || 0) - (a.at || 0))), () => setEnvios([]));
+  }, [churchId, verPrivado]);
   useEffect(() => {
     if (!churchId || !verAsistencia) { setAsistencia(new Map()); setListo((l) => ({ ...l, asistencia: true })); return undefined; }
     return onSnapshot(collection(db, 'churches', churchId, 'asistencia'), (s) => {
@@ -203,6 +214,20 @@ export function CongregaProvider({ children }) {
     }, { merge: true });
     anotar('Actualizó sus datos', me?.name, (cambios || []).join(', '));
   }, [fichas, myUid, ref, anotar, me?.name]);
+
+  const guardarLista = useCallback(async (id, datos) => {
+    const r = id ? ref('listas', id) : doc(collection(db, 'churches', churchId, 'listas'));
+    await setDoc(r, datos);
+    anotar(id ? 'Editó una lista' : 'Creó una lista', datos.nombre, '');
+    return r.id;
+  }, [ref, churchId, anotar]);
+  const borrarLista = useCallback(async (id) => { await deleteDoc(ref('listas', id)); }, [ref]);
+  /** Deja constancia de un correo enviado a una lista (sin guardar las direcciones). */
+  const registrarEnvio = useCallback(async (lista, asunto, n) => {
+    await setDoc(doc(collection(db, 'churches', churchId, 'envios')), {
+      listaId: lista.id || '', lista: String(lista.nombre || '').slice(0, 60), asunto: String(asunto || '').slice(0, 150), n, por: myUid, porNombre: String(me?.name || '').slice(0, 60), at: Date.now(),
+    });
+  }, [churchId, myUid, me?.name]);
 
   const crearFamilia = useCallback(async (name) => {
     const r = doc(collection(db, 'churches', churchId, 'families'));
@@ -342,8 +367,8 @@ export function CongregaProvider({ children }) {
 
   const value = useMemo(() => ({
     ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
-    marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+    marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
