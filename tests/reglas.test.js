@@ -659,3 +659,37 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertFails(updateDoc(doc(ana(), 'churches', C, 'people', 'viejo'), { estado: 'inactivo' }));
   });
 });
+
+describe('listas y correos', () => {
+  const lista = { nombre: 'Jóvenes', tipo: 'auto', filtros: { estado: 'activos', edades: ['Joven'] }, incluir: [], excluir: [], por: 'ana', at: 1 };
+  const envio = (por) => ({ listaId: 'l1', lista: 'Jóvenes', asunto: 'Retiro', n: 12, por, porNombre: 'X', at: 1 });
+  beforeEach(async () => {
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await unirse(cuenta('pepe'), 'pepe', 'ABCDEF', { name: 'Pepe' });
+    await updateDoc(doc(cuenta('ana'), 'churches', C, 'members', 'pepe'), { perfiles: ['pastor'] });
+  });
+  it('Administrador y Pastor crean, ven y borran listas', async () => {
+    await assertSucceeds(setDoc(doc(cuenta('ana'), 'churches', C, 'listas', 'l1'), lista));
+    await assertSucceeds(setDoc(doc(cuenta('pepe'), 'churches', C, 'listas', 'l2'), { ...lista, tipo: 'manual', incluir: ['juan'] }));
+    await assertSucceeds(getDocs(collection(cuenta('pepe'), 'churches', C, 'listas')));
+    await assertSucceeds(deleteDoc(doc(cuenta('pepe'), 'churches', C, 'listas', 'l2')));
+  });
+  it('un Hermano no ve ni crea listas', async () => {
+    await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'listas', 'l1'), lista));
+    await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'listas')));
+  });
+  it('la lista tiene que venir bien formada', async () => {
+    await assertFails(setDoc(doc(cuenta('ana'), 'churches', C, 'listas', 'l1'), { ...lista, tipo: 'otra' }));
+    await assertFails(setDoc(doc(cuenta('ana'), 'churches', C, 'listas', 'l1'), { ...lista, emails: ['a@b.cl'] }));
+  });
+  it('registro de correos: el Pastor anota el suyo; un Hermano no ve nada', async () => {
+    await assertSucceeds(setDoc(doc(cuenta('pepe'), 'churches', C, 'envios', 'e1'), envio('pepe')));
+    await assertFails(setDoc(doc(cuenta('pepe'), 'churches', C, 'envios', 'e2'), envio('ana')));
+    await assertFails(setDoc(doc(cuenta('juan'), 'churches', C, 'envios', 'e3'), envio('juan')));
+    await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'envios')));
+    await assertSucceeds(getDocs(collection(cuenta('ana'), 'churches', C, 'envios')));
+  });
+  it('cada uno elige no recibir correos en su ficha', async () => {
+    await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'fichas', 'juan'), { email: 'juan@gmail.com', noCorreos: true }, { merge: true }));
+  });
+});

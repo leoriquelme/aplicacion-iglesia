@@ -13,6 +13,7 @@ import Agenda from './Agenda.jsx';
 import Oracion from './Oracion.jsx';
 import Directorio from './Directorio.jsx';
 import Familia from './Familia.jsx';
+import { CorreoLista, EditarLista, Listas } from './Listas.jsx';
 import { AvisosEstacion } from './estacion.jsx';
 import './congrega.css';
 
@@ -47,6 +48,9 @@ function Paginas() {
         <Route path="personas/fotos" element={<ImportarFotos />} />
         <Route path="personas/:key" element={<Ficha />} />
         <Route path="familias/:id" element={<Familia />} />
+        <Route path="listas" element={si(c.verPrivado, <Listas />)} />
+        <Route path="listas/:id" element={si(c.verPrivado, <EditarLista />)} />
+        <Route path="listas/:id/correo" element={si(c.verPrivado, <CorreoLista />)} />
         <Route path="mificha" element={<MiFicha />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="oracion" element={<Oracion />} />

@@ -366,3 +366,27 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-otro-evento[open] summary { margin-bottom: 0.5rem; }
 .cg-foto-import { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .cg-item select { max-width: 100%; margin-top: 0.3rem; }
+
+/* Listas y correos */
+.cg-lista-icono { width: 2.5rem; height: 2.5rem; border-radius: 0.8rem; display: grid; place-items: center; flex: none; font-size: 1.15rem; }
+.cg-lista-icono.auto { background: var(--primary-soft); }
+.cg-lista-icono.mano { background: color-mix(in srgb, var(--t-congrega, #e9506c) 14%, transparent); }
+.cg-chip.auto { background: var(--primary-soft); color: var(--primary); }
+.cg-chip.mano { background: color-mix(in srgb, var(--t-congrega, #e9506c) 14%, transparent); color: var(--rosa-fg, #c63554); }
+.cg-lista-n { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.cg-lista-n strong { font-size: 1.15rem; color: var(--primary); }
+.cg-lista-n span { font-size: 0.72rem; color: var(--muted); }
+.cg .cg-lista-nombre { font-size: 1.35rem; font-weight: 700; }
+.cg-filtro { display: flex; flex-direction: column; gap: 0.4rem; }
+.cg-filtro-t { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+button.cg-item { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); font: inherit; cursor: pointer; text-align: left; }
+.cg-correo-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.cg-correo-cifras > * { border: 0; border-radius: 14px; padding: 0.6rem 0.4rem; text-align: center; font: inherit; font-size: 0.78rem; color: var(--muted); font-weight: 600; background: var(--glass, var(--surface)); box-shadow: var(--glass-shadow, none); }
+.cg-correo-cifras button { cursor: pointer; }
+.cg-correo-cifras strong { display: block; font-size: 1.35rem; color: var(--text); }
+.cg-correo-cifras .ok strong { color: var(--cg-ok); }
+.cg-correo-cifras .no strong { color: var(--danger, #d23f5a); }
+.cg-campo-correo { gap: 0.3rem; }
+.cg-correo-btn { justify-content: center; text-align: center; }
+.cg-correo-cifras > * { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; line-height: 1.25; }
+.cg label.cg-check-linea { display: flex; flex-direction: row; justify-content: flex-start; margin: 0; align-items: center; gap: 0.6rem; text-align: left; flex-wrap: nowrap; }
