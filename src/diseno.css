@@ -567,7 +567,10 @@ input[type='range'] { accent-color: var(--primary); }
 .visitas-fila input[type="checkbox"], .visitas-todos input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex: none; }
 .visitas-acciones { flex-wrap: wrap; gap: .5rem; }
 .visitas-decidir { flex-wrap: wrap; gap: .5rem; align-items: center; }
-.visitas-todos { display: flex; align-items: center; gap: .6rem; justify-content: flex-start; }
+.cg label.visitas-todos { flex-direction: row; justify-content: flex-start; gap: .6rem; margin: 0; padding-left: .2rem; }
+.cg .visitas-fila { margin: 0; }
+.cg .visitas-fila .cg-chip { display: inline-flex; align-items: center; min-height: 0; padding: .15rem .6rem; }
+.cg .visitas-acciones { margin-bottom: 1rem; }
 .visitas-decidir strong { text-align: left; }
 
 /* Lobby: opciones de la iglesia detrás de un solo botón */
