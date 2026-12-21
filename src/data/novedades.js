@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-21-diez-versos', fecha: '2026-12-21', icono: 'music',
+    titulo: 'Hasta 10 versos por canción',
+    texto: 'Ahora cada parte de la canción (Verso, Coro, Puente…) puede repetirse hasta 10 veces: VERSO 1 hasta VERSO 10. Antes el máximo era 5.',
+  },
+  {
     id: 'n-2026-11-28-proponer-buscar', fecha: '2026-11-28', icono: 'users',
     titulo: 'Buscar al proponer a alguien',
     texto: 'En un evento, al tocar Proponer a alguien ahora hay un buscador por nombre. Arriba salen sugeridos los que ya han servido o tienen un rol en sus ajustes, y abajo todos los demás.',

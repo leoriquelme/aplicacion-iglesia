@@ -232,7 +232,7 @@ export function analyzeSong(raw) {
     }
     const base = b.base || (repeated(k) ? 'CORO' : 'VERSO');
     if (countOf(base) >= MAX_SECTION_NUMBER && sections.length) {
-      // Más de 5 del mismo tipo: se junta con la sección anterior.
+      // Más de 10 del mismo tipo: se junta con la sección anterior.
       sections[sections.length - 1].lines.push(...b.lines);
       continue;
     }

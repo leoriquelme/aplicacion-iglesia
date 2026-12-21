@@ -7,7 +7,7 @@ const CUSTOM = '__personalizada__';
 
 /**
  * Lista desplegable para insertar una sección en el editor.
- * Pone "[NOMBRE]" donde está el cursor y numera sola hasta 5.
+ * Pone "[NOMBRE]" donde está el cursor y numera sola hasta 10.
  * La última opción permite escribir una sección personalizada (máximo 3 distintas por canción).
  */
 export default function SectionButtons({ existingNames, customBases = [], onInsert }) {

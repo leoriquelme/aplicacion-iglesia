@@ -123,14 +123,14 @@ function typeFromLabel(label) {
 
 const DEFAULT_NAMES = { verse: 'Verso', chorus: 'Coro', bridge: 'Puente' };
 
-/** Secciones permitidas. Se escriben solas en una línea: [VERSO], [CORO 2]… (número del 2 al 5). */
+/** Secciones permitidas. Se escriben solas en una línea: [VERSO], [CORO 2]… (número del 2 al 10). */
 export const SECTION_NAMES = ['INTRO', 'VERSO', 'PRE CORO', 'CORO', 'PUENTE', 'INTERLUDIO', 'INSTRUMENTAL', 'FINAL', 'CODA'];
-export const MAX_SECTION_NUMBER = 5;
+export const MAX_SECTION_NUMBER = 10;
 /** Máximo de secciones personalizadas distintas por canción. */
 export const MAX_CUSTOM = 3;
-const SECTION_LINE_RE = /^\[\s*(INTRO|VERSO|PRE[\s-]*CORO|CORO|PUENTE|INTERLUDIO|INSTRUMENTAL|FINAL|CODA)(?:\s+([1-5]))?\s*\]$/i;
+const SECTION_LINE_RE = /^\[\s*(INTRO|VERSO|PRE[\s-]*CORO|CORO|PUENTE|INTERLUDIO|INSTRUMENTAL|FINAL|CODA)(?:\s+(10|[1-9]))?\s*\]$/i;
 // Sección personalizada: solo MAYÚSCULAS (mínimo 3 letras), para no confundirla con un acorde.
-const CUSTOM_LINE_RE = /^\[\s*([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{1,22}[A-ZÁÉÍÓÚÑÜ])(?:\s+([1-5]))?\s*\]$/;
+const CUSTOM_LINE_RE = /^\[\s*([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{1,22}[A-ZÁÉÍÓÚÑÜ])(?:\s+(10|[1-9]))?\s*\]$/;
 const LATIN_UPPER = /^(DO|RE|MI|FA|SOL|LA|SI)M?$/;
 
 /** Limpia el nombre que escribe el usuario para una sección personalizada. */
@@ -214,7 +214,7 @@ export function customBases(content = '') {
 }
 
 /**
- * Nombre para la siguiente sección de un tipo: "VERSO 1", luego "VERSO 2"… hasta 5.
+ * Nombre para la siguiente sección de un tipo: "VERSO 1", luego "VERSO 2"… hasta 10.
  * Devuelve null si ya se llegó al máximo.
  */
 export function nextSectionName(base, existingNames) {

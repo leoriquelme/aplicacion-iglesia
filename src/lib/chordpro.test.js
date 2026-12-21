@@ -133,7 +133,8 @@ describe('secciones con [NOMBRE]', () => {
     expect(sectionHeader('[Pre-coro]')).toBe('PRE CORO');
     expect(sectionHeader('[C]')).toBe(null);
     expect(sectionHeader('[G]Cuán grande')).toBe(null);
-    expect(sectionHeader('[VERSO 6]')).toBe(null);
+    expect(sectionHeader('[VERSO 11]')).toBe(null);
+    expect(sectionHeader('[VERSO 10]')).toBe('VERSO 10');
   });
   it('divide la canción y termina la sección con una línea vacía', () => {
     const secs = parseSong('[INTRO]\n[G] [D]\n\n[VERSO]\n[G]uno\n[C]dos\n\n[PRE CORO]\n[Am]pre\n\n[CORO]\n[C]coro\n\n[VERSO 2]\n[G]tres');
@@ -141,11 +142,12 @@ describe('secciones con [NOMBRE]', () => {
       ['INTRO', 'verse', 1], ['VERSO', 'verse', 2], ['PRE CORO', 'verse', 1], ['CORO', 'chorus', 1], ['VERSO 2', 'verse', 1],
     ]);
   });
-  it('numera la siguiente sección hasta 5', () => {
+  it('numera la siguiente sección hasta 10', () => {
     expect(nextSectionName('VERSO', [])).toBe('VERSO 1');
     expect(nextSectionName('VERSO', ['VERSO', 'CORO'])).toBe('VERSO 2');
     expect(nextSectionName('VERSO', ['VERSO', 'VERSO 2', 'VERSO 3'])).toBe('VERSO 4');
-    expect(nextSectionName('CORO', ['CORO', 'CORO 2', 'CORO 3', 'CORO 4', 'CORO 5'])).toBe(null);
+    expect(nextSectionName('CORO', ['CORO', 'CORO 2', 'CORO 3', 'CORO 4', 'CORO 5'])).toBe('CORO 6');
+    expect(nextSectionName('CORO', ['CORO', ...[2,3,4,5,6,7,8,9,10].map((n) => `CORO ${n}`)])).toBe(null);
     expect(nextSectionName('CORO', ['CORO 1'])).toBe('CORO 2');
   });
 });
