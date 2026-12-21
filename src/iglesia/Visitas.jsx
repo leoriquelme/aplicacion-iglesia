@@ -7,25 +7,11 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { fechaCorta, todayISO } from '../lib/dates.js';
 import { CongregaProvider, activo, nombreDe, norm, useCongrega } from '../congrega/datos.jsx';
+import { deMiIglesiaSinVolver, esVisita, noVolvio, SEMANAS_SIN_VOLVER, vecesPorPersona } from './sinVolver.js';
 import { Avatar } from '../components/Avatares.jsx';
 import '../congrega/congrega.css';
 
 export const MOTIVO_SACADO = 'No volvió a asistir';
-
-/** Cuántas veces vino cada persona y cuándo fue la última. */
-export function vecesPorPersona(asistencia) {
-  const m = new Map();
-  asistencia.forEach((a) => {
-    const x = m.get(a.personKey) || { eventos: new Set(), ultima: '' };
-    x.eventos.add(a.eventId);
-    if ((a.date || '') > x.ultima) x.ultima = a.date || '';
-    m.set(a.personKey, x);
-  });
-  return m;
-}
-
-/** Las visitas que siguen esperando decisión (activas y marcadas como Visita). */
-export const esVisita = (p) => activo(p) && p.tipo === 'Visita' && !p.ejemplo;
 
 function Lista({ titulo, ayuda, filas, veces, sel, setSel, vacio, acciones }) {
   const todos = filas.length > 0 && filas.every((p) => sel.has(p.key));
@@ -65,17 +51,21 @@ function Lista({ titulo, ayuda, filas, veces, sel, setSel, vacio, acciones }) {
 
 function Contenido() {
   const c = useCongrega();
-  const { people, asistencia, aplicarCambio, asisAdmin, editarPersonas } = c;
+  const { people, asistencia, aplicarCambio, asisAdmin, editarPersonas, listo } = c;
   const veces = useMemo(() => vecesPorPersona(asistencia), [asistencia]);
   const [sel, setSel] = useState(() => new Set());
+  const [selIglesia, setSelIglesia] = useState(() => new Set());
   const [selSacados, setSelSacados] = useState(() => new Set());
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState('');
   const orden = (a, b) => norm(nombreDe(a)).localeCompare(norm(nombreDe(b)));
   const visitas = people.filter(esVisita).sort(orden);
   const sacados = people.filter((p) => !activo(p) && p.motivoInactivo === MOTIVO_SACADO).sort(orden);
-  const unaVez = visitas.filter((p) => (veces.get(p.key)?.eventos.size || 0) <= 1);
+  const unaVez = visitas.filter((p) => noVolvio(p, veces, todayISO()));
+  const enIglesia = editarPersonas ? deMiIglesiaSinVolver(people, veces, todayISO()).sort(orden) : [];
   const elegidos = visitas.filter((p) => sel.has(p.key));
+  const elegidosIglesia = enIglesia.filter((p) => selIglesia.has(p.key));
+  const sacar = (lista, limpiar) => aplicar(lista, { estado: 'inactivo', motivoInactivo: MOTIVO_SACADO, fechaInactivo: todayISO() }, 'sacaste de la lista a', limpiar);
 
   const aplicar = async (lista, cambio, texto, limpiar) => {
     setTrabajando(true); setAviso('');
@@ -91,6 +81,9 @@ function Contenido() {
     return <div className="card"><p>Solo el Pastor, el Administrador o el Coordinador de asistencia deciden quién queda en Mi iglesia.</p></div>;
   }
 
+  // Sin la asistencia cargada no se sabe cuántas veces vino cada uno.
+  if (!listo.asistencia) return <p className="muted">Cargando la asistencia…</p>;
+
   return (
     <div className="cg-stack">
       <p className="muted">Mi iglesia muestra solo a quienes participan. Aquí decides qué hacer con quienes vinieron de visita. Sacar a alguien no borra su asistencia (así los gráficos siguen correctos) y lo puedes recuperar abajo.</p>
@@ -100,16 +93,28 @@ function Contenido() {
         filas={visitas} veces={veces} sel={sel} setSel={setSel}
         vacio="No hay visitas pendientes."
         ayuda={unaVez.length > 0 && (
-          <button type="button" className="btn ghost" onClick={() => setSel(new Set(unaVez.map((p) => p.key)))}>Seleccionar los que vinieron una sola vez ({unaVez.length})</button>
+          <button type="button" className="btn" onClick={() => setSel(new Set(unaVez.map((p) => p.key)))}>Seleccionar los que vinieron una vez y no volvieron ({unaVez.length})</button>
         )}
         acciones={(
           <div className="cg-row visitas-acciones">
             {asisAdmin && <button type="button" className="btn primary" disabled={!elegidos.length || trabajando} onClick={() => aplicar(elegidos, { tipo: 'Ocasional' }, 'sumaste a Mi iglesia a', setSel)}>Sumar a Mi iglesia{elegidos.length ? ` (${elegidos.length})` : ''}</button>}
-            {editarPersonas && <button type="button" className="btn danger" disabled={!elegidos.length || trabajando} onClick={() => aplicar(elegidos, { estado: 'inactivo', motivoInactivo: MOTIVO_SACADO, fechaInactivo: todayISO() }, 'sacaste de la lista a', setSel)}>Sacar de la lista{elegidos.length ? ` (${elegidos.length})` : ''}</button>}
+            {editarPersonas && <button type="button" className="btn danger" disabled={!elegidos.length || trabajando} onClick={() => sacar(elegidos, setSel)}>Sacar de la lista{elegidos.length ? ` (${elegidos.length})` : ''}</button>}
             {!editarPersonas && <span className="muted">Sacar de la lista lo hace el Pastor o el Administrador.</span>}
           </div>
         )}
       />
+      {enIglesia.length > 0 && (
+        <Lista
+          titulo="En Mi iglesia, pero vinieron una sola vez"
+          filas={enIglesia} veces={veces} sel={selIglesia} setSel={setSelIglesia}
+          ayuda={<p className="muted">Hace más de {SEMANAS_SIN_VOLVER} semanas que no vuelven. No aparecen aquí los miembros, quienes usan la app ni quienes sirven en un ministerio.</p>}
+          acciones={(
+            <div className="cg-row visitas-acciones">
+              <button type="button" className="btn danger" disabled={!elegidosIglesia.length || trabajando} onClick={() => sacar(elegidosIglesia, setSelIglesia)}>Sacar de la lista{elegidosIglesia.length ? ` (${elegidosIglesia.length})` : ''}</button>
+            </div>
+          )}
+        />
+      )}
       {editarPersonas && (
         <Lista
           titulo="Sacados (se pueden recuperar)"
@@ -117,7 +122,7 @@ function Contenido() {
           vacio="Nadie sacado todavía."
           acciones={(
             <div className="cg-row visitas-acciones">
-              <button type="button" className="btn" disabled={!selSacados.size || trabajando} onClick={() => aplicar(sacados.filter((p) => selSacados.has(p.key)), { estado: 'activo', motivoInactivo: '', fechaInactivo: '' }, 'recuperaste como visita a', setSelSacados)}>Recuperar{selSacados.size ? ` (${selSacados.size})` : ''}</button>
+              <button type="button" className="btn" disabled={!selSacados.size || trabajando} onClick={() => aplicar(sacados.filter((p) => selSacados.has(p.key)), { estado: 'activo', motivoInactivo: '', fechaInactivo: '' }, 'recuperaste a', setSelSacados)}>Recuperar{selSacados.size ? ` (${selSacados.size})` : ''}</button>
             </div>
           )}
         />
