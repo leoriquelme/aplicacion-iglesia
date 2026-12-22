@@ -667,17 +667,6 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
     }).catch(() => {});
   }, [mySession?.role, churchDoc?.accessCode, churchId, setAccessCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Restaurar un respaldo: vuelve a guardar canciones y eventos con su mismo id. */
-  const restoreBackup = useCallback(async (data) => {
-    if (!data || !Array.isArray(data.songs)) throw new Error('El archivo no es un respaldo de la app.');
-    const ops = [
-      ...data.songs.filter((s) => s.id && s.title).map((s) => (b) => b.set(doc(col('songs'), s.id), { ...sinId(s), updatedAt: Date.now() })),
-      ...(Array.isArray(data.events) ? data.events : []).filter((e) => e.id && e.name).map((e) => (b) => b.set(doc(col('events'), e.id), sinId(e))),
-    ];
-    await commitAll(ops);
-    return { songs: data.songs.length, events: (data.events || []).length };
-  }, [col]);
-
   // ---------- Iglesia de prueba: llenar con datos inventados y reiniciar ----------
   const isTest = churchId === PRUEBA_ID;
   const fillTestData = useCallback(async () => {
@@ -737,9 +726,9 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const value = useMemo(() => ({
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
     clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
-    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, restoreBackup, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
+    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, restoreBackup, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

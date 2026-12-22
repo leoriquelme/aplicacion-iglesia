@@ -390,3 +390,13 @@ button.cg-item { width: 100%; background: none; border: 0; border-bottom: 1px so
 .cg-correo-btn { justify-content: center; text-align: center; }
 .cg-correo-cifras > * { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; line-height: 1.25; }
 .cg label.cg-check-linea { display: flex; flex-direction: row; justify-content: flex-start; margin: 0; align-items: center; gap: 0.6rem; text-align: left; flex-wrap: nowrap; }
+
+/* Respaldo de la iglesia */
+.respaldo input[type='password'], .respaldo input[type='text'] { width: 100%; }
+.respaldo .cg-row { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; }
+.respaldo .cg-row input { flex: none; margin-top: 0.15rem; }
+.respaldo .cg-aviso.ok .btn { margin-top: 0.5rem; }
+.respaldo-plan { list-style: none; margin: 0; padding: 0; }
+.respaldo-plan li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.respaldo-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.respaldo-aviso .grow { display: flex; flex-direction: column; min-width: 14rem; }
