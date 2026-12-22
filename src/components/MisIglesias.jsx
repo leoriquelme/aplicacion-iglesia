@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   MAX_IGLESIAS, abrirIglesia, cleanCode, crearIglesia, olvidarIglesia, unirseAIglesia, useAuth,
 } from '../lib/cloud.jsx';
 import { keyOf } from '../lib/claves.js';
+import { leerConfigPlanes } from '../lib/ventas.js';
+import { DIAS_PRUEBA, pesos } from '../lib/planes.js';
 import Icon from './Icon.jsx';
 import { Fila, FilaAbre, Grupo } from './Comunicacion.jsx';
 
@@ -118,6 +120,8 @@ function Crear({ busy, onSubmit }) {
   const [church, setChurch] = useState('');
   const [city, setCity] = useState('');
   const id = keyOf(church);
+  const [planes, setPlanes] = useState(null);
+  useEffect(() => { leerConfigPlanes().then(setPlanes); }, []);
   return (
     <form className="nueva-iglesia" onSubmit={(e) => { e.preventDefault(); onSubmit({ church, city }); }}>
       <label>
@@ -129,6 +133,7 @@ function Crear({ busy, onSubmit }) {
         Ciudad o comuna <span className="muted small">(opcional)</span>
         <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder="Ej. Santiago" />
       </label>
+      {planes?.activo && <p className="muted small" style={{ margin: 0 }}>Los primeros {DIAS_PRUEBA} días son gratis. Después cuesta {pesos(planes.precio)} al mes.</p>}
       <button className="btn primary" disabled={busy || id.length < 3}>{busy ? 'Creando…' : 'Crear iglesia'}</button>
     </form>
   );

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { keyOf } from '../src/lib/claves.js';
 
@@ -398,6 +398,9 @@ describe('Super Admin', () => {
   });
   it('borra una iglesia con todo y la saca de la cuenta que la creó', async () => {
     const leo = cuenta('leo');
+    await assertFails(deleteDoc(doc(leo, 'churches', C, 'members', 'ana'))); // en uso: no se borra nada suelto
+    await assertFails(deleteDoc(doc(leo, 'churches', C)));
+    await assertSucceeds(updateDoc(doc(leo, 'churches', C), { status: 'eliminando' }));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C, 'members', 'ana')));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C, 'people', 'ana')));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C)));
@@ -691,5 +694,138 @@ describe('listas y correos', () => {
   });
   it('cada uno elige no recibir correos en su ficha', async () => {
     await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'fichas', 'juan'), { email: 'juan@gmail.com', noCorreos: true }, { merge: true }));
+  });
+});
+
+describe('Super Admin: privacidad y borrado', () => {
+  const PRIVADAS = ['fichas', 'notas', 'oracion', 'asistencia', 'registro', 'cuentas', 'directorio', 'listas', 'estadoPersonas', 'favorites', 'equipoEstacion', 'turnosEstacion', 'envios', 'members'];
+  it('no lee lo privado de una iglesia, solo lo que cuenta en su panel', async () => {
+    const leo = cuenta('leo');
+    for (const n of PRIVADAS) await assertFails(getDocs(collection(leo, 'churches', C, n)));
+    for (const n of ['people', 'songs', 'events', 'participations', 'pagos']) await assertSucceeds(getDocs(collection(leo, 'churches', C, n)));
+  });
+  it('al eliminarla sí lee y borra todo, nadie más entra y no hay vuelta atrás', async () => {
+    const leo = cuenta('leo');
+    await assertFails(updateDoc(doc(cuenta('ana'), 'churches', C), { status: 'eliminando' }));
+    await assertSucceeds(updateDoc(doc(leo, 'churches', C), { status: 'eliminando' }));
+    for (const n of PRIVADAS) await assertSucceeds(getDocs(collection(leo, 'churches', C, n)));
+    await assertFails(getDocs(collection(cuenta('ana'), 'churches', C, 'songs')));
+    await assertFails(updateDoc(doc(leo, 'churches', C), { status: 'activa' }));
+    await assertSucceeds(deleteDoc(doc(leo, 'churches', C, 'notas', 'x')));
+    await assertSucceeds(deleteDoc(doc(leo, 'churches', C)));
+  });
+});
+
+describe('Planes y cupones', () => {
+  const leo = () => cuenta('leo');
+  const ana = () => cuenta('ana');
+  const igl = (db, id = C) => doc(db, 'churches', id);
+  const DIA = 86400000;
+  const hace = (dias) => Timestamp.fromMillis(Date.now() - dias * DIA);
+  const poner = (datos) => env.withSecurityRulesDisabled((ctx) => updateDoc(igl(ctx.firestore()), datos));
+  const cancion = (db) => setDoc(doc(db, 'churches', C, 'songs', 's1'), { title: 'Santo' });
+  const CUPON = { tipo: 'porcentaje', valor: 50, meses: 12, max: 1, usos: 0, hasta: null, activo: true, creadoEn: 1 };
+  const crearCupon = (cambios = {}, x = 'FUNDADORA') => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'cupones', x), { ...CUPON, ...cambios }));
+  const usar = (db, { x = 'FUNDADORA', c = C, cupon = {}, sinContar = false } = {}) => {
+    const b = writeBatch(db);
+    b.update(igl(db, c), { cupon: { codigo: x, tipo: 'porcentaje', valor: 50, meses: 12, at: serverTimestamp(), ...cupon } });
+    if (!sinContar) b.update(doc(db, 'cupones', x), { usos: increment(1), ultima: c });
+    return b.commit();
+  };
+  const conPlan = (db, uid, nombre, plan) => {
+    const id = keyOf(nombre); const b = writeBatch(db); const code = `COD${uid.toUpperCase()}`;
+    b.set(doc(db, 'churches', id), { name: nombre, ownerUid: uid, ownerEmail: `${uid}@gmail.com`, ownerName: 'Ana', accessCode: code, status: 'activa', createdAt: serverTimestamp(), ...(plan ? { plan } : {}) });
+    b.set(doc(db, 'owners', uid), { churches: [id] });
+    b.set(doc(db, 'codes', code), { churchId: id });
+    b.set(doc(db, 'churches', id, 'members', uid), { key: uid, name: 'Ana', role: 'admin', joinedAt: 1 });
+    b.set(doc(db, 'churches', id, 'people', uid), { name: 'Ana', uid, role: 'admin', firstSeen: 1, lastSeen: 1 });
+    return b.commit();
+  };
+
+  it('apagados, la iglesia nueva es gratis; encendidos, parte en prueba', async () => {
+    await assertFails(conPlan(cuenta('bea'), 'bea', 'Bea Uno', 'prueba'));
+    await assertSucceeds(conPlan(cuenta('bea'), 'bea', 'Bea Uno'));
+    await assertFails(setDoc(doc(ana(), 'config', 'planes'), { activo: true, precio: 14990 }));
+    await assertSucceeds(setDoc(doc(leo(), 'config', 'planes'), { activo: true, precio: 14990 }));
+    await assertFails(conPlan(cuenta('cris'), 'cris', 'Cris Uno'));
+    await assertFails(conPlan(cuenta('cris'), 'cris', 'Cris Uno', 'gratis'));
+    await assertSucceeds(conPlan(cuenta('cris'), 'cris', 'Cris Uno', 'prueba'));
+    await assertSucceeds(cancion(ana())); // las antiguas siguen gratis
+  });
+  it('vencida: se puede ver, descargar y borrar, pero no guardar', async () => {
+    await poner({ plan: 'prueba', createdAt: hace(29) });
+    await assertSucceeds(cancion(ana()));
+    await poner({ createdAt: hace(31) });
+    await assertFails(cancion(ana()));
+    await assertFails(setDoc(doc(ana(), 'churches', C, 'families', 'f'), { name: 'Paz' }));
+    await assertFails(setDoc(doc(ana(), 'churches', C, 'people', 'p'), { name: 'Eva', uid: '' }));
+    await assertFails(setDoc(doc(ana(), 'churches', C, 'fichas', 'p'), { telefono: '1' }));
+    await assertFails(setDoc(doc(ana(), 'churches', C, 'notas', 'p'), { notas: 'x' }));
+    await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'notas')));
+    await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'songs')));
+    await assertSucceeds(deleteDoc(doc(ana(), 'churches', C, 'songs', 's1')));
+    await assertSucceeds(updateDoc(doc(ana(), 'churches', C, 'people', 'ana'), { lastSeen: 2 }));
+    await poner({ plan: 'pagado', vence: hace(-1) });
+    await assertSucceeds(cancion(ana()));
+    await poner({ vence: hace(1) });
+    await assertFails(cancion(ana()));
+  });
+  it('la iglesia no puede cambiar su propio plan', async () => {
+    await poner({ plan: 'prueba' });
+    for (const x of [{ plan: 'gratis' }, { vence: hace(-900) }, { cuponesUsados: [] }, { createdAt: serverTimestamp() }]) await assertFails(updateDoc(igl(ana()), x));
+    await assertSucceeds(updateDoc(igl(leo()), { plan: 'pagado', vence: hace(-30) }));
+    await assertFails(updateDoc(igl(leo()), { plan: 'otro' }));
+  });
+  it('solo el Super Admin crea y lista cupones', async () => {
+    await assertFails(setDoc(doc(ana(), 'cupones', 'REGALO'), CUPON));
+    await assertFails(setDoc(doc(leo(), 'cupones', 'REGALO'), { ...CUPON, valor: 200 }));
+    await assertSucceeds(setDoc(doc(leo(), 'cupones', 'REGALO'), CUPON));
+    await assertSucceeds(getDoc(doc(ana(), 'cupones', 'REGALO')));
+    await assertFails(getDocs(collection(ana(), 'cupones')));
+    await assertSucceeds(getDocs(collection(leo(), 'cupones')));
+    await assertFails(updateDoc(doc(ana(), 'cupones', 'REGALO'), { max: 99 }));
+    await assertFails(updateDoc(doc(ana(), 'cupones', 'REGALO'), { usos: 1, ultima: C })); // contar sin usarlo
+  });
+  it('el Dueño usa un cupón una sola vez y sin cambiarle nada', async () => {
+    await poner({ plan: 'prueba' });
+    await crearCupon();
+    await assertFails(usar(ana(), { cupon: { valor: 100 } }));
+    await assertFails(usar(ana(), { cupon: { meses: 36 } }));
+    await assertFails(usar(ana(), { sinContar: true }));
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await assertFails(usar(cuenta('juan')));
+    await assertSucceeds(usar(ana()));
+    await assertFails(usar(ana()));
+    await crearCupon({}, 'OTRO');
+    await assertFails(usar(ana(), { x: 'OTRO' })); // ya tiene uno
+    await assertFails(updateDoc(igl(ana()), { cupon: deleteField() }));
+  });
+  it('no sirve pausado, vencido, agotado ni repetido, ni en una iglesia gratis', async () => {
+    await crearCupon();
+    await assertFails(usar(ana()));
+    await poner({ plan: 'prueba' });
+    for (const mal of [{ activo: false }, { hasta: hace(1) }, { usos: 1 }]) { await crearCupon(mal); await assertFails(usar(ana())); }
+    await crearCupon({ hasta: hace(-1) });
+    await poner({ cuponesUsados: ['FUNDADORA'] });
+    await assertFails(usar(ana()));
+    await poner({ cuponesUsados: [] });
+    await assertSucceeds(usar(ana()));
+  });
+  it('un cupón de meses gratis reabre una iglesia vencida', async () => {
+    await poner({ plan: 'prueba', createdAt: hace(60) });
+    await crearCupon({ tipo: 'gratis', valor: 0, meses: 1 });
+    await assertFails(cancion(ana()));
+    await assertSucceeds(usar(ana(), { cupon: { tipo: 'gratis', valor: 0, meses: 1 } }));
+    await assertSucceeds(cancion(ana()));
+    await poner({ 'cupon.at': hace(31) });
+    await assertFails(cancion(ana()));
+  });
+  it('el Super Admin anota pagos y solo el Dueño los ve', async () => {
+    const pago = { at: 1, meses: 1, monto: 7495, cupon: 'FUNDADORA', vence: 2 };
+    await assertSucceeds(setDoc(doc(leo(), 'churches', C, 'pagos', 'p1'), pago));
+    await assertFails(setDoc(doc(ana(), 'churches', C, 'pagos', 'p2'), pago));
+    await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'pagos')));
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'pagos')));
   });
 });

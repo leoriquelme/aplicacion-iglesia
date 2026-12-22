@@ -10,9 +10,12 @@ import { auth, db } from './firebase.js';
 import { DataContext, ROLES } from './store.jsx';
 import { normalize } from './chordpro.js';
 import { keyOf } from './claves.js';
+import { SUBCOLECCIONES } from './colecciones.js';
 import { datosEnVivo } from './envivo.js';
 import { cumpleDeNacimiento } from './cumpleanos.js';
 import { vistaPorId } from '../congrega/permisos.js';
+import { estadoPlan, planDe } from './planes.js';
+import { leerConfigPlanes } from './ventas.js';
 
 // Cada persona entra con su cuenta (Google o correo y contraseña). Sin iglesia ve los himnos,
 // la biblioteca compartida y sus canciones personales. Puede crear una iglesia o unirse con un código.
@@ -235,12 +238,13 @@ export async function crearIglesia({ church, city = '', name, cuantas = 0 }) {
   const churchName = church.trim().replace(/\s+/g, ' ').toUpperCase();
   const now = Date.now();
   const code = await codigoLibre();
+  const { activo: conPlanes } = await leerConfigPlanes();
   const b = writeBatch(db);
   b.set(codeRef(code), { churchId });
   b.set(doc(db, 'churches', churchId), {
     name: churchName, ...(city.trim() ? { city: city.trim().slice(0, 60) } : {}),
     ownerName: name, ownerUid: user.uid, ownerEmail: user.email || '',
-    accessCode: code, status: 'activa', createdAt: serverTimestamp(),
+    accessCode: code, status: 'activa', createdAt: serverTimestamp(), ...(conPlanes ? { plan: 'prueba' } : {}),
   });
   b.set(ownersRef, { churches: [...mine, churchId] });
   b.set(memberRef(churchId, user.uid), { key: user.uid, name, role: 'admin', joinedAt: now });
@@ -296,14 +300,12 @@ export async function soySuperAdmin() {
   }
 }
 
-const SUBCOLECCIONES = ['members', 'sessions', 'people', 'estadoPersonas', 'clasificacionPersonas', 'private', 'songs', 'events', 'participations', 'favorites', 'suggestions', 'live', 'families', 'fichas', 'asistencia', 'notas', 'registro', 'cuentas', 'avisos', 'oracion', 'directorio'];
-
 /** Todas las iglesias (solo Super Admin). */
 export async function todasLasIglesias() {
   const snap = await getDocs(collection(db, 'churches'));
   return snap.docs.map((d) => {
     const { adminPin, adminPassword, adminKey, accessCode, ...rest } = d.data(); // eslint-disable-line no-unused-vars
-    return { ...rest, id: d.id, createdAt: rest.createdAt?.toMillis?.() || null, conCodigo: Boolean(accessCode), codigo: accessCode || '' };
+    return { ...rest, id: d.id, planInfo: planDe(rest), createdAt: rest.createdAt?.toMillis?.() || null, conCodigo: Boolean(accessCode), codigo: accessCode || '' };
   });
 }
 
@@ -353,9 +355,17 @@ export async function cambiarEstadoIglesia(churchId, status) {
   await updateDoc(doc(db, 'churches', churchId), { status });
 }
 
-/** Borra una iglesia con todo lo que tiene (solo Super Admin). No se puede deshacer. */
+/**
+ * Borra una iglesia con todo lo que tiene (solo Super Admin). No se puede deshacer.
+ * Primero queda en estado 'eliminando': nadie más entra, y solo así las reglas dejan leer lo de adentro para borrarlo.
+ * Si se corta a la mitad, se puede volver a tocar Eliminar y sigue.
+ */
 export async function eliminarIglesia(iglesia) {
   const base = doc(db, 'churches', iglesia.id);
+  if (iglesia.status !== 'eliminando') {
+    // Con las reglas antiguas este estado no existe, pero ahí el Super Admin todavía puede leer y borrar.
+    await updateDoc(base, { status: 'eliminando' }).catch((e) => { if (e.code !== 'permission-denied') throw e; });
+  }
   for (const n of SUBCOLECCIONES) {
     const snap = await getDocs(collection(base, n));
     await commitAll(snap.docs.map((d) => (b) => b.delete(d.ref)));
@@ -719,16 +729,22 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   }, [churchId]);
   const vistaComo = esDuenoReal ? vistaPorId(vistaId) : null;
   const role = vistaComo ? vistaComo.role : mySession?.role || 'colaborador';
-  const can = ROLES[role] || ROLES.colaborador;
+  // Plan de la iglesia. Vencido = solo lectura (las reglas de Firebase hacen cumplir lo mismo).
+  const plan = useMemo(() => planDe(churchDoc || {}), [churchDoc]);
+  const soloLectura = estadoPlan(plan).vencido;
+  const can = useMemo(() => {
+    const c = ROLES[role] || ROLES.colaborador;
+    return soloLectura ? { ...c, edit: false, delete: false, events: false } : c;
+  }, [role, soloLectura]);
   const me = mySession === undefined ? undefined : expired ? null : mySession && { name: person?.name || mySession.name, key: mySession.key, teams: person?.teams || [], photo: person?.photo || '' };
   const church = { id: churchId, name: churchDoc?.name || churchName, ownerUid: churchDoc?.ownerUid, logo: churchDoc?.logo || '' };
 
   const value = useMemo(() => ({
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
     clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
-    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
+    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
