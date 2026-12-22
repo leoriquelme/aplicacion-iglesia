@@ -11,15 +11,13 @@ import { GoogleG } from '../pages/Bienvenida.jsx';
 import SongView from '../components/SongView.jsx';
 import TransposeControls from '../components/TransposeControls.jsx';
 import Icon from '../components/Icon.jsx';
-import { ALTO, ANCHO, ARCO, MEDALLON, vidrios } from './vitral.js';
 import './portada.css';
 
 const APPS = [
-  { id: 'adora', nombre: 'Adora', icon: 'music' },
-  { id: 'congrega', nombre: 'Mi iglesia', icon: 'users' },
-  { id: 'asistencia', nombre: 'Asistencia', icon: 'hand' },
+  { id: 'adora', nombre: 'Adora', icon: 'music', texto: 'Canciones y servicios' },
+  { id: 'congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Hermanos y familias' },
+  { id: 'asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Quién vino cada domingo' },
 ];
-const VIDRIOS = vidrios();
 
 const irA = (id) => {
   const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -62,8 +60,13 @@ export default function Portada() {
             <p>Son tres apps con una sola cuenta. Se abren en el celular, la tablet o el computador.</p>
             {entrar}
           </div>
-          <nav className="vitral" aria-label="Las tres apps">
-            {APPS.map((a) => <Ventana key={a.id} {...a} />)}
+          <nav className="portada-iconos" aria-label="Las tres apps">
+            {APPS.map((a) => (
+              <button key={a.id} type="button" data-app={a.id} onClick={() => irA(a.id)}>
+                <span className="portada-icono"><Icon name={a.icon} size="50%" /></span>
+                <span className="portada-nombre"><strong>{a.nombre}</strong><span>{a.texto}</span></span>
+              </button>
+            ))}
           </nav>
         </section>
 
@@ -125,24 +128,6 @@ export default function Portada() {
         </section>
       </main>
     </div>
-  );
-}
-
-/** Una ventana del vitral. Al tocarla baja a la parte de esa app. */
-function Ventana({ id, nombre, icon }) {
-  return (
-    <button type="button" className="ventana" data-app={id} onClick={() => irA(id)}>
-      <svg viewBox={`-5 -5 ${ANCHO + 10} ${ALTO + 10}`} aria-hidden="true">
-        <clipPath id={`arco-${id}`}><path d={ARCO} /></clipPath>
-        <g clipPath={`url(#arco-${id})`} className="ventana-vidrios">
-          {VIDRIOS.map((v) => <path key={v.d} d={v.d} className={`v${v.tono}`} />)}
-          <circle {...MEDALLON} className="ventana-medallon" />
-        </g>
-        <path d={ARCO} className="ventana-marco" />
-        <svg x={MEDALLON.cx - 24} y={MEDALLON.cy - 24} width="48" height="48" className="ventana-icono"><Icon name={icon} size="48" /></svg>
-      </svg>
-      <span>{nombre}</span>
-    </button>
   );
 }
 

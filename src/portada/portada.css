@@ -1,6 +1,5 @@
-/* Portada (sin haber entrado). Lo que se recuerda es el vitral; el resto va callado. */
-.portada { --plomo: #18213f; max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem) 4rem; overflow-x: clip; }
-:root[data-theme='oscuro'] .portada { --plomo: #050814; }
+/* Portada (sin haber entrado). */
+.portada { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem) 4rem; overflow-x: clip; }
 .portada [data-app='adora'] { --t: var(--t-adora); --t2: var(--t-adora-2); --fuerte: var(--durazno-fg); }
 .portada [data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); --fuerte: var(--rosa-fg); }
 .portada [data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); --fuerte: var(--menta-fg); }
@@ -19,35 +18,22 @@
 .portada-g { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #fff; }
 .portada-g svg { vertical-align: 0 !important; }
 
-/* ── El vitral ── */
-.vitral { display: grid; grid-template-columns: 1fr 1.14fr 1fr; gap: clamp(0.5rem, 1.4vw, 1.1rem); align-items: end; max-width: 33rem; width: 100%; margin: 0 auto; }
-.ventana { position: relative; padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; border-radius: 1rem; }
-.ventana > svg { display: block; width: 100%; height: auto; overflow: visible; position: relative; }
-.ventana > span { display: block; padding: 0.7rem 0 0.2rem; font-weight: 700; font-size: clamp(0.95rem, 1.6vw, 1.12rem); letter-spacing: -0.01em; }
-.ventana-vidrios path { stroke: var(--plomo); stroke-width: 2.6; stroke-linejoin: round; }
-.ventana .v0 { fill: color-mix(in srgb, var(--t2) 45%, #fff); }
-.ventana .v1 { fill: color-mix(in srgb, var(--t2) 80%, #fff); }
-.ventana .v2 { fill: var(--t2); }
-.ventana .v3 { fill: var(--t); }
-.ventana .v4 { fill: color-mix(in srgb, var(--t) 78%, var(--primary)); }
-.ventana-medallon { fill: color-mix(in srgb, var(--t) 72%, #101838); stroke: var(--plomo); stroke-width: 4; }
-.ventana-marco { fill: none; stroke: var(--plomo); stroke-width: 7; stroke-linejoin: round; }
-.ventana-icono { color: #fff; }
-/* La luz que deja pasar: cae sobre el piso, del color de cada ventana */
-.ventana::before {
-  content: ''; position: absolute; z-index: -1; inset: 34% -18% -16%; pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--t) 52%, transparent), transparent);
+/* ── Los íconos de las tres apps: los mismos cuadrados del lobby, en grande. Al tocar uno se baja a su parte ── */
+.portada-iconos { display: grid; gap: clamp(1.3rem, 2.6vw, 2rem); justify-self: center; }
+.portada-iconos button { display: flex; align-items: center; gap: 1.5rem; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); cursor: pointer; border-radius: 2rem; }
+.portada-icono {
+  flex: none; display: grid; place-items: center; width: 8.2rem; aspect-ratio: 1; border-radius: 27%; color: #fff;
+  background: linear-gradient(155deg, var(--t2), var(--t));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.08), 0 22px 40px -18px var(--t);
+  transition: transform 460ms var(--resorte);
+  animation: subir 620ms var(--suave) both; /* un solo momento al abrir: llegan uno tras otro */
 }
-/* Un solo momento al abrir: amanece y la luz va encendiendo las tres ventanas */
-.ventana-vidrios { animation: amanecer 1100ms var(--suave) both; }
-.ventana::before { animation: aparecer-luz 1400ms var(--suave) both; }
-.ventana:nth-child(2) :is(.ventana-vidrios) { animation-delay: 160ms; }
-.ventana:nth-child(3) :is(.ventana-vidrios) { animation-delay: 320ms; }
-.ventana:nth-child(2)::before { animation-delay: 160ms; }
-.ventana:nth-child(3)::before { animation-delay: 320ms; }
-@keyframes amanecer { from { filter: brightness(0.35) saturate(0.6); } to { filter: none; } }
-@keyframes aparecer-luz { from { opacity: 0; } to { opacity: 1; } }
-@media (hover: hover) { .ventana:hover > span { text-decoration: underline; text-underline-offset: 0.25em; } }
+.portada-iconos button:nth-child(2) .portada-icono { animation-delay: 110ms; }
+.portada-iconos button:nth-child(3) .portada-icono { animation-delay: 220ms; }
+.portada-icono .icon { stroke-width: 1.9; }
+.portada-nombre strong { display: block; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.portada-nombre span { color: var(--muted); font-size: 1.08rem; }
+@media (hover: hover) { .portada-iconos button:hover .portada-icono { transform: scale(1.04); } }
 
 /* ── Cada app, con algo para probar ── */
 .portada-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; padding: clamp(2.5rem, 7vh, 4.5rem) 0; scroll-margin-top: 1rem; }
@@ -58,7 +44,7 @@
 .portada-texto .muted { font-size: 1rem; }
 .portada-texto ul { margin: 0 0 1rem; padding: 0; list-style: none; max-width: 34rem; }
 .portada-texto li { position: relative; padding: 0.35rem 0 0.35rem 1.6rem; }
-.portada-texto li::before { content: ''; position: absolute; left: 0.2rem; top: 0.82rem; width: 0.62rem; height: 0.62rem; background: var(--t); transform: rotate(45deg); }
+.portada-texto li::before { content: ''; position: absolute; left: 0.2rem; top: 0.82rem; width: 0.62rem; height: 0.62rem; border-radius: 27%; background: var(--t); }
 
 .portada-demo { padding: 1.3rem; margin: 0; min-width: 0; }
 .portada-demo-arriba { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; min-height: 2.75rem; margin-bottom: 1rem; }
@@ -101,7 +87,11 @@
   .portada-app.al-reves .portada-texto { order: 0; }
   .portada-inicio { padding-top: 0.5rem; gap: 2.2rem; }
   .portada-frase > p { font-size: 1.08rem; margin-bottom: 1.3rem; }
-  .vitral { max-width: 24rem; }
+  .portada-iconos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: 26rem; }
+  .portada-iconos button { flex-direction: column; gap: 0.7rem; text-align: center; }
+  .portada-icono { width: 100%; max-width: 7rem; }
+  .portada-nombre strong { font-size: 1.05rem; letter-spacing: -0.015em; }
+  .portada-nombre span { display: none; }
 }
 @media (max-width: 480px) { .portada-entrar .portada-google { width: 100%; } .portada-entrar .btn.ghost { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .ventana-vidrios, .ventana::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .portada-icono { animation: none; } }
