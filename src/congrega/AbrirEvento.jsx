@@ -1,5 +1,6 @@
 // Abrir un evento de asistencia eligiendo su tipo y nombre (Servicio de Adoración, Servicio de Oración, Jóvenes…).
 import { useState } from 'react';
+import { useStore } from '../lib/store.jsx';
 import { todayISO } from '../lib/dates.js';
 import { TIPOS_EVENTO, eventoNuevo, nombrePorDefecto, tipoEvento, tipoSugerido } from './eventos.js';
 
@@ -26,7 +27,8 @@ function CamposEvento({ v, setV, conFecha }) {
 
 /** Botón "+ Abrir evento" que despliega el formulario. onCreado recibe el id del evento nuevo. */
 export function AbrirEvento({ saveEvent, onCreado, principal, texto = '+ Abrir evento' }) {
-  const inicial = () => { const fecha = todayISO(); const tipo = tipoSugerido(fecha); return { tipo, nombre: nombrePorDefecto(tipo), fecha, hora: '', tocado: false }; };
+  const { church } = useStore();
+  const inicial = () => { const fecha = todayISO(); const tipo = tipoSugerido(fecha, church?.servicio?.dia); return { tipo, nombre: nombrePorDefecto(tipo), fecha, hora: '', tocado: false }; };
   const [v, setV] = useState(null);
   if (!v) return <button type="button" className={`btn${principal ? ' primary' : ''}`} onClick={() => setV(inicial())}>{texto}</button>;
   return (

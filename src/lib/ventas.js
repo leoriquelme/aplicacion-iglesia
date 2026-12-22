@@ -1,21 +1,21 @@
 // Planes, cupones y pagos en Firebase. Los cálculos están en planes.js.
-//   config/planes                    { activo, precio }  ← lo cambia el Super Admin. Apagado: las iglesias nuevas son gratis.
+//   config/planes                    { activo, precio }  ← precio en centavos de dólar; lo cambia el Super Admin. Apagado: las iglesias nuevas son gratis.
 //   cupones/{CODIGO}                 { tipo, valor, meses, max, usos, hasta, activo, creadoEn, ultima }
 //   churches/{iglesia}/pagos/{id}    { at, meses, monto, cupon, vence }  ← los anota el Super Admin; los ve el Dueño
 import {
   Timestamp, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, increment, serverTimestamp, setDoc, updateDoc, writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase.js';
-import { PRECIO_MES, problemaCupon, trasPago } from './planes.js';
+import { problemaCupon, trasPago } from './planes.js';
 
 const configRef = () => doc(db, 'config', 'planes');
 const cuponRef = (codigo) => doc(db, 'cupones', codigo);
 const iglesiaRef = (id) => doc(db, 'churches', id);
 
-/** { activo, precio }. Si no se puede leer (sin internet o reglas antiguas), los planes están apagados. */
+/** { activo, precio }. precio = null si el Super Admin aún no lo pone. Si no se puede leer (sin internet o reglas antiguas), los planes están apagados. */
 export async function leerConfigPlanes() {
   const d = (await getDoc(configRef()).catch(() => null))?.data();
-  return { activo: d?.activo === true, precio: d?.precio || PRECIO_MES };
+  return { activo: d?.activo === true, precio: d?.precio || null };
 }
 export const guardarConfigPlanes = ({ activo, precio }) => setDoc(configRef(), { activo, precio });
 

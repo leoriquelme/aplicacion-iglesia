@@ -10,6 +10,8 @@ describe('primeros pasos', () => {
   });
   it('se marcan solos', () => {
     expect(hechos({ church: { logo: 'x' }, people: [yo, { key: 'a', name: 'Ana' }], songs: [{ id: 's' }], hayAsistencia: true })).toEqual(['logo', 'personas', 'canciones', 'asistencia']);
+    expect(hechos({ church: { servicio: { dia: 0, hora: '11:45', elegido: false } } })).toEqual([]);
+    expect(hechos({ church: { servicio: { dia: 6, hora: '19:00', elegido: true } } })).toEqual(['servicio']);
     expect(hechos({ people: [yo, { key: 'b', uid: 'b', role: 'colaborador' }] })).toEqual(['invitar']);
     expect(hechos({ people: [yo, { key: 'b', uid: 'b', role: 'director' }] })).toEqual(['invitar', 'roles']);
     expect(hechos({ people: [yo, { key: 'b', uid: 'b' }], equipo: new Map([['b', { estado: 'aceptado' }]]) })).toEqual(['invitar', 'roles']);

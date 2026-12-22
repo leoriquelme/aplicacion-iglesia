@@ -219,6 +219,13 @@ describe('perfiles', () => {
     await assertFails(updateDoc(doc(cuenta('juan'), 'churches', C), { logo: foto }));
     await assertSucceeds(updateDoc(doc(cuenta('ana'), 'churches', C), { logo: deleteField() }));
   });
+  it('día y hora del servicio: solo el Administrador, y con datos válidos', async () => {
+    const poner = (uid, servicio) => updateDoc(doc(cuenta(uid), 'churches', C), { servicio });
+    await assertSucceeds(poner('ana', { dia: 6, hora: '19:00' }));
+    await assertFails(poner('juan', { dia: 0, hora: '10:00' }));
+    for (const malo of [{ dia: 7, hora: '19:00' }, { dia: 1.5, hora: '19:00' }, { dia: 6, hora: '25:00' }, { dia: 6 }, { dia: 6, hora: '19:00', otro: 1 }, 'domingo']) await assertFails(poner('ana', malo));
+    await assertFails(updateDoc(doc(cuenta('ana'), 'churches', C), { servicio: { dia: 0, hora: '10:00' }, plan: 'gratis' }));
+  });
   it('favoritas solo propias', async () => {
     await assertSucceeds(setDoc(doc(cuenta('juan'), 'churches', C, 'favorites', 'juan'), { songs: ['a'] }));
     await assertFails(getDoc(doc(cuenta('juan'), 'churches', C, 'favorites', 'ana')));
@@ -821,7 +828,7 @@ describe('Planes y cupones', () => {
     await assertFails(cancion(ana()));
   });
   it('el Super Admin anota pagos y solo el Dueño los ve', async () => {
-    const pago = { at: 1, meses: 1, monto: 7495, cupon: 'FUNDADORA', vence: 2 };
+    const pago = { at: 1, meses: 1, monto: 50, cupon: 'FUNDADORA', vence: 2 };
     await assertSucceeds(setDoc(doc(leo(), 'churches', C, 'pagos', 'p1'), pago));
     await assertFails(setDoc(doc(ana(), 'churches', C, 'pagos', 'p2'), pago));
     await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'pagos')));
