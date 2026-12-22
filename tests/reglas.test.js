@@ -829,3 +829,26 @@ describe('Planes y cupones', () => {
     await assertFails(getDocs(collection(cuenta('juan'), 'churches', C, 'pagos')));
   });
 });
+
+describe('importar personas desde una lista', () => {
+  it('el Administrador guarda muchas fichas nuevas de una vez y las puede deshacer; un Hermano no', async () => {
+    const lote = (db) => {
+      const b = writeBatch(db);
+      b.set(doc(db, 'churches', C, 'families', 'f1'), { name: 'Pérez' });
+      for (let i = 0; i < 80; i++) {
+        b.set(doc(db, 'churches', C, 'people', `n${i}`), { name: `Persona ${i}`, nombre: 'Persona', apellido: String(i), uid: '', role: 'colaborador', familiaId: 'f1', creadoEn: 1 });
+        b.set(doc(db, 'churches', C, 'estadoPersonas', `n${i}`), { estado: 'activo', miembro: true });
+        b.set(doc(db, 'churches', C, 'clasificacionPersonas', `n${i}`), { tipo: 'Regular' });
+        b.set(doc(db, 'churches', C, 'fichas', `n${i}`), { telefono: '9 1111 2222', actualizadoEn: 1, actualizadoPor: 'ana' });
+      }
+      return b.commit();
+    };
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await assertFails(lote(cuenta('juan')));
+    await assertSucceeds(lote(cuenta('ana')));
+    const db = cuenta('ana');
+    const b = writeBatch(db);
+    for (let i = 0; i < 80; i++) for (const n of ['people', 'estadoPersonas', 'clasificacionPersonas', 'fichas']) b.delete(doc(db, 'churches', C, n, `n${i}`));
+    await assertSucceeds(b.commit());
+  });
+});

@@ -605,3 +605,18 @@ input[type='range'] { accent-color: var(--primary); }
 .afinador-pista { font-weight: 600; }
 .afinador-cuerdas { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .afinador-aguja, .afinador-esfera { transition: none; } }
+
+/* ---------- Primeros pasos e importar personas ---------- */
+.pasos-lobby { display: flex; align-items: center; gap: .6rem; }
+.pasos-lobby > a { color: inherit; text-decoration: none; display: grid; gap: .2rem; }
+.pasos-lobby .uso-barra { display: block; height: 7px; margin: .2rem 0; }
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.paso { display: flex; align-items: center; gap: .8rem; color: inherit; text-decoration: none; }
+.paso .grow { display: grid; gap: .15rem; }
+.paso-n { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--t-iglesia, #5b4bd6) 14%, transparent); color: var(--t-iglesia, #5b4bd6); }
+.paso.hecho .paso-n { background: var(--cg-ok-soft); color: var(--cg-ok); }
+.paso.hecho strong { color: var(--muted); }
+.importar-muestra { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.importar-lista { max-height: 60vh; overflow: auto; }
+.importar-lista > .cg-item { flex: none; }
+.importar-aviso { color: var(--cg-warn); }
