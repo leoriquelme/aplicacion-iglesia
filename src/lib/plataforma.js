@@ -14,4 +14,7 @@ export function plataforma(ua = '', { platform = '', touch = 0 } = {}) {
   return 'pc';
 }
 
+/** ¿Se abrió desde el ícono instalado (y no desde el navegador)? */
+export const appInstalada = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
 export const plataformaActual = () => plataforma(navigator.userAgent, { platform: navigator.platform, touch: navigator.maxTouchPoints });

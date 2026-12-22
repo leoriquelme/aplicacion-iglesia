@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
+import { appInstalada } from '../lib/plataforma.js';
 import { useAuth } from '../lib/cloud.jsx';
 import { todayISO } from '../lib/dates.js';
 import { cerradoHoy, cerrarHoy, consejosPara, guardarOcultos, leerOcultos, novedadesPara, numeroDelDia } from '../lib/consejos.js';
 import Icon from './Icon.jsx';
-
-const instalada = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
 /**
  * En Inicio, debajo del versículo: primero las novedades recientes de la app, después un consejo de uso.
@@ -26,7 +25,7 @@ export default function Consejos() {
     birthDate: profile?.birthDate || '',
     photo: me?.photo || '',
     tema: settings?.tema,
-    instalada: instalada(),
+    instalada: appInstalada(),
     eventosProximos: events.filter((e) => e.date >= todayISO()).length,
   }, ocultos);
   // Los consejos parten en uno distinto cada día; las novedades siempre van primero.

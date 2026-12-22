@@ -295,8 +295,9 @@ service cloud.firestore {
     }
 
     // Planes: si se cobra a las iglesias nuevas y el precio. Los cambia solo el Super Admin.
+    // Se lee sin cuenta: la portada muestra el precio.
     match /config/planes {
-      allow get: if account();
+      allow get: if true;
       allow create, update: if isSuper() && request.resource.data.keys().hasOnly(['activo', 'precio'])
         && request.resource.data.activo is bool && request.resource.data.precio is int
         && request.resource.data.precio > 0 && request.resource.data.precio <= 1000000;

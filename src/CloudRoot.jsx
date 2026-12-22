@@ -1,5 +1,5 @@
 import { Suspense, lazy, useContext, useEffect, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, CloudStoreProvider, abrirIglesia, guardarPerfil, iglesiaCerradaAMano, marcarIglesiaCerrada, useAuth } from './lib/cloud.jsx';
 import { PersonalStoreProvider } from './lib/personal.jsx';
 import { DataContext } from './lib/store.jsx';
@@ -8,11 +8,14 @@ import { cerrarSesion } from './lib/acceso.js';
 import App from './App.jsx';
 import AceptarInvitacion from './components/AceptarInvitacion.jsx';
 import { invitacionPendiente } from './lib/invitacion.js';
+import { appInstalada } from './lib/plataforma.js';
 
 // La página del Super Admin solo la usa una persona: se baja únicamente cuando se abre.
 const SuperAdmin = lazy(() => import('./pages/SuperAdmin.jsx'));
 // Música de la iglesia por link público: se ve sin cuenta.
 const EscucharPublico = lazy(() => import('./pages/EscucharPublico.jsx'));
+// Portada: solo la ve quien llega sin haber entrado.
+const Portada = lazy(() => import('./portada/Portada.jsx'));
 
 function Gate() {
   const { user, profile, session, setSession } = useAuth();
@@ -32,7 +35,12 @@ function Gate() {
   }, [abrirSola]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pathname.startsWith('/escuchar/')) return <Suspense fallback={<div className="loading">Cargando…</div>}><Routes><Route path="/escuchar/:id" element={<EscucharPublico />} /></Routes></Suspense>;
   if (user === undefined || (user && profile === undefined)) return <div className="loading">Cargando…</div>;
-  if (!user) return <Bienvenida />;
+  if (!user) {
+    // A quien viene a entrar (link de invitación, app instalada o una página de adentro) no se le muestra la portada.
+    if (pathname !== '/' || invitacion || appInstalada()) return <Bienvenida />;
+    return <Suspense fallback={<div className="loading">Cargando…</div>}><Portada /></Suspense>;
+  }
+  if (pathname === '/entrar') return <Navigate to="/" replace />;
   if (!profile?.name) return <PedirNombre />;
   // Llegó con un link de invitación: ofrecer unirse a esa iglesia.
   if (invitacion) return <AceptarInvitacion code={invitacion} onListo={() => setInvitacion('')} />;
