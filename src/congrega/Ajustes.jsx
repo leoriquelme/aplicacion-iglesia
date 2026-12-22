@@ -36,7 +36,7 @@ export default function Ajustes() {
       <VistaComoAjustes />
       {isAdmin && <Link to="/iglesia/accesos" className="card cg-row cg-entre"><span>Los roles de acceso ahora están en <strong>Iglesia → Personas y accesos</strong></span><span aria-hidden="true">›</span></Link>}
       {isAdmin && <EdicionMasiva />}
-      {isAdmin && <ImportarFotosAcceso />}
+      {isAdmin && <ImportarAcceso />}
       {isAdmin && <UnirPerfiles />}
       {dueno && <Registro />}
       <AjustesFinal />
@@ -409,12 +409,15 @@ function EdicionMasiva() {
 }
 
 /** Importar fotos queda aquí (no en Personas) para fotos de gente nueva. */
-function ImportarFotosAcceso() {
+function ImportarAcceso() {
   return (
     <section className="card cg-stack">
-      <h2>Fotos</h2>
-      <p className="muted">Carga fotos de varias personas a la vez (por ejemplo, gente nueva exportada de Planning Center).</p>
-      <div><Link className="btn" to="/congrega/personas/fotos">📷 Importar fotos</Link></div>
+      <h2>Importar</h2>
+      <p className="muted">Trae a varias personas a la vez desde Excel o CSV, o carga sus fotos.</p>
+      <div className="cg-row">
+        <Link className="btn" to="/congrega/personas/importar">Importar personas</Link>
+        <Link className="btn" to="/congrega/personas/fotos">Importar fotos</Link>
+      </div>
     </section>
   );
 }

@@ -17,6 +17,7 @@ import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
+import { PasosLobby } from './PrimerosPasos.jsx';
 import '../congrega/congrega.css';
 
 const APPS = [
@@ -114,12 +115,14 @@ export default function Lobby() {
           {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
           <InvitarCard />
           <CodigoAcceso />
+          {can?.users && <Fila label={<><Icon name="bulb" /> Primeros pasos</>} to="/iglesia/primeros-pasos" />}
           <MisIglesias actual={church.id} soloFilas />
           <SalirIglesia soloFilas />
         </div>}
       </section>
 
       <AvisoRespaldo />
+      <PasosLobby />
       <AvisosEstacion />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}

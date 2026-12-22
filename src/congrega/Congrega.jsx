@@ -4,6 +4,7 @@ import { CongregaProvider, useCongrega } from './datos.jsx';
 import Inicio from './Inicio.jsx';
 import Personas from './Personas.jsx';
 import ImportarFotos from './ImportarFotos.jsx';
+import ImportarPersonas from './ImportarPersonas.jsx';
 import Ficha from './Ficha.jsx';
 import Ajustes from './Ajustes.jsx';
 import { EditarPerfil } from '../components/Comunicacion.jsx';
@@ -45,6 +46,7 @@ function Paginas() {
         <Route path="estacion" element={<Navigate to="/asistencia" replace />} />
         <Route path="estacion/marcar" element={<Navigate to={`/asistencia/marcar${search}`} replace />} />
         <Route path="personas" element={si(c.verPersonas, <Personas />)} />
+        <Route path="personas/importar" element={<ImportarPersonas />} />
         <Route path="personas/fotos" element={<ImportarFotos />} />
         <Route path="personas/:key" element={<Ficha />} />
         <Route path="familias/:id" element={<Familia />} />

@@ -100,11 +100,17 @@ async function inflar(datos) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
+/** Lee las imágenes de un .zip. Devuelve [{ ruta, blob }]. */
+export async function leerZip(archivo) {
+  const salida = await abrirZip(archivo, (ruta) => !ignorar(ruta) && esImagen(ruta));
+  return salida.map(({ ruta, bytes }) => ({ ruta, blob: new Blob([bytes], { type: tipoDe(ruta) }) }));
+}
+
 /**
- * Lee las imágenes de un .zip. Devuelve [{ ruta, blob }].
+ * Abre un .zip (o un .xlsx, que por dentro es un .zip) y devuelve [{ ruta, bytes }] de los archivos que `quiere(ruta)`.
  * Acepta archivos guardados sin comprimir o comprimidos con "deflate" (lo normal en Windows, Mac y celulares).
  */
-export async function leerZip(archivo) {
+export async function abrirZip(archivo, quiere) {
   const buf = await archivo.arrayBuffer();
   const v = new DataView(buf);
   // Fin del directorio central: firma 0x06054b50, a lo más 64 KB antes del final (comentario).
@@ -127,14 +133,14 @@ export async function leerZip(archivo) {
     const local = u32(v, p + 42);
     const ruta = texto.decode(new Uint8Array(buf, p + 46, largoNombre));
     p += 46 + largoNombre + largoExtra + largoComentario;
-    if (ruta.endsWith('/') || ignorar(ruta) || !esImagen(ruta)) continue;
+    if (ruta.endsWith('/') || !quiere(ruta)) continue;
     const inicio = local + 30 + u16(v, local + 26) + u16(v, local + 28);
     const datos = new Uint8Array(buf, inicio, comprimido);
     let bytes;
     if (metodo === 0) bytes = datos.slice();
     else if (metodo === 8) bytes = await inflar(datos);
     else continue;
-    salida.push({ ruta, blob: new Blob([bytes], { type: tipoDe(ruta) }) });
+    salida.push({ ruta, bytes });
   }
   return salida;
 }
