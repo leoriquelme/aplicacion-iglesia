@@ -19,7 +19,7 @@ const N = 45;
 const varios = (f) => Object.fromEntries([...Array(N).keys()].map(f));
 const inicial = {
   members: { ana: { key: 'ana', name: 'Ana', role: 'admin', joinedAt: 1 }, beto: { key: 'beto', name: 'Beto', role: 'admin', joinedAt: 1 } },
-  people: { ana: { name: 'Ana', uid: 'ana', role: 'admin' }, ex: { name: 'Ex', uid: 'ex', role: 'director' }, ...varios((i) => [`p${i}`, { name: `P ${i}`, uid: '', familiaId: 'f1' }]) },
+  people: { ana: { name: 'Ana', uid: 'ana', role: 'admin' }, beto: { name: 'Beto', uid: 'beto', role: 'admin' }, ex: { name: 'Ex', uid: 'ex', role: 'director' }, ...varios((i) => [`p${i}`, { name: `P ${i}`, uid: '', familiaId: 'f1' }]) },
   families: { f1: { name: 'Pérez' } },
   estadoPersonas: { p0: { miembro: true, estado: 'activo' } },
   clasificacionPersonas: { p0: { tipo: 'Regular' } },
@@ -61,7 +61,7 @@ it('restaura todo lo borrado sin tocar roles, y respeta quién ve las notas', as
 
   const despues = await leerIglesia(ana, C, { verNotas: true, dueno: true });
   for (const c of restaurables.filter((x) => !['people', 'asistencia'].includes(x))) expect(despues[c]).toEqual(antes[c]);
-  expect(despues.people).toEqual({ ...antes.people, ...Object.fromEntries(Object.entries(antes.people).filter(([k]) => k !== 'ana').map(([k, p]) => [k, { ...p, uid: '', role: 'colaborador' }])) });
+  expect(despues.people).toEqual({ ...antes.people, ...Object.fromEntries(Object.entries(antes.people).filter(([k]) => !['ana', 'beto'].includes(k)).map(([k, p]) => [k, { ...p, uid: '', role: 'colaborador' }])) });
   expect(Object.keys(despues.asistencia)).toHaveLength(N);
   expect(despues.asistencia.e1__p0).toEqual({ ...antes.asistencia.e1__p0, por: 'ana' });
   expect(planRestaurar(copia, despues, { modo: 'todo', myUid: 'ana', verNotas: true }).filter((g) => g.id !== 'people')).toEqual([]);

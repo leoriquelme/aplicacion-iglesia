@@ -1,5 +1,5 @@
 // Leer y volver a escribir los datos de la iglesia en Firebase para el respaldo.
-import { Timestamp, collection, doc, getDocsFromServer, query, setDoc, where, writeBatch } from 'firebase/firestore';
+import { Timestamp, collection, doc, getDocsFromServer, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { ACCION_RESPALDO, COLECCIONES } from './respaldo.js';
 
 const POR_ENVIO = 100; // las fotos pesan: más de esto podría pasar el máximo de Firebase por envío (10 MB)
@@ -26,7 +26,7 @@ const deTexto = (x) => {
  * Si una sola falla, falla todo: un respaldo a medias sin avisar es peor que ninguno.
  */
 export async function leerIglesia(db, churchId, { verNotas = false, dueno = false, soloRestaurables = false } = {}) {
-  const cuales = COLECCIONES.filter((c) => (!c.soloNotas || verNotas) && (!c.soloDueno || dueno) && (!soloRestaurables || c.restaura));
+  const cuales = COLECCIONES.filter((c) => (!c.soloNotas || verNotas) && (!c.soloDueno || dueno) && (!soloRestaurables || c.restaura || c.id === 'members'));
   const partes = await Promise.all(cuales.map(async (c) => {
     const s = await getDocsFromServer(collection(db, 'churches', churchId, c.id));
     return [c.id, Object.fromEntries(s.docs.map((d) => [d.id, aTexto(d.data())]))];
@@ -60,6 +60,9 @@ export async function escribirPlan(db, churchId, plan, onAvance = () => {}) {
       }
       onAvance(escritos + fallas.length);
     }
+    await Promise.all(g.ligar.filter(([id]) => !fallas.some((f) => f.coleccion === g.id && f.id === id)).map(async ([id, d]) => {
+      try { await updateDoc(ref(g.id, id), d); } catch (e) { fallas.push({ coleccion: g.id, id, error: e?.code || String(e) }); }
+    }));
   }
   return { escritos, fallas };
 }

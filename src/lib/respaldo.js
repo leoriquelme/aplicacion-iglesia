@@ -141,13 +141,13 @@ function separarEstado(col) {
  * Qué hay que escribir para restaurar.
  * respaldo / actual: { coleccion: { id: datos } }. modo: 'faltan' (solo lo que ya no está) o 'todo' (además vuelve atrás lo que cambió).
  * Nunca borra: lo creado después del respaldo se queda.
- * Devuelve [{ id, nombre, unoAUno, nuevos, cambiados, docs: [[id, datos]] }] en el orden en que se escribe.
+ * Devuelve [{ id, nombre, unoAUno, nuevos, cambiados, docs: [[id, datos]], ligar: [[id, { uid, role }]] }] en el orden en que se escribe.
  */
 export function planRestaurar(respaldo, actual, { modo = 'faltan', myUid = '', verNotas = false } = {}) {
   const col = separarEstado(respaldo || {});
   const existe = (c, id) => Boolean(actual[c]?.[id] || col[c]?.[id]);
   return COLECCIONES.filter((c) => c.restaura && (!c.soloNotas || verNotas)).map((c) => {
-    const docs = []; let nuevos = 0; let cambiados = 0;
+    const docs = []; const ligar = []; let nuevos = 0; let cambiados = 0;
     Object.entries(col[c.id] || {}).forEach(([id, original]) => {
       let d = original;
       const hoy = actual[c.id]?.[id];
@@ -156,7 +156,12 @@ export function planRestaurar(respaldo, actual, { modo = 'faltan', myUid = '', v
         // Con cuenta: el rol, la cuenta y la última vez no se tocan. Si ya salió de la iglesia, vuelve como ficha
         // sin cuenta (si entra de nuevo con el código, retoma esta misma ficha).
         if (hoy) d = { ...sin(d, ['uid', 'role', 'lastSeen']), ...solo(hoy, ['uid', 'role', 'lastSeen']) };
-        else d = { ...d, uid: '', role: 'colaborador' };
+        else {
+          d = { ...d, uid: '', role: 'colaborador' };
+          // Sigue en la iglesia y solo se borró su ficha: las reglas la crean sin cuenta y después se liga, con su rol de hoy.
+          const m = actual.members?.[id];
+          if (m) ligar.push([id, { uid: id, role: m.role || 'colaborador' }]);
+        }
       }
       if (c.id === 'asistencia') {
         if (!existe('people', d.personKey) || !existe('events', d.eventId)) return;
@@ -170,7 +175,7 @@ export function planRestaurar(respaldo, actual, { modo = 'faltan', myUid = '', v
       } else nuevos += 1;
       docs.push([id, d]);
     });
-    return { id: c.id, nombre: c.nombre, unoAUno: Boolean(c.unoAUno), nuevos, cambiados, docs };
+    return { id: c.id, nombre: c.nombre, unoAUno: Boolean(c.unoAUno), nuevos, cambiados, docs, ligar };
   }).filter((g) => g.docs.length);
 }
 
