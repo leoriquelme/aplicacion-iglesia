@@ -1,0 +1,2 @@
+/** Todo lo que cuelga de churches/{iglesia}: es lo que se borra al eliminarla. Una prueba revisa que no falte ninguna de las reglas. */
+export const SUBCOLECCIONES = ['members', 'sessions', 'people', 'estadoPersonas', 'clasificacionPersonas', 'private', 'songs', 'events', 'participations', 'favorites', 'suggestions', 'live', 'families', 'fichas', 'asistencia', 'notas', 'registro', 'cuentas', 'avisos', 'oracion', 'directorio', 'equipoEstacion', 'turnosEstacion', 'listas', 'envios', 'pagos'];

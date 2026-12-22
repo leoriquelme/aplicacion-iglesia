@@ -37,7 +37,7 @@ export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
 }
 
 export default function Lobby() {
-  const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can } = useStore();
+  const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can, plan } = useStore();
   const navigate = useNavigate();
   const conIglesia = mode === 'cloud' && Boolean(church);
   const equipo = useEquipoEstacion(conIglesia ? churchId : null);
@@ -112,6 +112,7 @@ export default function Lobby() {
         {opciones && <div className="grupo-filas lobby-filas">
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
+          {p.dueno && plan?.plan !== 'gratis' && <Fila label={<><Icon name="tag" /> Plan y cupones</>} to="/iglesia/plan" />}
           {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
           <InvitarCard />
           <CodigoAcceso />

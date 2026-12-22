@@ -17,7 +17,7 @@ const LOTE = 80; // personas por envío (4 documentos cada una; Firebase acepta 
 const personas = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
 
 export default function ImportarPersonas() {
-  const { people, fichas, familias, churchId, isAdmin, myUid, anotar, guardarPersona } = useCongrega();
+  const { people, fichas, familias, churchId, isAdmin, myUid, anotar, guardarPersona, soloLectura } = useCongrega();
   const [archivo, setArchivo] = useState('');
   const [planilla, setPlanilla] = useState(null); // { titulos, columnas, datos }
   const [omitir, setOmitir] = useState(() => new Set());
@@ -28,6 +28,7 @@ export default function ImportarPersonas() {
   const filas = useMemo(() => (planilla ? clasificar(armarPersonas(planilla.datos, planilla.columnas), people, fichas) : []), [planilla, people, fichas]);
 
   if (!isAdmin) return <div className="card muted">Solo el Administrador puede importar personas.</div>;
+  if (soloLectura) return <div className="card muted">El plan de la iglesia está vencido: por ahora se puede ver y descargar todo, pero no agregar personas. <Link to="/iglesia">Volver a la iglesia</Link></div>;
 
   const cuenta = (q) => filas.filter((f) => f.que === q && !omitir.has(f.fila)).length;
   const nuevas = filas.filter((f) => f.que === 'nueva' && !omitir.has(f.fila));
