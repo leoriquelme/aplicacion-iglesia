@@ -9,10 +9,10 @@ App para leer las letras y acordes de las canciones de la iglesia.
 - **Secciones**: cada canción se divide en Verso 1, Coro, Puente, etc. En "Orden de las secciones" se arrastran para cambiar el orden, se repiten o se quitan. Cada evento puede tener su propio orden para cada canción.
 - **Importar**: pega una canción copiada de una página web (acordes en la línea de arriba de la letra) y la app pone los acordes entre corchetes y detecta intro, versos, coros, puentes y repeticiones. No usa internet ni tiene costo.
 - **Eventos**: crear un evento (nombre, fecha, hora), armar su lista de canciones, ordenarla y elegir el tono de cada canción para ese servicio. Incluye un ranking de las canciones más y menos usadas del último año, con su última fecha de uso.
-- **Ajustes**: tamaño de letra, mostrar u ocultar acordes, notación americana (C, D, E) o latina (Do, Re, Mi), tema claro u oscuro, y respaldo de los datos.
+- **Ajustes**: tamaño de letra, mostrar u ocultar acordes, notación americana (C, D, E) o latina (Do, Re, Mi), y tema claro u oscuro.
 - **Modo presentación** a pantalla completa. Teclas: `→` / `←` siguiente y anterior canción, `+` / `−` cambiar tono, `F` pantalla completa, `Esc` salir.
 
-Las canciones y eventos de cada iglesia se guardan en Firebase (y quedan copiados en el teléfono para abrir sin internet). El Administrador puede descargar un respaldo en *Ajustes → Respaldo*.
+Las canciones y eventos de cada iglesia se guardan en Firebase (y quedan copiados en el teléfono para abrir sin internet). El Administrador puede descargar un respaldo con todos los datos en *Iglesia → Opciones de la iglesia → Respaldo*.
 
 ## Formato de las canciones
 

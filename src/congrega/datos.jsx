@@ -27,10 +27,10 @@ export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 
 export function CongregaProvider({ children }) {
   const store = useStore();
-  const { churchId, role, myUid, people: peoplePublic = [], misPerfiles = [], church, me, vistaComo } = store;
+  const { churchId, role, myUid, people: peoplePublic = [], misPerfiles = [], church, me, vistaComo, soloLectura } = store;
   const equipo = useEquipoEstacion(churchId);
-  const perms = useMemo(() => permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid }, equipo.get(myUid)?.estado === 'aceptado')),
-    [role, misPerfiles, equipo, myUid, church?.ownerUid, vistaComo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const perms = useMemo(() => permisosDe(entradaPermisos({ role, misPerfiles, vistaComo, church, myUid, soloLectura }, equipo.get(myUid)?.estado === 'aceptado')),
+    [role, misPerfiles, equipo, myUid, church?.ownerUid, vistaComo, soloLectura]); // eslint-disable-line react-hooks/exhaustive-deps
   const { admin: isAdmin, marca, verPrivado, verAsistencia, asisAdmin, verNotas, editarPersonas } = perms;
   const verClasificacion = verPrivado || asisAdmin;
   const [familias, setFamilias] = useState(new Map());

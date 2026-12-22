@@ -3,6 +3,7 @@ import { useStore } from '../lib/store.jsx';
 import { cleanCode, randomCode } from '../lib/cloud.jsx';
 import Icon from './Icon.jsx';
 import { descargar } from '../lib/descargar.js';
+import { NOMBRES, nombreArchivo, personasCsv } from '../lib/respaldo.js';
 import { FilaAbre } from './Comunicacion.jsx';
 
 /** Código de acceso para entrar a la iglesia (solo el Administrador lo ve y lo cambia). */
@@ -43,45 +44,47 @@ export function CodigoAcceso() {
   );
 }
 
-/** Respaldo de la iglesia: descargar a un archivo y restaurarlo (solo el Administrador). */
+/** Respaldo de la iglesia: descargar todo a un archivo, las personas para Excel, y restaurar canciones y eventos (solo el Administrador). */
 export function Respaldo() {
-  const { can, songs, events, church, restoreBackup } = useStore();
+  const { can, church, restoreBackup, leerTodo, soloLectura } = useStore();
   const fileRef = useRef(null);
   const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState(false);
-  if (!can.users) return null;
+  const [busy, setBusy] = useState('');
+  if (!can.users || !leerTodo) return null;
 
-  const descargar = () => {
-    const data = { app: 'cancionero', version: 1, church: church?.name, fecha: new Date().toISOString(), songs, events };
-    descargar(`respaldo-${(church?.name || 'iglesia').toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2));
-    setMsg(`✓ Descargado: ${songs.length} canciones y ${events.length} eventos.`);
+  const hacer = (que, fn) => async (...args) => {
+    setBusy(que);
+    setMsg('');
+    try { setMsg(await fn(...args)); } catch (err) { setMsg(`No se pudo ${que}: ${err.message}`); } finally { setBusy(''); }
   };
-
-  const restaurar = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (!window.confirm(`¿Restaurar ${data.songs?.length || 0} canciones y ${data.events?.length || 0} eventos de este respaldo? Las que tengan el mismo id se reemplazan; las demás no se tocan.`)) return;
-      setBusy(true);
-      const r = await restoreBackup(data);
-      setMsg(`✓ Restaurado: ${r.songs} canciones y ${r.events} eventos.`);
-    } catch (err) {
-      setMsg(`No se pudo restaurar: ${err.message}`);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const bajarTodo = hacer('descargar', async () => {
+    const r = await leerTodo();
+    descargar(nombreArchivo('respaldo', church?.name, 'json'), JSON.stringify(r, null, 2));
+    const falta = r.faltan.map((x) => NOMBRES[x] || x).join(', ');
+    return `✓ Descargado: ${r.datos.people?.length || 0} personas, ${r.datos.asistencia?.length || 0} asistencias, ${r.songs.length} canciones y ${r.events.length} eventos.${falta ? ` No incluye lo que tu perfil no puede ver: ${falta}.` : ''}`;
+  });
+  const bajarPersonas = hacer('descargar', async () => {
+    const r = await leerTodo();
+    descargar(nombreArchivo('personas', church?.name, 'csv'), personasCsv(r.datos), 'text/csv;charset=utf-8');
+    return `✓ Descargado: ${r.datos.people?.length === 1 ? '1 persona' : `${r.datos.people?.length || 0} personas`}. Ábrelo con Excel.`;
+  });
+  const restaurar = hacer('restaurar', async (file) => {
+    const data = JSON.parse(await file.text());
+    if (!window.confirm(`¿Restaurar ${data.songs?.length || 0} canciones y ${data.events?.length || 0} eventos de este respaldo? Las que tengan el mismo id se reemplazan; las demás no se tocan.`)) return '';
+    const r = await restoreBackup(data);
+    return `✓ Restaurado: ${r.songs} canciones y ${r.events} eventos.`;
+  });
 
   return (
     <div>
       <div className="row gap wrap">
-        <button className="btn" onClick={descargar}><Icon name="download" /> Descargar</button>
-        <button className="btn" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="upload" /> {busy ? 'Restaurando…' : 'Restaurar'}</button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restaurar} />
+        <button className="btn" disabled={Boolean(busy)} onClick={bajarTodo}><Icon name="download" /> {busy === 'descargar' ? 'Descargando…' : 'Descargar todo'}</button>
+        <button className="btn" disabled={Boolean(busy)} onClick={bajarPersonas}><Icon name="users" /> Personas para Excel</button>
+        {!soloLectura && <button className="btn" disabled={Boolean(busy)} onClick={() => fileRef.current?.click()}><Icon name="upload" /> {busy === 'restaurar' ? 'Restaurando…' : 'Restaurar canciones y eventos'}</button>}
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) restaurar(f); }} />
       </div>
-      {msg && <p className="small">{msg}</p>}
+      <p className="muted small">El archivo lleva datos personales de los hermanos. Guárdalo en un lugar seguro y no lo compartas.</p>
+      {msg && <p className="small" role="status">{msg}</p>}
     </div>
   );
 }

@@ -6,6 +6,8 @@ import {
 } from '../lib/cloud.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import Icon from '../components/Icon.jsx';
+import { PlanIglesia, PlanesYCupones } from '../components/PlanesAdmin.jsx';
+import { leerConfigPlanes } from '../lib/ventas.js';
 
 // Página solo para el encargado del Cancionero (Super Admin): ve todas las iglesias,
 // cuánto movimiento tienen, y puede bloquear o eliminar las que estén de prueba o abandonadas.
@@ -23,6 +25,7 @@ const n = (x) => (x == null ? '—' : x.toLocaleString('es-CL'));
 const pl = (x, uno, varios) => `${n(x)} ${x === 1 ? uno : varios}`;
 
 function estadoDe(ig, a) {
+  if (ig.status === 'eliminando') return { txt: 'A medio borrar: toca Eliminar otra vez', cls: 'mal' };
   if (ig.status === 'bloqueada') return { txt: 'Bloqueada', cls: 'mal' };
   if (!a) return null;
   if ((a.canciones || 0) === 0 && (a.eventos || 0) === 0 && (a.miembros || 0) <= 1) return { txt: 'Vacía', cls: 'alerta' };
@@ -79,6 +82,8 @@ function Panel({ email }) {
   const [general, setGeneral] = useState({});
   const [error, setError] = useState('');
   const [filtro, setFiltro] = useState('todas');
+  const [planes, setPlanes] = useState(null);
+  useEffect(() => { leerConfigPlanes().then(setPlanes); }, []);
 
   const cargar = useCallback(async () => {
     setError('');
@@ -150,6 +155,8 @@ function Panel({ email }) {
         </p>
       </section>
 
+      <PlanesYCupones config={planes} onConfig={setPlanes} />
+
       <SugerenciasRecibidas />
 
       <ReiniciarOraciones />
@@ -163,14 +170,14 @@ function Panel({ email }) {
         </select>
       </div>
       <div className="super-lista">
-        {visibles.map((ig) => <IglesiaFila key={ig.id} ig={ig} a={act[ig.id]} onCambio={cargar} />)}
+        {visibles.map((ig) => <IglesiaFila key={ig.id} ig={ig} a={act[ig.id]} precio={planes?.precio} onCambio={cargar} />)}
         {visibles.length === 0 && <p className="muted">No hay iglesias en esta lista.</p>}
       </div>
     </div>
   );
 }
 
-function IglesiaFila({ ig, a, onCambio }) {
+function IglesiaFila({ ig, a, precio, onCambio }) {
   const [borrar, setBorrar] = useState(false);
   const [escrito, setEscrito] = useState('');
   const [busy, setBusy] = useState(false);
@@ -211,8 +218,9 @@ function IglesiaFila({ ig, a, onCambio }) {
           </>
         ) : <span className="muted">Contando…</span>}
       </div>
+      {ig.status !== 'eliminando' && <PlanIglesia ig={ig} precio={precio} busy={busy} hacer={hacer} />}
       <div className="row gap wrap">
-        {ig.status === 'bloqueada' ? (
+        {ig.status === 'eliminando' ? null : ig.status === 'bloqueada' ? (
           <button className="btn small" disabled={busy} onClick={() => hacer(() => cambiarEstadoIglesia(ig.id, 'activa'))}>Desbloquear</button>
         ) : (
           <ConfirmX label={`Bloquear ${ig.name}`} className="btn small" text="Bloquear" armedText="¿Bloquear? Nadie podrá entrar"

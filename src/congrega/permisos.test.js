@@ -70,6 +70,10 @@ describe('ver la app como otro perfil', () => {
     expect(pestanasAsistencia(permisosDe(entradaPermisos({ role: v.role, misPerfiles: v.perfiles, vistaComo: v }, false)))).toContain('hoy');
   });
   it('sin "ver como" queda igual que antes', () => {
-    expect(entradaPermisos({ role: 'admin', church: { ownerUid: 'ana' }, myUid: 'ana' }, true)).toEqual({ role: 'admin', perfiles: [], enEquipo: true, esDueno: true });
+    expect(entradaPermisos({ role: 'admin', church: { ownerUid: 'ana' }, myUid: 'ana' }, true)).toEqual({ role: 'admin', perfiles: [], enEquipo: true, esDueno: true, soloLectura: false });
+  });
+  it('con el plan vencido se sigue viendo todo, pero no se edita', () => {
+    const p = permisosDe({ role: 'admin', esDueno: true, soloLectura: true });
+    expect(p).toMatchObject({ verPrivado: true, verNotas: true, verAsistencia: true, editarPersonas: false, editarFicha: false });
   });
 });

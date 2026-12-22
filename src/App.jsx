@@ -12,6 +12,7 @@ import IglesiaLogo from './components/IglesiaLogo.jsx';
 import { useEquipoEstacion } from './congrega/estacion.jsx';
 import { entradaPermisos, permisosDe, pestanasAsistencia, pestanasCongrega } from './congrega/permisos.js';
 import { BarraVistaComo } from './components/VistaComo.jsx';
+import AvisoPlan from './components/AvisoPlan.jsx';
 import { SincronizarMusica } from './lib/musicaPublica.jsx';
 
 // Para que la app abra rápido (aunque haya poca señal), al abrir solo se baja lo de la primera
@@ -38,6 +39,7 @@ const cargarAfiche = () => import('./pages/Afiche.jsx');
 const Congrega = lazy(cargarCongrega);
 const Lobby = lazy(cargarLobby);
 const Visitas = lazy(() => import('./iglesia/Visitas.jsx'));
+const Plan = lazy(() => import('./iglesia/Plan.jsx'));
 const AsistenciaApp = lazy(cargarAsistencia);
 const Musica = lazy(cargarMusica);
 const Afiche = lazy(cargarAfiche);
@@ -173,6 +175,7 @@ export default function App() {
         </header>
       )}
       {!presenting && <BarraVistaComo />}
+      {!presenting && mode === 'cloud' && <AvisoPlan />}
       {mode === 'cloud' && can?.events && <SincronizarMusica />}
       {!presenting && liveEvent && (
         <div className="en-vivo-barra" role="status">
@@ -215,6 +218,7 @@ export default function App() {
           <Route path="/iglesia" element={<Lobby />} />
           <Route path="/iglesia/accesos" element={<Miembros />} />
           <Route path="/iglesia/visitas" element={<Visitas />} />
+          <Route path="/iglesia/plan" element={<Plan />} />
           <Route path="/apps" element={<Navigate to="/iglesia" replace />} />
           <Route path="/congrega/*" element={<Congrega />} />
           <Route path="/asistencia/*" element={<AsistenciaApp />} />

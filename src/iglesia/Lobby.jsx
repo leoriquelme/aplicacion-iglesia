@@ -11,8 +11,8 @@ import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
-import { CodigoAcceso } from '../components/Administracion.jsx';
-import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
+import { CodigoAcceso, Respaldo } from '../components/Administracion.jsx';
+import { Fila, FilaAbre, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
@@ -35,7 +35,7 @@ export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
 }
 
 export default function Lobby() {
-  const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can } = useStore();
+  const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can, plan } = useStore();
   const navigate = useNavigate();
   const conIglesia = mode === 'cloud' && Boolean(church);
   const equipo = useEquipoEstacion(conIglesia ? churchId : null);
@@ -110,8 +110,10 @@ export default function Lobby() {
         {opciones && <div className="grupo-filas lobby-filas">
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
+          {p.dueno && plan?.plan !== 'gratis' && <Fila label={<><Icon name="tag" /> Plan y cupones</>} to="/iglesia/plan" />}
           <InvitarCard />
           <CodigoAcceso />
+          {can?.users && <FilaAbre label={<><Icon name="download" /> Respaldo</>}><Respaldo /></FilaAbre>}
           <MisIglesias actual={church.id} soloFilas />
           <SalirIglesia soloFilas />
         </div>}

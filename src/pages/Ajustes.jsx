@@ -7,7 +7,6 @@ import InstalarCard from '../components/InstalarCard.jsx';
 import IglesiaPrueba from '../components/IglesiaPrueba.jsx';
 import ProbarPedalera from '../components/ProbarPedalera.jsx';
 import Afinador from '../components/Afinador.jsx';
-import { Respaldo } from '../components/Administracion.jsx';
 import Icon from '../components/Icon.jsx';
 import { VistaComoAjustes } from '../components/VistaComo.jsx';
 import { descargar } from '../lib/descargar.js';
@@ -111,11 +110,6 @@ export default function Ajustes() {
       <VistaComoAjustes />
 
       <Grupo titulo="App">
-          {store.mode === 'cloud' && store.can.users && (
-            <FilaAbre label={<><Icon name="download" /> Respaldo</>}>
-              <Respaldo />
-            </FilaAbre>
-          )}
           {store.mode === 'cloud' && store.can.edit && (
             <FilaAbre label={<><Icon name="book" /> Himnos de ejemplo</>}>
               <div className="row gap wrap">

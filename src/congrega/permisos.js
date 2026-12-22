@@ -38,7 +38,7 @@ export const nombrePerfil = (rol) => ({ ...Object.fromEntries([...PERFIL_PRINCIP
  * Permisos de quien usa la app.
  * `role`: perfil principal; `perfiles`: lista de extra; `enEquipo`: aceptó estar en el equipo de estación; `esDueno`: creó la iglesia.
  */
-export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = false, esDueno = false } = {}) {
+export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = false, esDueno = false, soloLectura = false } = {}) {
   const extra = new Set(Array.isArray(perfiles) ? perfiles : []);
   const admin = role === 'admin';
   const pastor = admin || extra.has('pastor');
@@ -58,7 +58,7 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
     /** Ve la lista de personas de la iglesia (el Director ve a los de Adora en Adora). */
     verPersonas: pastor || asisAdmin,
     /** Corrige nombre, foto y familia de cualquiera. */
-    editarPersonas: pastor,
+    editarPersonas: pastor && !soloLectura,
     /** Notas pastorales y de salud (Ley 21.719): solo el Dueño y los Pastores. */
     verNotas: dueno || extra.has('pastor'),
     /** Ve contacto, cumpleaños y notas de todos. */
@@ -66,7 +66,7 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
     /** Ve la asistencia (para marcar o en reportes). */
     verAsistencia: marca || pastor,
     /** Edita la ficha privada (contacto y notas) de cualquiera. */
-    editarFicha: pastor,
+    editarFicha: pastor && !soloLectura,
   };
 }
 
@@ -115,11 +115,12 @@ export const VISTAS = [
 export const vistaPorId = (id) => VISTAS.find((v) => v.id === id) || null;
 
 /** Lo que va a permisosDe() según el store, considerando "Ver como". */
-export function entradaPermisos({ role, misPerfiles = [], vistaComo, church, myUid }, enEquipoReal) {
+export function entradaPermisos({ role, misPerfiles = [], vistaComo, church, myUid, soloLectura = false }, enEquipoReal) {
   return {
     role,
     perfiles: misPerfiles,
     enEquipo: vistaComo ? vistaComo.enEquipo === true : enEquipoReal,
     esDueno: !vistaComo && church?.ownerUid === myUid,
+    soloLectura, // plan vencido: se ve, pero no se edita
   };
 }
