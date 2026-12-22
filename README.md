@@ -12,7 +12,7 @@ App para leer las letras y acordes de las canciones de la iglesia.
 - **Ajustes**: tamaño de letra, mostrar u ocultar acordes, notación americana (C, D, E) o latina (Do, Re, Mi), tema claro u oscuro, y respaldo de los datos.
 - **Modo presentación** a pantalla completa. Teclas: `→` / `←` siguiente y anterior canción, `+` / `−` cambiar tono, `F` pantalla completa, `Esc` salir.
 
-Las canciones y eventos de cada iglesia se guardan en Firebase (y quedan copiados en el teléfono para abrir sin internet). El Administrador puede descargar un respaldo en *Ajustes → Respaldo*.
+Las canciones y eventos de cada iglesia se guardan en Firebase (y quedan copiados en el teléfono para abrir sin internet). El Dueño y los Administradores pueden descargar un respaldo de todo (personas, asistencia, canciones y servicios), protegido con una clave, en *Tu iglesia → Opciones de la iglesia → Respaldo*.
 
 ## Formato de las canciones
 

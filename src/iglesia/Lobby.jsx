@@ -12,6 +12,7 @@ import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
 import { CodigoAcceso } from '../components/Administracion.jsx';
+import { AvisoRespaldo } from './Respaldo.jsx';
 import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
@@ -110,6 +111,7 @@ export default function Lobby() {
         {opciones && <div className="grupo-filas lobby-filas">
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
+          {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
           <InvitarCard />
           <CodigoAcceso />
           <MisIglesias actual={church.id} soloFilas />
@@ -117,6 +119,7 @@ export default function Lobby() {
         </div>}
       </section>
 
+      <AvisoRespaldo />
       <AvisosEstacion />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}

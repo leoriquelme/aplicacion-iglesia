@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { cleanCode, randomCode } from '../lib/cloud.jsx';
 import Icon from './Icon.jsx';
-import { descargar } from '../lib/descargar.js';
 import { FilaAbre } from './Comunicacion.jsx';
 
 /** Código de acceso para entrar a la iglesia (solo el Administrador lo ve y lo cambia). */
@@ -40,48 +39,5 @@ export function CodigoAcceso() {
       {nuevo && nuevo.length < 4 && <p className="muted small">Mínimo 4 letras o números.</p>}
       {msg && <p className="small">{msg}</p>}
     </FilaAbre>
-  );
-}
-
-/** Respaldo de la iglesia: descargar a un archivo y restaurarlo (solo el Administrador). */
-export function Respaldo() {
-  const { can, songs, events, church, restoreBackup } = useStore();
-  const fileRef = useRef(null);
-  const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState(false);
-  if (!can.users) return null;
-
-  const descargar = () => {
-    const data = { app: 'cancionero', version: 1, church: church?.name, fecha: new Date().toISOString(), songs, events };
-    descargar(`respaldo-${(church?.name || 'iglesia').toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2));
-    setMsg(`✓ Descargado: ${songs.length} canciones y ${events.length} eventos.`);
-  };
-
-  const restaurar = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (!window.confirm(`¿Restaurar ${data.songs?.length || 0} canciones y ${data.events?.length || 0} eventos de este respaldo? Las que tengan el mismo id se reemplazan; las demás no se tocan.`)) return;
-      setBusy(true);
-      const r = await restoreBackup(data);
-      setMsg(`✓ Restaurado: ${r.songs} canciones y ${r.events} eventos.`);
-    } catch (err) {
-      setMsg(`No se pudo restaurar: ${err.message}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div>
-      <div className="row gap wrap">
-        <button className="btn" onClick={descargar}><Icon name="download" /> Descargar</button>
-        <button className="btn" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="upload" /> {busy ? 'Restaurando…' : 'Restaurar'}</button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restaurar} />
-      </div>
-      {msg && <p className="small">{msg}</p>}
-    </div>
   );
 }

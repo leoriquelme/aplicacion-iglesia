@@ -38,6 +38,7 @@ const cargarAfiche = () => import('./pages/Afiche.jsx');
 const Congrega = lazy(cargarCongrega);
 const Lobby = lazy(cargarLobby);
 const Visitas = lazy(() => import('./iglesia/Visitas.jsx'));
+const Respaldo = lazy(() => import('./iglesia/Respaldo.jsx'));
 const AsistenciaApp = lazy(cargarAsistencia);
 const Musica = lazy(cargarMusica);
 const Afiche = lazy(cargarAfiche);
@@ -215,6 +216,7 @@ export default function App() {
           <Route path="/iglesia" element={<Lobby />} />
           <Route path="/iglesia/accesos" element={<Miembros />} />
           <Route path="/iglesia/visitas" element={<Visitas />} />
+          <Route path="/iglesia/respaldo" element={<Respaldo />} />
           <Route path="/apps" element={<Navigate to="/iglesia" replace />} />
           <Route path="/congrega/*" element={<Congrega />} />
           <Route path="/asistencia/*" element={<AsistenciaApp />} />
