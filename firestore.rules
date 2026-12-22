@@ -13,7 +13,7 @@ rules_version = '2';
 //   ← el id es el nombre "normalizado" (sin mayúsculas, tildes ni espacios de más): no puede haber dos iglesias con el mismo nombre.
 //     status: 'activa' (o sin campo) | 'bloqueada' (la bloquea el Super Admin: nadie entra) | 'eliminando' (se está borrando)
 //     plan, vence, cupon, cuponesUsados: ver "Planes" más abajo. Con el plan vencido la iglesia queda de solo lectura.
-// config/planes { activo, precio }, cupones/{código}, churches/{iglesia}/pagos/{id}
+// config/planes { activo, precio (centavos de dólar) }, cupones/{código}, churches/{iglesia}/pagos/{id}
 // churches/{iglesia}/members/{uid}   { key (= uid), name, role, code, joinedAt }  ← quién pertenece y con qué perfil (lo que vale)
 // churches/{iglesia}/people/{uid}    ← ficha visible; sin estado ni categoría de asistencia habitual
 // churches/{iglesia}/estadoPersonas/{uid} { miembro, estado, motivoInactivo, fechaInactivo } ← solo Administrador y Pastor

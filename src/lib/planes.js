@@ -4,12 +4,23 @@
 // cupon = { codigo, tipo, valor, meses, at, usados }. Las reglas de Firebase (finPlan) calculan el mismo vencimiento.
 // Las iglesias que ya existían no tienen plan: siguen gratis y sin límite.
 
-export const PRECIO_MES = 14990; // con IVA; el Super Admin lo puede cambiar (config/planes)
+// Todos los montos van en centavos de dólar (100 = 1 USD), en números enteros. El precio lo pone el Super Admin en config/planes.
 export const DIAS_PRUEBA = 30;
 export const DIAS_AVISO = 7; // desde cuándo se avisa que el plan está por vencer
 const DIA = 86400000;
 
-export const pesos = (n) => `$${Math.round(n || 0).toLocaleString('es-CL')}`;
+/** 100 → "1 USD", 50 → "0,50 USD" */
+export const precioTxt = (centavos) => {
+  const n = Math.round(centavos || 0);
+  const decimales = n % 100 ? 2 : 0;
+  return `${(n / 100).toLocaleString('es-CL', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} USD`;
+};
+export const pesos = precioTxt; // nombre anterior: lo usa la página de inicio (PR #136). Quitar cuando esté publicada.
+/** Lo escrito en dólares ("1", "0.5", "0,5") en centavos, o NaN. */
+export const aCentavos = (texto) => {
+  const t = String(texto ?? '').trim().replace(',', '.');
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : NaN;
+};
 const ms = (t) => (t == null ? null : typeof t === 'number' ? t : t.toMillis?.() ?? null);
 
 /** Lo del plan que trae el documento de la iglesia, con las fechas en milisegundos. */
@@ -79,7 +90,7 @@ export const mesesTxt = (n) => `${n} ${n === 1 ? 'mes' : 'meses'}`;
 export function describirCupon(c) {
   if (!c) return '';
   if (c.tipo === 'gratis') return `${mesesTxt(c.meses)} gratis`;
-  return `${c.tipo === 'porcentaje' ? `${c.valor}%` : pesos(c.valor)} de descuento por ${mesesTxt(c.meses)}`;
+  return `${c.tipo === 'porcentaje' ? `${c.valor}%` : precioTxt(c.valor)} de descuento por ${mesesTxt(c.meses)}`;
 }
 
 /** Por qué no se puede usar un cupón ('' si sirve). */
@@ -97,7 +108,7 @@ export function validarCupon({ codigo, tipo, valor, meses, max }) {
   const entero = (n, min, tope) => Number.isInteger(n) && n >= min && n <= tope;
   if (!/^[A-Z0-9]{4,12}$/.test(codigo || '')) return 'El código lleva entre 4 y 12 letras o números.';
   if (tipo === 'porcentaje' && !entero(valor, 1, 100)) return 'El porcentaje va de 1 a 100.';
-  if (tipo === 'monto' && !entero(valor, 1, 1000000)) return 'Escribe el monto del descuento en pesos.';
+  if (tipo === 'monto' && !entero(valor, 1, 1000000)) return 'Escribe el monto del descuento en dólares.';
   if (!entero(meses, 1, 36)) return 'Los meses van de 1 a 36.';
   if (!entero(max, 1, 10000)) return 'Escribe cuántas iglesias lo pueden usar.';
   return '';

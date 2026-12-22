@@ -828,7 +828,7 @@ describe('Planes y cupones', () => {
     await assertFails(cancion(ana()));
   });
   it('el Super Admin anota pagos y solo el Dueño los ve', async () => {
-    const pago = { at: 1, meses: 1, monto: 7495, cupon: 'FUNDADORA', vence: 2 };
+    const pago = { at: 1, meses: 1, monto: 50, cupon: 'FUNDADORA', vence: 2 };
     await assertSucceeds(setDoc(doc(leo(), 'churches', C, 'pagos', 'p1'), pago));
     await assertFails(setDoc(doc(ana(), 'churches', C, 'pagos', 'p2'), pago));
     await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'pagos')));

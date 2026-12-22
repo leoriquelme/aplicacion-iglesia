@@ -1,12 +1,13 @@
 // Panel Super Admin: encender los planes, precio, cupones, y el plan de cada iglesia.
 import { useCallback, useEffect, useState } from 'react';
 import { cleanCode } from '../lib/cloud.jsx';
-import { describirCupon, estadoPlan, mesesTxt, pesos, trasPago, validarCupon } from '../lib/planes.js';
+import { aCentavos, describirCupon, estadoPlan, mesesTxt, precioTxt, trasPago, validarCupon } from '../lib/planes.js';
 import { activarCupon, borrarCupon, crearCupon, dejarGratis, guardarConfigPlanes, registrarPago, todosLosCupones } from '../lib/ventas.js';
 import ConfirmX from './ConfirmX.jsx';
 
 const fecha = (t) => new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
 const explicar = (e) => (e.code === 'permission-denied' ? 'Firebase no lo permitió. Revisa que pegaste las reglas nuevas.' : e.message);
+const PRECIO_SUGERIDO = 100; // 1 USD: solo rellena el campo la primera vez; vale lo que se guarda en config/planes
 const VACIO = { codigo: '', tipo: 'porcentaje', valor: '50', meses: '12', max: '10', hasta: '' };
 
 export function PlanesYCupones({ config, onConfig }) {
@@ -15,7 +16,7 @@ export function PlanesYCupones({ config, onConfig }) {
   const [nuevo, setNuevo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { if (config) setPrecio(String(config.precio)); }, [config]);
+  useEffect(() => { if (config) setPrecio(String((config.precio || PRECIO_SUGERIDO) / 100)); }, [config]);
   const cargar = useCallback(() => todosLosCupones().then(setCupones).catch((e) => { setCupones([]); setError(explicar(e)); }), []);
   useEffect(() => { cargar(); }, [cargar]);
   if (!config) return null;
@@ -26,11 +27,12 @@ export function PlanesYCupones({ config, onConfig }) {
     try { await fn(); } catch (e) { setError(explicar(e)); } finally { setBusy(false); }
   };
   const guardar = (c) => hacer(async () => { await guardarConfigPlanes(c); onConfig(c); });
-  const n = Number(precio);
+  const n = aCentavos(precio);
+  const precioOk = n >= 1 && n <= 1000000;
   const cambiar = (k) => (e) => setNuevo({ ...nuevo, [k]: k === 'codigo' ? cleanCode(e.target.value) : e.target.value });
   const crear = (e) => {
     e.preventDefault();
-    const c = { ...nuevo, valor: Number(nuevo.valor), meses: Number(nuevo.meses), max: Number(nuevo.max) };
+    const c = { ...nuevo, valor: nuevo.tipo === 'monto' ? aCentavos(nuevo.valor) : Number(nuevo.valor), meses: Number(nuevo.meses), max: Number(nuevo.max) };
     const mal = validarCupon(c);
     if (mal) { setError(mal); return; }
     hacer(async () => { await crearCupon(c); setNuevo(null); await cargar(); });
@@ -46,12 +48,12 @@ export function PlanesYCupones({ config, onConfig }) {
         {' '}Las que ya existen siguen gratis.
       </p>
       <div className="row gap wrap" style={{ alignItems: 'center' }}>
-        <ConfirmX label={config.activo ? 'Apagar los planes' : 'Encender los planes'} className="btn" disabled={busy}
-          text={config.activo ? 'Apagar' : 'Encender'} armedText="¿Confirmar?" onConfirm={() => guardar({ ...config, activo: !config.activo })} />
-        <label className="row gap" style={{ alignItems: 'center' }}>Precio al mes
-          <input type="number" min="1" max="1000000" value={precio} onChange={(e) => setPrecio(e.target.value)} style={{ width: '8rem' }} />
+        <ConfirmX label={config.activo ? 'Apagar los planes' : 'Encender los planes'} className="btn" disabled={busy || (!config.precio && !precioOk)}
+          text={config.activo ? 'Apagar' : 'Encender'} armedText="¿Confirmar?" onConfirm={() => guardar({ precio: config.precio || n, activo: !config.activo })} />
+        <label className="row gap" style={{ alignItems: 'center' }}>Precio al mes (USD)
+          <input type="number" min="0.01" step="0.01" max="10000" value={precio} onChange={(e) => setPrecio(e.target.value)} style={{ width: '8rem' }} />
         </label>
-        <button className="btn" disabled={busy || !Number.isInteger(n) || n < 1 || n > 1000000 || n === config.precio} onClick={() => guardar({ ...config, precio: n })}>Guardar precio</button>
+        <button className="btn" disabled={busy || !precioOk || n === config.precio} onClick={() => guardar({ ...config, precio: n })}>Guardar precio</button>
       </div>
 
       <h3>Cupones</h3>
@@ -79,7 +81,7 @@ export function PlanesYCupones({ config, onConfig }) {
               <option value="gratis">Meses gratis</option>
             </select>
           </label>
-          {nuevo.tipo !== 'gratis' && <label>{nuevo.tipo === 'porcentaje' ? 'Porcentaje' : 'Pesos al mes'}<input type="number" min="1" value={nuevo.valor} onChange={cambiar('valor')} /></label>}
+          {nuevo.tipo !== 'gratis' && <label>{nuevo.tipo === 'porcentaje' ? 'Porcentaje' : 'Dólares al mes'}<input type="number" min={nuevo.tipo === 'monto' ? '0.01' : '1'} step={nuevo.tipo === 'monto' ? '0.01' : '1'} value={nuevo.valor} onChange={cambiar('valor')} /></label>}
           <label>{nuevo.tipo === 'gratis' ? 'Cuántos meses gratis' : 'Por cuántos meses'}<input type="number" min="1" max="36" value={nuevo.meses} onChange={cambiar('meses')} /></label>
           <label>Cuántas iglesias lo pueden usar<input type="number" min="1" value={nuevo.max} onChange={cambiar('max')} /></label>
           <label>Se puede usar hasta <span className="muted small">(opcional)</span><input type="date" value={nuevo.hasta} onChange={cambiar('hasta')} /></label>
@@ -99,7 +101,6 @@ export function PlanIglesia({ ig, precio, busy, hacer }) {
   const [meses, setMeses] = useState(0);
   const p = ig.planInfo;
   const e = estadoPlan(p);
-  if (!precio) return null;
   const r = meses ? trasPago(p, meses, precio) : null;
   return (
     <div className="small">
@@ -108,15 +109,15 @@ export function PlanIglesia({ ig, precio, busy, hacer }) {
           Plan: <strong>{!e.limitado ? 'Gratis' : e.vencido ? `Vencido el ${fecha(e.fin)}` : `${p.plan === 'prueba' ? 'Prueba' : 'Pagado'} hasta el ${fecha(e.fin)}`}</strong>
           {p.cupon && ` · Cupón ${p.cupon.codigo}: ${describirCupon(p.cupon)}`}
         </span>
-        <select value={meses} onChange={(ev) => setMeses(Number(ev.target.value))} aria-label={`Anotar pago de ${ig.name}`}>
+        {precio && <select value={meses} onChange={(ev) => setMeses(Number(ev.target.value))} aria-label={`Anotar pago de ${ig.name}`}>
           <option value={0}>Anotar pago…</option>
           {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{mesesTxt(m)}</option>)}
-        </select>
+        </select>}
         {e.limitado && <ConfirmX label={`Dejar gratis a ${ig.name}`} className="btn small ghost" text="Dejar gratis" armedText="¿Gratis para siempre?" disabled={busy} onConfirm={() => hacer(() => dejarGratis(ig.id))} />}
       </div>
       {r && (
         <div className="row gap wrap" style={{ alignItems: 'center', marginTop: '0.4rem' }}>
-          <span className="grow">Paga <strong>{pesos(r.monto)}</strong> y queda hasta el <strong>{fecha(r.vence)}</strong>.{!e.limitado && ' Deja de ser gratis: al vencer queda de solo lectura.'}</span>
+          <span className="grow">Paga <strong>{precioTxt(r.monto)}</strong> y queda hasta el <strong>{fecha(r.vence)}</strong>.{!e.limitado && ' Deja de ser gratis: al vencer queda de solo lectura.'}</span>
           <button className="btn small primary" disabled={busy} onClick={() => hacer(async () => { await registrarPago(ig.id, p, meses, precio); setMeses(0); })}>Confirmar pago</button>
           <button className="btn small ghost" onClick={() => setMeses(0)}>Cancelar</button>
         </div>

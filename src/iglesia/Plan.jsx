@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { cleanCode, enviarSugerencia } from '../lib/cloud.jsx';
-import { conDescuento, describirCupon, estadoPlan, mesesTxt, pesos, totalAPagar } from '../lib/planes.js';
+import { conDescuento, describirCupon, estadoPlan, mesesTxt, precioTxt, totalAPagar } from '../lib/planes.js';
 import { leerConfigPlanes, usarCupon } from '../lib/ventas.js';
 
 const fecha = (t) => new Date(t).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -28,7 +28,7 @@ export default function Plan() {
   const aplicar = (ev) => { ev.preventDefault(); hacer(async () => { await usarCupon(churchId, codigo, plan.cuponesUsados); setCodigo(''); }); };
   const total = precio ? totalAPagar(precio, meses, plan.cupon) : 0;
   const pedir = () => hacer(async () => {
-    await enviarSugerencia({ text: `PAGO: quiero el link para pagar ${mesesTxt(meses)}: ${pesos(total)}.${plan.cupon ? ` Cupón ${plan.cupon.codigo}.` : ''}`, name: me?.name, churchId, churchName: church?.name });
+    await enviarSugerencia({ text: `PAGO: quiero el link para pagar ${mesesTxt(meses)}: ${precioTxt(total)}.${plan.cupon ? ` Cupón ${plan.cupon.codigo}.` : ''}`, name: me?.name, churchId, churchName: church?.name });
     setPedido(true);
   });
   const rebajado = precio && conDescuento(precio, plan.cupon);
@@ -58,13 +58,13 @@ export default function Plan() {
 
       <section className="card">
         <h2>Pagar</h2>
-        {precio && <p style={{ marginTop: 0 }}>Precio: {rebajado !== precio && <s className="muted">{pesos(precio)}</s>} <strong>{pesos(rebajado)}</strong> al mes, IVA incluido.</p>}
+        {precio && <p style={{ marginTop: 0 }}>Precio: {rebajado !== precio && <s className="muted">{precioTxt(precio)}</s>} <strong>{precioTxt(rebajado)}</strong> al mes, IVA incluido.</p>}
         {pedido ? <p role="status" style={{ margin: 0 }}>✓ Recibimos tu pedido. Te enviaremos el link de pago a tu correo.</p> : (
           <div className="row gap wrap" style={{ alignItems: 'center' }}>
             <select value={meses} onChange={(ev) => setMeses(Number(ev.target.value))} aria-label="Cuántos meses">
               {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{mesesTxt(m)}</option>)}
             </select>
-            <button className="btn primary" disabled={busy || !precio} onClick={pedir}>Pedir link de pago por {pesos(total)}</button>
+            <button className="btn primary" disabled={busy || !precio} onClick={pedir}>Pedir link de pago por {precioTxt(total)}</button>
           </div>
         )}
       </section>

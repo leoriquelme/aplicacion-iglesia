@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conDescuento, describirCupon, estadoPlan, finPlan, planDe, problemaCupon, sumarMeses, totalAPagar, trasPago, validarCupon } from './planes.js';
+import { aCentavos, conDescuento, describirCupon, estadoPlan, finPlan, planDe, precioTxt, problemaCupon, sumarMeses, totalAPagar, trasPago, validarCupon } from './planes.js';
 
 const DIA = 86400000;
 const t = (s) => new Date(`${s}T12:00:00`).getTime();
@@ -27,10 +27,15 @@ describe('vencimiento', () => {
 });
 
 describe('cobro', () => {
+  it('los montos se guardan en centavos de dólar', () => {
+    expect([100, 50, 1200, 150000].map(precioTxt)).toEqual(['1 USD', '0,50 USD', '12 USD', '1.500 USD']);
+    expect(['1', '0.5', '0,5', '1.99'].map(aCentavos)).toEqual([100, 50, 50, 199]);
+    for (const mal of ['', 'uno', '1.999', '-1']) expect(aCentavos(mal)).toBeNaN();
+  });
   it('descuento por porcentaje y por monto, nunca bajo cero', () => {
-    expect(conDescuento(14990, mitad)).toBe(7495);
-    expect(conDescuento(14990, { tipo: 'monto', valor: 5000 })).toBe(9990);
-    expect(conDescuento(14990, { tipo: 'monto', valor: 20000 })).toBe(0);
+    expect(conDescuento(100, mitad)).toBe(50);
+    expect(conDescuento(100, { tipo: 'monto', valor: 25 })).toBe(75);
+    expect(conDescuento(100, { tipo: 'monto', valor: 200 })).toBe(0);
   });
   it('el descuento dura solo los meses que le quedan al cupón', () => {
     expect(totalAPagar(10000, 3, { ...mitad, usados: 11 })).toBe(25000);
@@ -43,8 +48,8 @@ describe('cobro', () => {
   });
   it('el cupón se gasta mes a mes y se termina', () => {
     const p = { ...prueba, cupon: mitad };
-    expect(trasPago(p, 1, 14990, t('2027-01-20'))).toMatchObject({ monto: 7495, cupon: { usados: 1 }, terminado: '' });
-    expect(trasPago(p, 12, 14990, t('2027-01-20'))).toMatchObject({ monto: 89940, cupon: null, terminado: 'FUNDADORA' });
+    expect(trasPago(p, 1, 100, t('2027-01-20'))).toMatchObject({ monto: 50, cupon: { usados: 1 }, terminado: '' });
+    expect(trasPago(p, 12, 100, t('2027-01-20'))).toMatchObject({ monto: 600, cupon: null, terminado: 'FUNDADORA' });
   });
   it('los meses gratis no se pierden ni se repiten al pagar', () => {
     const p = { ...prueba, cupon: { codigo: 'REGALO', tipo: 'gratis', valor: 0, meses: 1, at: t('2027-01-02') } };
@@ -76,6 +81,7 @@ describe('cupones', () => {
   });
   it('lo describe', () => {
     expect(describirCupon(mitad)).toBe('50% de descuento por 12 meses');
+    expect(describirCupon({ tipo: 'monto', valor: 50, meses: 3 })).toBe('0,50 USD de descuento por 3 meses');
     expect(describirCupon({ tipo: 'gratis', meses: 1 })).toBe('1 mes gratis');
   });
 });
