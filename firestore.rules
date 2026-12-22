@@ -328,7 +328,7 @@ service cloud.firestore {
     // y lo demás no las puede leer, salvo mientras borra la iglesia (estado 'eliminando').
     match /churches/{c}/{col}/{id} {
       allow read: if isSuper() && (col in ['people', 'songs', 'events', 'participations', 'pagos'] || eliminando(c));
-      allow delete: if isSuper();
+      allow delete: if isSuper() && eliminando(c);
     }
 
     match /churches/{c} {
@@ -336,7 +336,7 @@ service cloud.firestore {
       allow get: if isMember(c) || isSuper();
       allow list: if isSuper();
       allow create: if validNewChurch(c);
-      allow delete: if isSuper();
+      allow delete: if isSuper() && resource.data.get('status', 'activa') == 'eliminando';
       // El Administrador cambia (o quita) el código de acceso.
       // El Super Admin bloquea o desbloquea, y puede asignar el dueño de una iglesia antigua.
       // También sube o quita el logo de la iglesia.

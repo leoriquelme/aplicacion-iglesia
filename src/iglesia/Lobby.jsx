@@ -11,8 +11,9 @@ import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
-import { CodigoAcceso, Respaldo } from '../components/Administracion.jsx';
-import { Fila, FilaAbre, SalirIglesia } from '../components/Comunicacion.jsx';
+import { CodigoAcceso } from '../components/Administracion.jsx';
+import { AvisoRespaldo } from './Respaldo.jsx';
+import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
@@ -111,14 +112,15 @@ export default function Lobby() {
           <Fila label={<><Icon name="users" /> {can?.users ? 'Personas y accesos' : 'Quiénes usan la app'}</>} to="/iglesia/accesos" />
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
           {p.dueno && plan?.plan !== 'gratis' && <Fila label={<><Icon name="tag" /> Plan y cupones</>} to="/iglesia/plan" />}
+          {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
           <InvitarCard />
           <CodigoAcceso />
-          {can?.users && <FilaAbre label={<><Icon name="download" /> Respaldo</>}><Respaldo /></FilaAbre>}
           <MisIglesias actual={church.id} soloFilas />
           <SalirIglesia soloFilas />
         </div>}
       </section>
 
+      <AvisoRespaldo />
       <AvisosEstacion />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}

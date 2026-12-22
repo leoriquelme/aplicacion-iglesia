@@ -398,6 +398,9 @@ describe('Super Admin', () => {
   });
   it('borra una iglesia con todo y la saca de la cuenta que la creó', async () => {
     const leo = cuenta('leo');
+    await assertFails(deleteDoc(doc(leo, 'churches', C, 'members', 'ana'))); // en uso: no se borra nada suelto
+    await assertFails(deleteDoc(doc(leo, 'churches', C)));
+    await assertSucceeds(updateDoc(doc(leo, 'churches', C), { status: 'eliminando' }));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C, 'members', 'ana')));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C, 'people', 'ana')));
     await assertSucceeds(deleteDoc(doc(leo, 'churches', C)));

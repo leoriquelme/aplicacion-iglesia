@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { readLocalData, useStore } from '../lib/store.jsx';
 import SongView from '../components/SongView.jsx';
 import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
-import { AjustesFinal, FilaAbre, Grupo, PerfilCard } from '../components/Comunicacion.jsx';
+import { AjustesFinal, Fila, FilaAbre, Grupo, PerfilCard } from '../components/Comunicacion.jsx';
 import InstalarCard from '../components/InstalarCard.jsx';
 import IglesiaPrueba from '../components/IglesiaPrueba.jsx';
 import ProbarPedalera from '../components/ProbarPedalera.jsx';
@@ -110,6 +110,9 @@ export default function Ajustes() {
       <VistaComoAjustes />
 
       <Grupo titulo="App">
+          {store.mode === 'cloud' && store.can.users && (
+            <Fila label={<><Icon name="download" /> Respaldo de la iglesia</>} to="/iglesia/respaldo" />
+          )}
           {store.mode === 'cloud' && store.can.edit && (
             <FilaAbre label={<><Icon name="book" /> Himnos de ejemplo</>}>
               <div className="row gap wrap">

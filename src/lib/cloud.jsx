@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
-  addDoc, arrayRemove, collection, deleteDoc, getCountFromServer, increment, limit, orderBy, serverTimestamp, deleteField, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, onSnapshot, query, setDoc, updateDoc, where, writeBatch,
+  addDoc, arrayRemove, collection, deleteDoc, getCountFromServer, increment, limit, orderBy, serverTimestamp, deleteField, doc, getDoc, getDocFromServer, getDocs, onSnapshot, query, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { grupoDe, participationId } from './participacion.js';
 import { cancionesEjemplo } from '../data/ejemplos.js';
@@ -10,12 +10,12 @@ import { auth, db } from './firebase.js';
 import { DataContext, ROLES } from './store.jsx';
 import { normalize } from './chordpro.js';
 import { keyOf } from './claves.js';
+import { SUBCOLECCIONES } from './colecciones.js';
 import { datosEnVivo } from './envivo.js';
 import { cumpleDeNacimiento } from './cumpleanos.js';
 import { vistaPorId } from '../congrega/permisos.js';
 import { estadoPlan, planDe } from './planes.js';
 import { leerConfigPlanes } from './ventas.js';
-import { COLECCIONES_RESPALDO, armarRespaldo } from './respaldo.js';
 
 // Cada persona entra con su cuenta (Google o correo y contraseña). Sin iglesia ve los himnos,
 // la biblioteca compartida y sus canciones personales. Puede crear una iglesia o unirse con un código.
@@ -299,8 +299,6 @@ export async function soySuperAdmin() {
     return { es: false, error: `No se pudo revisar: ${e?.message || e}` };
   }
 }
-
-const SUBCOLECCIONES = ['members', 'sessions', 'people', 'estadoPersonas', 'clasificacionPersonas', 'private', 'songs', 'events', 'participations', 'favorites', 'suggestions', 'live', 'families', 'fichas', 'asistencia', 'notas', 'registro', 'cuentas', 'avisos', 'oracion', 'directorio', 'equipoEstacion', 'turnosEstacion', 'listas', 'envios', 'pagos'];
 
 /** Todas las iglesias (solo Super Admin). */
 export async function todasLasIglesias() {
@@ -679,31 +677,6 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
     }).catch(() => {});
   }, [mySession?.role, churchDoc?.accessCode, churchId, setAccessCode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Lee del servidor todo lo que guarda la iglesia. Lo que este perfil no puede ver queda anotado en `faltan`. */
-  const leerTodo = useCallback(async () => {
-    const datos = {}; const faltan = [];
-    await Promise.all(COLECCIONES_RESPALDO.map(async (n) => {
-      try {
-        datos[n] = (await getDocsFromServer(col(n))).docs.map((d) => ({ ...d.data(), id: d.id }));
-      } catch (e) {
-        if (e.code !== 'permission-denied') throw new Error(e.code === 'unavailable' ? 'No hay conexión a internet.' : e.message);
-        faltan.push(n);
-      }
-    }));
-    return armarRespaldo({ iglesia: churchDoc?.name || churchName, datos, faltan });
-  }, [col, churchDoc?.name, churchName]);
-
-  /** Restaurar un respaldo: vuelve a guardar canciones y eventos con su mismo id. */
-  const restoreBackup = useCallback(async (data) => {
-    if (!data || !Array.isArray(data.songs)) throw new Error('El archivo no es un respaldo de la app.');
-    const ops = [
-      ...data.songs.filter((s) => s.id && s.title).map((s) => (b) => b.set(doc(col('songs'), s.id), { ...sinId(s), updatedAt: Date.now() })),
-      ...(Array.isArray(data.events) ? data.events : []).filter((e) => e.id && e.name).map((e) => (b) => b.set(doc(col('events'), e.id), sinId(e))),
-    ];
-    await commitAll(ops);
-    return { songs: data.songs.length, events: (data.events || []).length };
-  }, [col]);
-
   // ---------- Iglesia de prueba: llenar con datos inventados y reiniciar ----------
   const isTest = churchId === PRUEBA_ID;
   const fillTestData = useCallback(async () => {
@@ -769,9 +742,9 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const value = useMemo(() => ({
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
     clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
-    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, restoreBackup, leerTodo, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
+    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, restoreBackup, leerTodo, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
