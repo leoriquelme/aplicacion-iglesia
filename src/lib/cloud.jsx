@@ -15,6 +15,7 @@ import { datosEnVivo } from './envivo.js';
 import { cumpleDeNacimiento } from './cumpleanos.js';
 import { vistaPorId } from '../congrega/permisos.js';
 import { estadoPlan, planDe } from './planes.js';
+import { servicioDe, servicioPorMover } from './servicio.js';
 import { leerConfigPlanes } from './ventas.js';
 
 // Cada persona entra con su cuenta (Google o correo y contraseña). Sin iglesia ve los himnos,
@@ -561,6 +562,24 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   /** Logo de la iglesia (solo el Administrador). null lo quita. */
   const setChurchLogo = useCallback((logo) => updateDoc(doc(db, 'churches', churchId), { logo: logo || deleteField() }), [churchId]);
 
+  /**
+   * Día y hora del servicio de cada semana. El que la app ya había creado para estos días se cambia también,
+   * salvo que haya que moverlo de día y ya tenga canciones, notas o personas anotadas ({ quedo: true }).
+   */
+  const guardarServicio = useCallback(async (servicio) => {
+    const b = writeBatch(db);
+    b.update(doc(db, 'churches', churchId), { servicio });
+    const m = servicioPorMover(events, servicioDe(churchDoc), servicio);
+    let mover = Boolean(m?.vacio);
+    if (mover && m.cambios.date) {
+      const anotados = await Promise.all(['participations', 'turnosEstacion'].map((c) => getDocs(query(col(c), where('eventId', '==', m.ev.id), limit(1)))));
+      mover = anotados.every((s) => s.empty);
+    }
+    if (mover) b.update(doc(col('events'), m.ev.id), m.cambios);
+    await b.commit();
+    return { quedo: Boolean(m) && !mover };
+  }, [churchId, churchDoc, events, col]);
+
   /** Equipos en los que sirvo (para inscribirme más rápido en los eventos). */
   const setMyTeams = useCallback((teams) => {
     if (!myKey) return;
@@ -737,14 +756,14 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
     return soloLectura ? { ...c, edit: false, delete: false, events: false } : c;
   }, [role, soloLectura]);
   const me = mySession === undefined ? undefined : expired ? null : mySession && { name: person?.name || mySession.name, key: mySession.key, teams: person?.teams || [], photo: person?.photo || '' };
-  const church = { id: churchId, name: churchDoc?.name || churchName, ownerUid: churchDoc?.ownerUid, logo: churchDoc?.logo || '', createdAt: churchDoc?.createdAt?.toMillis?.() || null };
+  const church = { id: churchId, name: churchDoc?.name || churchName, ownerUid: churchDoc?.ownerUid, logo: churchDoc?.logo || '', createdAt: churchDoc?.createdAt?.toMillis?.() || null, servicio: churchDoc ? servicioDe(churchDoc) : null };
 
   const value = useMemo(() => ({
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
     clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
-    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
+    favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, church.servicio?.dia, church.servicio?.hora, church.servicio?.elegido, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

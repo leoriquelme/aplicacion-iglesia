@@ -12,6 +12,7 @@ import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
 import { CodigoAcceso } from '../components/Administracion.jsx';
+import { ServicioSemanal } from '../components/ServicioSemanal.jsx';
 import { AvisoRespaldo } from './Respaldo.jsx';
 import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { elegirApp } from '../congrega/apps.js';
@@ -114,6 +115,7 @@ export default function Lobby() {
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
           {p.dueno && plan?.plan !== 'gratis' && <Fila label={<><Icon name="tag" /> Plan y cupones</>} to="/iglesia/plan" />}
           {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
+          <ServicioSemanal />
           <InvitarCard />
           <CodigoAcceso />
           {can?.users && <Fila label={<><Icon name="bulb" /> Primeros pasos</>} to="/iglesia/primeros-pasos" />}

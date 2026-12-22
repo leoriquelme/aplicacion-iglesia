@@ -9,7 +9,7 @@ rules_version = '2';
 //
 // users/{uid}                        { name, email, churches: { iglesia: { name } }, favorites, notes }
 // users/{uid}/songs/{id}             ← canciones personales (solo la persona)
-// churches/{iglesia}                 { name, ownerUid, ownerEmail, ownerName, accessCode, city, status, createdAt }
+// churches/{iglesia}                 { name, ownerUid, ownerEmail, ownerName, accessCode, city, status, createdAt, servicio }
 //   ← el id es el nombre "normalizado" (sin mayúsculas, tildes ni espacios de más): no puede haber dos iglesias con el mismo nombre.
 //     status: 'activa' (o sin campo) | 'bloqueada' (la bloquea el Super Admin: nadie entra) | 'eliminando' (se está borrando)
 //     plan, vence, cupon, cuponesUsados: ver "Planes" más abajo. Con el plan vencido la iglesia queda de solo lectura.
@@ -150,6 +150,12 @@ service cloud.firestore {
     function photoOk(d) { return !('photo' in d) || validPhoto(d.photo); }
     // Fecha de nacimiento (solo en mi cuenta) "AAAA-MM-DD" y cumpleaños (en mi ficha de la iglesia) "MM-DD".
     function birthDateOk(d) { return !('birthDate' in d) || (d.birthDate is string && d.birthDate.matches('^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')); }
+    // Servicio de cada semana: día (0 = domingo … 6 = sábado) y hora "HH:MM".
+    function servicioOk(d) {
+      return !('servicio' in d) || (d.servicio is map && d.servicio.keys().hasOnly(['dia', 'hora'])
+        && d.servicio.dia is int && d.servicio.dia >= 0 && d.servicio.dia <= 6
+        && d.servicio.hora is string && d.servicio.hora.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+    }
     function birthdayOk(d) { return !('birthday' in d) || (d.birthday is string && d.birthday.matches('^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')); }
     function codeFor(c, x) { return validCode(x) && existsAfter(codePath(x)) && getAfter(codePath(x)).data.churchId == c; }
 
@@ -339,11 +345,12 @@ service cloud.firestore {
       allow delete: if isSuper() && resource.data.get('status', 'activa') == 'eliminando';
       // El Administrador cambia (o quita) el código de acceso.
       // El Super Admin bloquea o desbloquea, y puede asignar el dueño de una iglesia antigua.
-      // También sube o quita el logo de la iglesia.
+      // También sube o quita el logo de la iglesia y elige el día y la hora de su servicio.
       allow update: if (isAdmin(c)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accessCode', 'logo'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accessCode', 'logo', 'servicio'])
           && (!('accessCode' in request.resource.data) || codeFor(c, request.resource.data.accessCode))
-          && (!('logo' in request.resource.data) || validPhoto(request.resource.data.logo)))
+          && (!('logo' in request.resource.data) || validPhoto(request.resource.data.logo))
+          && servicioOk(request.resource.data))
         // El Dueño usa un cupón (uno a la vez, y nunca el mismo dos veces).
         || (isOwner(c) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cupon']) && usaCupon())
         // El Super Admin bloquea, borra (sin vuelta atrás) y maneja el plan.

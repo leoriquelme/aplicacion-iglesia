@@ -5,6 +5,7 @@ import { appElegida } from './congrega/apps.js';
 import Inicio from './pages/Inicio.jsx';
 import Canciones from './pages/Canciones.jsx';
 import InicioPersonal from './pages/InicioPersonal.jsx';
+import { SERVICIO_POR_DEFECTO, servicioPorCrear } from './lib/servicio.js';
 import { useStore } from './lib/store.jsx';
 import Icon from './components/Icon.jsx';
 import { enVivoActivo } from './lib/envivo.js';
@@ -114,21 +115,21 @@ export default function App() {
   const liveEvent = enVivoActivo(live) ? events.find((e) => e.id === live.eventId) : null;
   const personal = mode === 'personal';
   usePrecargarPaginas();
-  // Asegura que la iglesia tenga el servicio de este domingo aunque se abra desde Adora o Congrega.
-  const cultoCreadoEnSemana = useRef('');
+  // Asegura que la iglesia tenga el servicio de esta semana, en su día y hora, aunque se abra desde Adora o Mi iglesia.
+  // En la nube espera a conocer el día que eligió la iglesia. La pausa deja llegar juntos el horario y los eventos al cambiarlo.
+  const servicioCreado = useRef('');
+  const servicio = mode === 'cloud' ? church?.servicio : SERVICIO_POR_DEFECTO;
+  const { dia, hora } = servicio || {};
   useEffect(() => {
-    if (!eventsReady || mode === 'personal' || !can?.events) return;
-    const hoy = new Date();
-    const diasHastaDomingo = (7 - hoy.getDay()) % 7;
-    const domingo = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diasHastaDomingo);
-    const pad = (n) => String(n).padStart(2, '0');
-    const fecha = `${domingo.getFullYear()}-${pad(domingo.getMonth() + 1)}-${pad(domingo.getDate())}`;
-    if (cultoCreadoEnSemana.current === fecha) return;
-    const yaHayCulto = events.some((e) => e.date === fecha && /culto|adoraci[oó]n|servicio/i.test(e.name || ''));
-    if (yaHayCulto) { cultoCreadoEnSemana.current = fecha; return; }
-    cultoCreadoEnSemana.current = fecha;
-    saveEvent({ id: `culto-dominical-${fecha}`, name: 'Servicio de Adoración', tipo: 'culto', date: fecha, time: '11:45', notes: '', items: [] });
-  }, [eventsReady, mode, can?.events, events, saveEvent]);
+    if (!eventsReady || mode === 'personal' || !can?.events || !hora) return undefined;
+    const t = setTimeout(() => {
+      const nuevo = servicioPorCrear(events, { dia, hora });
+      if (!nuevo || servicioCreado.current === nuevo.id) return;
+      servicioCreado.current = nuevo.id;
+      saveEvent(nuevo);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [eventsReady, mode, can?.events, events, saveEvent, dia, hora]);
   // Lobby "Iglesia": la primera vez se llega ahí para elegir app; después se abre la última elegida.
   const navigate = useNavigate();
   const yaElegido = useRef(false);
