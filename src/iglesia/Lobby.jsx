@@ -112,6 +112,7 @@ export default function Lobby() {
           {(p.pastor || p.asisAdmin) && <Fila label={<><Icon name="hand" /> Visitas</>} to="/iglesia/visitas" />}
           <InvitarCard />
           <CodigoAcceso />
+          {can?.users && <Fila label={<><Icon name="download" /> Respaldo</>} to="/iglesia/respaldo" />}
           <MisIglesias actual={church.id} soloFilas />
           <SalirIglesia soloFilas />
         </div>}
