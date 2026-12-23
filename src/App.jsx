@@ -9,6 +9,7 @@ import { SERVICIO_POR_DEFECTO, servicioPorCrear } from './lib/servicio.js';
 import { useStore } from './lib/store.jsx';
 import Icon from './components/Icon.jsx';
 import { enVivoActivo } from './lib/envivo.js';
+import BarraApps from './components/BarraApps.jsx';
 import IglesiaLogo from './components/IglesiaLogo.jsx';
 import { useEquipoEstacion } from './congrega/estacion.jsx';
 import { entradaPermisos, permisosDe, pestanasAsistencia, pestanasCongrega } from './congrega/permisos.js';
@@ -144,20 +145,34 @@ export default function App() {
   }, [mode, church, pathname, navigate]);
   const enAsistencia = pathname.startsWith('/asistencia');
   const enCongrega = pathname.startsWith('/congrega') || enAsistencia;
-  const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/');
+  // Mi perfil abierto desde el lobby sigue siendo parte del lobby.
+  const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/') || state?.from === 'lobby';
   // Nombre de la pestaña del navegador: la app en la que estás.
   const appActual = enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Iglesia') : 'Adora';
   useEffect(() => { document.title = appActual === APP_NOMBRE ? `${APP_NOMBRE} (${APP_ETAPA})` : `${appActual} · ${APP_NOMBRE}`; }, [appActual]);
+  // Color de la barra de arriba (diseno.css → data-app). El teléfono pinta su propia barra con el mismo color.
+  const appId = enAsistencia ? 'asistencia' : enCongrega ? 'congrega' : enApps ? 'iglesia' : 'adora';
+  useEffect(() => {
+    const color = getComputedStyle(document.querySelector('.app')).getPropertyValue('--app').trim();
+    if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  }, [appId]);
   // Sin iglesia abierta: solo Inicio, Canciones y Ajustes de Adora (a la iglesia se entra desde el lobby o con un link).
   const tabs = enAsistencia ? TABS_ASISTENCIA.filter((t) => pestanasAsis.includes(t.id))
     : enCongrega ? TABS_CONGREGA.filter((t) => pestanas.includes(t.id))
     : personal ? TABS.filter((t) => ['/', '/canciones', '/ajustes'].includes(t.to)) : TABS;
 
   return (
-    <div className="app">
+    <div className="app" data-app={appId}>
       {!presenting && (
         <header className="topbar">
-          <Link className="brand" to="/iglesia" title="Volver a la iglesia y cambiar de app"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="brand-context">{enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Tu iglesia') : 'Adora'}</span><span className="beta-pill">{APP_ETAPA}</span><span className="brand-cambiar" aria-hidden="true">▾</span></Link>
+          <div className="topbar-fila">
+            <Link className="brand" to="/iglesia" title="Volver a la iglesia" aria-label="Volver a la iglesia"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="beta-pill">{APP_ETAPA}</span></Link>
+            <BarraApps actual={appId} conIglesia={mode === 'cloud' && Boolean(church)} />
+            {personal && <div className="church-chip" title={me?.name}><Icon name="user" /> {me?.name}</div>}
+            {mode === 'cloud' && church && (
+              <div className="church-chip" title={`${me?.name} en ${church.name}`}><IglesiaLogo className="logo-chip" /> {church.name}</div>
+            )}
+          </div>
           {!enApps && (!enCongrega || (mode === 'cloud' && church)) && <nav className="tabs">
             {tabs.map((t) => (
               <NavLink
@@ -171,10 +186,6 @@ export default function App() {
               </NavLink>
             ))}
           </nav>}
-          {personal && <div className="church-chip" title={me?.name}><Icon name="user" /> {me?.name}</div>}
-          {mode === 'cloud' && church && (
-            <div className="church-chip" title={`${me?.name} en ${church.name}`}><IglesiaLogo className="logo-chip" /> {church.name}</div>
-          )}
         </header>
       )}
       {!presenting && <BarraVistaComo />}

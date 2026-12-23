@@ -190,7 +190,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); o
 /* Editor */
 .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
 .editor-fields textarea { min-height: 22rem; }
-.editor-preview { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; position: sticky; top: 5rem; max-height: calc(100vh - 7rem); overflow: auto; }
+.editor-preview { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; position: sticky; top: calc(var(--barra-alto, 3.5rem) + 0.9rem); max-height: calc(100vh - var(--barra-alto, 3.5rem) - 2.5rem); overflow: auto; }
 .editor-preview h2 { margin-top: 0.3rem; }
 .help { margin-bottom: 1rem; font-size: 0.95rem; }
 .help summary { cursor: pointer; color: var(--primary); }
@@ -388,9 +388,9 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 /* Letra + orden a la derecha */
 .song-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1.25rem; align-items: start; }
 .order-panel {
-  position: sticky; top: 5rem; background: var(--surface); border: 1px solid var(--border);
+  position: sticky; top: calc(var(--barra-alto, 3.5rem) + 0.9rem); background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 0.9rem; box-shadow: var(--shadow);
-  max-height: calc(100vh - 6.5rem); overflow: auto;
+  max-height: calc(100vh - var(--barra-alto, 3.5rem) - 2.5rem); overflow: auto;
 }
 .order-panel h3 { margin: 0; font-size: 1rem; }
 .order-panel > p { margin: 0.2rem 0 0.7rem; }
@@ -775,9 +775,9 @@ button.nota-chip { cursor: pointer; }
 /* ---------- Orden compacto (riel vertical al lado de la letra) ---------- */
 .song-layout.con-riel { grid-template-columns: minmax(0, 1fr) 4.2rem; gap: 0.8rem; }
 .order-rail {
-  position: sticky; top: 5rem; display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  position: sticky; top: calc(var(--barra-alto, 3.5rem) + 0.9rem); display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.3rem; box-shadow: var(--shadow);
-  max-height: calc(100vh - 6.5rem); overflow: auto;
+  max-height: calc(100vh - var(--barra-alto, 3.5rem) - 2.5rem); overflow: auto;
 }
 .rail-title { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .order-rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; width: 100%; }
@@ -793,10 +793,10 @@ button.nota-chip { cursor: pointer; }
 .rail-edit { padding: 0.25rem 0.4rem; }
 @media (max-width: 800px) {
   .song-layout.con-riel { grid-template-columns: minmax(0, 1fr) 3.1rem; gap: 0.5rem; }
-  .song-layout.con-riel .order-rail { position: sticky; top: 4.2rem; order: 0; padding: 0.4rem 0.2rem; }
+  .song-layout.con-riel .order-rail { position: sticky; top: calc(var(--barra-alto, 3.5rem) + 0.4rem); order: 0; padding: 0.4rem 0.2rem; }
   .rail-abbr { font-size: 0.8rem; }
 }
-.song .block { scroll-margin-top: 5rem; }
+.song .block { scroll-margin-top: calc(var(--barra-alto, 3.5rem) + 0.9rem); }
 .sec-chip { white-space: nowrap; } .block-label { flex-wrap: wrap; }
 .codigo-iglesia { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; } .codigo-iglesia .codigo { font-size: 1.3rem; letter-spacing: 0.15em; }
 .carpeta-pasados { display: inline-flex; align-items: center; gap: 0.4rem; } .aviso { border-left: 4px solid #e9cf85; }
@@ -1492,7 +1492,7 @@ label.barra-btn { margin: 0; display: inline-grid; font-weight: 700; }
 
 /* Editar canción: nombre y botón fijos arriba al bajar */
 .editor-barra {
-  position: sticky; top: 3.4rem; z-index: 8; display: flex; align-items: center; gap: 0.6rem;
+  position: sticky; top: var(--barra-alto, 3.5rem); z-index: 8; display: flex; align-items: center; gap: 0.6rem;
   margin: 0 -0.5rem 1rem; padding: 0.55rem 0.6rem; border-radius: 18px;
   background: var(--surface); box-shadow: var(--shadow);
 }
@@ -1773,16 +1773,6 @@ a.tf-cabeza:hover { text-decoration: none; background: color-mix(in srgb, var(--
   font-weight: 800;
 }
 .brand-name { font-weight: 800; }
-.brand-context {
-  padding: 0.25rem 0.58rem;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-}
-.brand-cambiar { color: var(--muted); font-size: 0.75rem; }
 .tabs {
   gap: 0.2rem;
   padding: 0.23rem;
@@ -1853,7 +1843,6 @@ main.content {
   .topbar { gap: 0.55rem; padding: 0.55rem 0.85rem; }
   .brand { gap: 0.42rem; font-size: 0.96rem; }
   .brand-mark { width: 1.8rem; height: 1.8rem; border-radius: 0.65rem; }
-  .brand-context { padding: 0.22rem 0.5rem; font-size: 0.66rem; }
   .beta-pill { display: none; }
   .topbar .church-chip { max-width: 9.5rem; font-size: 0.78rem; }
   .tabs {
@@ -1878,7 +1867,6 @@ main.content {
   .tabs { -webkit-backdrop-filter: blur(18px) saturate(145%); }
 }
 @media (max-width: 400px) {
-  .brand-context { display: none; }
   .topbar .church-chip { max-width: 7rem; }
 }
 

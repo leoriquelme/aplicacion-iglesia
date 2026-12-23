@@ -15,17 +15,11 @@ import { CodigoAcceso } from '../components/Administracion.jsx';
 import { ServicioSemanal } from '../components/ServicioSemanal.jsx';
 import { AvisoRespaldo } from './Respaldo.jsx';
 import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
-import { elegirApp } from '../congrega/apps.js';
+import { APPS, elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
 import { PasosLobby } from './PrimerosPasos.jsx';
 import '../congrega/congrega.css';
-
-const APPS = [
-  { id: 'adora', ruta: '/', nombre: 'Adora', icon: 'music', texto: 'Canciones, servicios, equipos y letras en vivo.' },
-  { id: 'congrega', ruta: '/congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Hermanos, oración, cumpleaños y tu ficha.', iglesia: true },
-  { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Toma la asistencia de los servicios de hoy.', iglesia: true, equipo: true },
-];
 
 /** Los perfiles de quien usa la app, para mostrarlos bajo su nombre. */
 export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
