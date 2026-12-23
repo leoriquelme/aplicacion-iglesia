@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { marcadoDe, resumenJornada } from './marcado.js';
+import { clavesInactivas } from './datos.jsx';
 
 const people = [
   { key: 'a', nombre: 'Ana', familiaId: 'f' }, { key: 'b', nombre: 'Beto', familiaId: 'f' },
@@ -38,5 +39,13 @@ describe('cumpleaños y aniversarios en la estación', () => {
     expect(celebraciones({ aniversarioMD: '11-26' }, hoy)[0].texto).toBe('Estuvo de aniversario el jueves pasado');
     expect(celebraciones({ birthday: '12-25' }, hoy)).toEqual([]);
     expect(celebraciones({}, hoy)).toEqual([]);
+  });
+});
+
+describe('inactivos para el equipo de asistencia', () => {
+  it('el estado privado manda sobre el de la ficha antigua', () => {
+    const estados = new Map([['a', { estado: 'inactivo' }], ['b', { estado: 'activo' }]]);
+    const people = [{ key: 'a' }, { key: 'b', estado: 'inactivo' }, { key: 'c', estado: 'inactivo' }, { key: 'd' }];
+    expect(clavesInactivas(estados, people)).toEqual(['a', 'c']);
   });
 });

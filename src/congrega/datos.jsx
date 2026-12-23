@@ -20,6 +20,9 @@ export const CIVIL = ['Soltero/a', 'Casado/a', 'Novios / con pareja', 'Convivien
 export const ROLES_FAMILIA = ['Contacto principal', 'Cónyuge', 'Hijo/a', 'Otro'];
 
 export const activo = (p) => p.estado !== 'inactivo';
+/** Claves de quienes están inactivos: el estado privado manda; las fichas antiguas todavía lo traen en la visible. */
+export const clavesInactivas = (estados, people = []) => [...new Set([...estados.keys(), ...people.map((p) => p.key)])]
+  .filter((k) => (estados.get(k) || people.find((p) => p.key === k))?.estado === 'inactivo').sort();
 export const esMiembro = (p) => p.miembro === true;
 export const nombreDe = (p) => (p ? ([p.nombre, p.apellido].filter(Boolean).join(' ') || p.name || 'Sin nombre') : '');
 export const asistenciaId = (eventId, key) => `${eventId}__${key}`;
@@ -40,6 +43,9 @@ export function CongregaProvider({ children }) {
   const [cuentas, setCuentas] = useState(new Map());
   const [estadoPersonas, setEstadoPersonas] = useState(new Map());
   const [clasificacionPersonas, setClasificacionPersonas] = useState(new Map());
+  const [estadosListos, setEstadosListos] = useState(false);
+  // Claves de quienes están inactivos, para quien toma asistencia sin poder ver el estado. null = todavía no se sabe.
+  const [inactivos, setInactivos] = useState(null);
   const [listo, setListo] = useState({ familias: false, asistencia: false });
   const [listas, setListas] = useState([]);
   const [envios, setEnvios] = useState([]);
@@ -47,8 +53,8 @@ export function CongregaProvider({ children }) {
     const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...publico } = p;
     const estadoPrivado = estadoPersonas.get(p.key) || { miembro, estado, motivoInactivo, fechaInactivo };
     const clasificacion = clasificacionPersonas.get(p.key) || { tipo };
-    return { ...publico, ...(verPrivado ? estadoPrivado : {}), ...(verClasificacion ? clasificacion : {}) };
-  }), [peoplePublic, estadoPersonas, clasificacionPersonas, verPrivado, verClasificacion]);
+    return { ...publico, ...(verPrivado ? estadoPrivado : inactivos?.has(p.key) ? { estado: 'inactivo' } : {}), ...(verClasificacion ? clasificacion : {}) };
+  }), [peoplePublic, estadoPersonas, clasificacionPersonas, inactivos, verPrivado, verClasificacion]);
   const anotar = useCallback((accion, persona, detalle) => registrar(churchId, myUid, me?.name, accion, persona, detalle), [churchId, myUid, me?.name]);
 
   useEffect(() => {
@@ -66,9 +72,25 @@ export function CongregaProvider({ children }) {
   }, [churchId, verPrivado, myUid]);
   // Estado de membresía y actividad: solo Administrador y Pastor.
   useEffect(() => {
+    setEstadosListos(false);
     if (!churchId || !verPrivado) { setEstadoPersonas(new Map()); return undefined; }
-    return onSnapshot(collection(db, 'churches', churchId, 'estadoPersonas'), (s) => setEstadoPersonas(new Map(s.docs.map((d) => [d.id, d.data()]))), () => setEstadoPersonas(new Map()));
+    return onSnapshot(collection(db, 'churches', churchId, 'estadoPersonas'), { includeMetadataChanges: true }, (s) => {
+      setEstadoPersonas(new Map(s.docs.map((d) => [d.id, d.data()])));
+      if (!s.metadata.fromCache) setEstadosListos(true);
+    }, () => setEstadoPersonas(new Map()));
   }, [churchId, verPrivado]);
+  useEffect(() => {
+    setInactivos(null);
+    if (!churchId || !(verPrivado || marca)) return undefined;
+    return onSnapshot(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), (s) => setInactivos(s.exists() || verPrivado ? new Set(s.data()?.claves || []) : null), () => setInactivos(null));
+  }, [churchId, verPrivado, marca]);
+  // Quien ve el estado mantiene al día esa lista (por ejemplo, al dejar inactiva a una persona).
+  useEffect(() => {
+    if (!churchId || !verPrivado || soloLectura || !estadosListos || !inactivos) return;
+    const claves = clavesInactivas(estadoPersonas, peoplePublic);
+    if (claves.length === inactivos.size && claves.every((k) => inactivos.has(k))) return;
+    setDoc(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), { claves, at: Date.now() }).catch(() => {});
+  }, [churchId, verPrivado, soloLectura, estadosListos, inactivos, estadoPersonas, peoplePublic]);
   // Asistencia habitual (incluida la categoría “Activo”): Admin, Pastor y Administrativo de asistencia.
   useEffect(() => {
     if (!churchId || !verClasificacion) { setClasificacionPersonas(new Map()); return undefined; }
@@ -366,9 +388,9 @@ export function CongregaProvider({ children }) {
   }, [ref, myUid, anotar, people]);
 
   const value = useMemo(() => ({
-    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
+    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
     marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

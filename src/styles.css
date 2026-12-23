@@ -663,6 +663,8 @@ a.dato:hover { text-decoration: none; border-color: var(--primary); }
 .miembros { list-style: none; padding: 0.4rem 0.9rem; }
 .miembros li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
 .miembros li:last-child { border-bottom: none; }
+.miembros-roles { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.15rem; }
+.miembros-roles .role-pill { white-space: nowrap; }
 .rapido { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.4rem 0 0.8rem; }
 
 /* Ajustes: perfil */
@@ -1171,7 +1173,7 @@ img.logo-chip { background: #fff; }
 
 /* Insignias y elementos activos en lila */
 .role-pill, .perfil-cabeza .role-pill { background: var(--lila-bg); color: var(--lila-fg); }
-.role-pill.role-admin { background: var(--lila-bg); color: var(--lila-fg); }
+.role-pill.role-admin, .role-pill.role-dueno, .role-pill.role-pastor { background: var(--lila-bg); color: var(--lila-fg); }
 .role-pill.role-director { background: var(--cielo-bg); color: var(--cielo-fg); }
 .tab.active { background: var(--lila-bg); color: var(--lila-fg); }
 .badge, .badge-dorado { background: var(--durazno-bg); color: var(--durazno-fg); }

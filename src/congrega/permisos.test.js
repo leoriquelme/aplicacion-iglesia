@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entradaPermisos, permisosDe, pestanasAsistencia, pestanasCongrega, puedeCambiarPerfil, vistaPorId } from './permisos.js';
+import { entradaPermisos, ordenRol, permisosDe, pestanasAsistencia, pestanasCongrega, puedeCambiarPerfil, rolesVisibles, vistaPorId } from './permisos.js';
 
 describe('permisos por perfil', () => {
   it('Administrador: todo', () => {
@@ -75,5 +75,18 @@ describe('ver la app como otro perfil', () => {
   it('con el plan vencido se sigue viendo todo, pero no se edita', () => {
     const p = permisosDe({ role: 'admin', esDueno: true, soloLectura: true });
     expect(p).toMatchObject({ verPrivado: true, verNotas: true, verAsistencia: true, editarPersonas: false, editarFicha: false });
+  });
+});
+
+describe('roles que ven los demás', () => {
+  it('muestra el rol verdadero y deja Hermano solo a quien no tiene otro', () => {
+    expect(rolesVisibles({ role: 'admin', esDueno: true, perfiles: ['pastor'] })).toEqual(['dueno']);
+    expect(rolesVisibles({ role: 'colaborador', perfiles: ['pastor'] })).toEqual(['pastor']);
+    expect(rolesVisibles({ role: 'director', perfiles: ['asisAdmin'], enEquipo: true })).toEqual(['director', 'asisAdmin', 'asistencia']);
+    expect(rolesVisibles({ role: 'miembro' })).toEqual(['colaborador']);
+  });
+  it('el pastor va antes que el director y los hermanos al final', () => {
+    const r = [['colaborador'], ['director'], ['dueno'], ['pastor']].sort((a, b) => ordenRol(a) - ordenRol(b));
+    expect(r.flat()).toEqual(['dueno', 'pastor', 'director', 'colaborador']);
   });
 });

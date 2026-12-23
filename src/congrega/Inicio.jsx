@@ -243,7 +243,7 @@ function Recordatorio({ r, titulo, sub, onClick }) {
 }
 
 export default function Inicio() {
-  const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, aplicarCambio, admin, church } = useCongrega();
+  const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, aplicarCambio, admin, church, inactivos } = useCongrega();
   const [quienes, setQuienes] = useState(null);
   const [filtroEdad, setFiltroEdad] = useState('todos');
   // null = aún no elige: se parte en el Servicio de Adoración (culto), la reunión principal.
@@ -317,7 +317,7 @@ export default function Inicio() {
           {delta != null && <span className={`cg-delta ${delta >= 0 ? 'sube' : 'baja'}`}>{delta > 0 ? `▲ ${delta} más` : delta < 0 ? `▼ ${-delta} menos` : 'Igual'} que la vez anterior</span>}</div>
         <div className="card dato"><strong>{pm ? pm.v : '—'}</strong><span>Promedio de {nombreMes(mesProm)}{filtroTipo !== 'todos' ? ` · ${etiquetaTipo(filtroTipo)}` : ''}{pm ? ` (${pm.n} ${pm.n === 1 ? 'evento' : 'eventos'})` : ''}</span>
           {deltaMes != null && <span className={`cg-delta ${deltaMes >= 0 ? 'sube' : 'baja'}`}>{deltaMes > 0 ? `▲ ${deltaMes} más` : deltaMes < 0 ? `▼ ${-deltaMes} menos` : 'Igual'} que {nombreMes(mesAntes(mesProm))}</span>}</div>
-        <Link className="card dato" to="/congrega/personas"><strong>{activos.length}</strong><span>Personas activas · {activos.filter(esMiembro).length} miembros ›</span></Link>
+        <Link className="card dato" to="/congrega/personas"><strong>{isAdmin || inactivos ? activos.length : '—'}</strong><span>Personas activas{isAdmin ? ` · ${activos.filter(esMiembro).length} miembros` : ''} ›</span></Link>
         <div className="card dato cg-dato-ver">{ver && visitasMes > 0 && <VerQuienes titulo="Visitas nuevas este mes" grupos={[{ label: 'Visitas', ps: people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes) }]} onAbrir={setQuienes} />}<strong>{verClasificacion ? visitasMes : '—'}</strong><span>Visitas nuevas este mes</span></div>
       </div>
       <div className="cg-dash">

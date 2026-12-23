@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ROLES, conCuenta, useStore } from '../lib/store.jsx';
+import { conCuenta, useStore } from '../lib/store.jsx';
 import { CongregaProvider } from '../congrega/datos.jsx';
+import { useEquipoEstacion } from '../congrega/estacion.jsx';
+import { nombrePerfil, ordenRol, rolesVisibles } from '../congrega/permisos.js';
 import { PerfilesAcceso } from '../congrega/Ajustes.jsx';
 import '../congrega/congrega.css';
 import { Avatar } from '../components/Avatares.jsx';
@@ -10,7 +12,8 @@ import ElegirFoto from '../components/ElegirFoto.jsx';
 
 /** Nombre de la iglesia arriba y sus usuarios abajo. El administrador además cambia perfiles. */
 export default function Miembros() {
-  const { mode, church, people: todas = [], me, can, setChurchLogo, isTest } = useStore();
+  const { mode, church, people: todas = [], me, can, setChurchLogo, isTest, churchId, perfilesPorUid } = useStore();
+  const equipo = useEquipoEstacion(mode === 'cloud' ? churchId : null);
   const people = conCuenta(todas, isTest);
   const sinCuenta = todas.length - people.length;
   const desde = useLocation().state?.from;
@@ -22,7 +25,11 @@ export default function Miembros() {
       </div>
     );
   }
-  const sorted = [...people].sort((a, b) => (b.role === 'admin') - (a.role === 'admin') || (b.role === 'director') - (a.role === 'director') || (a.name || '').localeCompare(b.name || '', 'es'));
+  const conRoles = people.map((p) => ({
+    ...p,
+    roles: rolesVisibles({ role: p.role, perfiles: perfilesPorUid?.get(p.key), enEquipo: equipo.get(p.key)?.estado === 'aceptado', esDueno: church?.ownerUid === p.key }),
+  }));
+  const sorted = conRoles.sort((a, b) => ordenRol(a.roles) - ordenRol(b.roles) || (a.name || '').localeCompare(b.name || '', 'es'));
   return (
     <div className="page">
       {desde === 'ajustes'
@@ -48,8 +55,7 @@ export default function Miembros() {
           {sorted.map((p) => (
             <li key={p.key}>
               <Avatar name={p.name} personKey={p.key} />
-              <span className="grow"><strong>{p.name}</strong>{p.key === me?.key && <span className="muted"> (tú)</span>}</span>
-              <span className={`role-pill role-${p.role}`}>{ROLES[p.role]?.label || 'Hermano'}</span>
+              <span className="grow"><strong>{p.name}</strong>{p.key === me?.key && <span className="muted"> (tú)</span>}<span className="miembros-roles">{p.roles.map((r) => <span key={r} className={`role-pill role-${r}`}>{nombrePerfil(r)}</span>)}</span></span>
             </li>
           ))}
         </ul>

@@ -172,6 +172,9 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-tarjeta.presente .cg-tarjeta-meta { color: var(--cg-ok); font-weight: 700; }
 .cg-estacion-modal { max-width: 28rem; width: 100%; }
 .cg-estacion-modal .cg-familia { order: 0; text-align: left; }
+/* Familias grandes: se desliza la lista y el botón Listo queda siempre a la vista. */
+.cg-modal-familia > * { flex: none; }
+.cg-modal-familia > .cg-familia { flex: 1 1 auto; min-height: 7rem; overflow-y: auto; overscroll-behavior: contain; }
 .cg-estacion-buscar .btn.ghost { white-space: nowrap; }
 .cg-agregar-visita { width: 100%; min-height: 3.2rem; font-size: 1.1rem; }
 .cg-barra-final { display: flex; gap: 0.6rem; flex-wrap: wrap; }
@@ -399,3 +402,10 @@ button.cg-item { width: 100%; background: none; border: 0; border-bottom: 1px so
 .respaldo-plan li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
 .respaldo-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .respaldo-aviso .grow { display: flex; flex-direction: column; min-width: 14rem; }
+
+/* Agenda en celular: Agendar va en su propia línea, bajo el nombre del evento. */
+@media (max-width: 560px) {
+  .agenda-fila { flex-wrap: wrap; row-gap: 0.2rem; }
+  .agenda-fila .agenda-quien { flex: 1 0 calc(100% - 4.5rem); max-width: calc(100% - 4.5rem); }
+  .agenda-fila .btn { margin-left: 2.7rem; }
+}
