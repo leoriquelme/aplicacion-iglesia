@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
-import { plataformaActual } from '../lib/plataforma.js';
+import { appInstalada, plataformaActual } from '../lib/plataforma.js';
 
 let guardado = null; // Aviso de instalación de Android/PC (Chrome, Edge).
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); guardado = e; });
 
-const instalada = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
 /**
  * Botón "Instalar app" que sirve en iPhone y Android.
@@ -14,7 +13,7 @@ const instalada = () => window.matchMedia?.('(display-mode: standalone)').matche
  */
 export default function InstalarCard({ bare = false }) {
   const [puede, setPuede] = useState(Boolean(guardado));
-  const [hecho, setHecho] = useState(instalada());
+  const [hecho, setHecho] = useState(appInstalada());
   const [guia, setGuia] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const donde = plataformaActual();

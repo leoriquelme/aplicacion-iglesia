@@ -754,6 +754,8 @@ describe('Planes y cupones', () => {
     await assertSucceeds(conPlan(cuenta('bea'), 'bea', 'Bea Uno'));
     await assertFails(setDoc(doc(ana(), 'config', 'planes'), { activo: true, precio: 14990 }));
     await assertSucceeds(setDoc(doc(leo(), 'config', 'planes'), { activo: true, precio: 14990 }));
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'config', 'planes'))); // la portada
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'cupones', 'FUNDADORA')));
     await assertFails(conPlan(cuenta('cris'), 'cris', 'Cris Uno'));
     await assertFails(conPlan(cuenta('cris'), 'cris', 'Cris Uno', 'gratis'));
     await assertSucceeds(conPlan(cuenta('cris'), 'cris', 'Cris Uno', 'prueba'));

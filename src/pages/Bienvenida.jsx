@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { APP_ETAPA, APP_NOMBRE } from '../lib/marca.js';
 import {
   crearCuentaConCorreo, entrarConCorreo, entrarConGoogle, mensajeAcceso, recuperarContrasena,
@@ -15,6 +16,7 @@ export default function Bienvenida({ notice }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
+  const { pathname } = useLocation();
 
   const hacer = (fn) => async (e) => {
     e?.preventDefault();
@@ -43,7 +45,7 @@ export default function Bienvenida({ notice }) {
       <div className="welcome-card card">
         <img className="welcome-adora" src="icono-192.png" alt="" width="96" height="96" />
         <h1>{APP_NOMBRE} <span className="beta-pill">{APP_ETAPA}</span></h1>
-        <p className="muted">Letras y acordes para tu iglesia</p>
+        <p className="muted">Canciones, hermanos y asistencia de tu iglesia</p>
         {notice && <p className="error">{notice}</p>}
         {invitacionPendiente() && (
           <p className="aviso-invitacion">
@@ -101,6 +103,7 @@ export default function Bienvenida({ notice }) {
           ) : (
             <button className="btn ghost small" onClick={() => { setModo('entrar'); setError(''); setOk(''); }}>Ya tengo cuenta: entrar</button>
           )}
+          {pathname === '/entrar' && <Link className="btn ghost small" to="/">Volver al inicio</Link>}
         </div>
       </div>
     </div>
