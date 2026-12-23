@@ -13,6 +13,8 @@ describe('tipos de evento', () => {
   it('sugiere culto el domingo y oración otro día', () => {
     expect(tipoSugerido('2026-11-29')).toBe('culto');
     expect(tipoSugerido('2026-11-25')).toBe('oracion');
+    expect(tipoSugerido('2026-11-28', 6)).toBe('culto');
+    expect(tipoSugerido('2026-11-29', 6)).toBe('oracion');
   });
   it('arma el evento nuevo con nombre por defecto', () => {
     expect(eventoNuevo({ tipo: 'oracion', nombre: ' ', fecha: '2026-11-25' })).toEqual({ name: 'Servicio de Oración', tipo: 'oracion', date: '2026-11-25', time: '', items: [] });

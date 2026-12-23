@@ -26,10 +26,10 @@ export function tipoEvento(ev) {
 export const etiquetaTipo = (k) => POR_CLAVE.get(k)?.l || 'Otro';
 export const nombrePorDefecto = (k) => POR_CLAVE.get(k)?.nombre || '';
 
-/** Tipo sugerido al abrir un evento: domingo → Servicio de Adoración; otro día → Servicio de Oración. */
-export function tipoSugerido(fechaISO) {
+/** Tipo sugerido al abrir un evento: el día del servicio de la iglesia → Servicio de Adoración; otro día → Servicio de Oración. */
+export function tipoSugerido(fechaISO, diaServicio = 0) {
   const d = new Date(`${fechaISO}T12:00:00`);
-  return d.getDay() === 0 ? 'culto' : 'oracion';
+  return d.getDay() === diaServicio ? 'culto' : 'oracion';
 }
 
 /** Documento del evento nuevo, listo para saveEvent. */

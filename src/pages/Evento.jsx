@@ -22,7 +22,7 @@ import { esLinkSpotify } from '../lib/spotify.js';
 export default function Evento() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { events, songs, settings, saveEvent, deleteEvent, can, mode } = useStore();
+  const { events, songs, settings, saveEvent, deleteEvent, can, mode, church } = useStore();
   const [q, setQ] = useState('');
   const [openOrder, setOpenOrder] = useState(null);
   const [abierta, setAbierta] = useState(null);
@@ -34,7 +34,7 @@ export default function Evento() {
   const [otra, setOtra] = useState('');
   // Evento nuevo: se arma aquí y solo se guarda al pulsar "Crear evento".
   const isNew = id === 'nuevo';
-  const [draft, setDraft] = useState(() => ({ name: 'Servicio de Adoración', date: todayISO(), time: '11:00', notes: '', items: [] }));
+  const [draft, setDraft] = useState(() => ({ name: 'Servicio de Adoración', date: todayISO(), time: church?.servicio?.elegido ? church.servicio.hora : '11:00', notes: '', items: [] }));
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
   const event = isNew ? draft : events.find((e) => e.id === id);
