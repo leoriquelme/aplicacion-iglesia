@@ -159,15 +159,51 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 
 /* ── Color de cada app ─────────────────────────────────────────────────── */
 /* data-app va en .app (la app abierta) y en cada fila del menú de apps.
-   --app: fondo de la barra. --app-tinta: letra encima. --app-letra: el mismo tono, legible sobre fondo claro. */
-[data-app='adora'] { --app: #f0a030; --app-tinta: #2e1c00; --app-letra: #945200; }
-[data-app='congrega'] { --app: #0a7d54; --app-tinta: #ffffff; --app-letra: #0a7550; }
-[data-app='asistencia'] { --app: #c62828; --app-tinta: #ffffff; --app-letra: #b92222; }
-[data-app='iglesia'] { --app: #5b4bd6; --app-tinta: #ffffff; --app-letra: #5b4bd6; }
+   --app: fondo de la barra. --app-2: hacia dónde va el degradado de la barra. --app-tinta: letra encima. --app-letra: el mismo tono, legible sobre fondo claro. */
+[data-app='adora'] { --app: #f0a030; --app-2: #f6bb4f; --app-tinta: #2e1c00; --app-letra: #945200; }
+[data-app='congrega'] { --app: #0a7d54; --app-2: #0b7580; --app-tinta: #ffffff; --app-letra: #0a7550; }
+[data-app='asistencia'] { --app: #c62828; --app-2: #c2256b; --app-tinta: #ffffff; --app-letra: #b92222; }
+[data-app='iglesia'] { --app: #5b4bd6; --app-2: #a13cc0; --app-tinta: #ffffff; --app-letra: #5b4bd6; }
 :root[data-theme='oscuro'] [data-app='adora'] { --app-letra: #f7c55a; }
 :root[data-theme='oscuro'] [data-app='congrega'] { --app-letra: #52d6a2; }
 :root[data-theme='oscuro'] [data-app='asistencia'] { --app-letra: #ff9d94; }
 :root[data-theme='oscuro'] [data-app='iglesia'] { --app-letra: #b3a8ff; }
+
+/* ── Fondo y sombras de la app abierta ─────────────────────────────────── */
+/* Dentro de una app el fondo es casi blanco, con una sola luz de su color arriba, y las tarjetas son
+   blancas con una sombra suave del mismo tono. (La portada y la entrada siguen con body::before.) */
+.app { position: relative; }
+.app::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--app) 9%, transparent), transparent 24rem),
+    radial-gradient(60% 24rem at 100% 0%, color-mix(in srgb, var(--app-2) 9%, transparent), transparent),
+    #f8f8fc;
+}
+:root[data-theme='oscuro'] .app::before {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--app) 24%, transparent), transparent 24rem),
+    var(--bg);
+}
+:root:not([data-theme='oscuro']) .app {
+  --sombra: color-mix(in srgb, var(--app) 30%, rgba(40, 44, 90, 0.5));
+  --glass: linear-gradient(180deg, #ffffff, #fdfdff);
+  --glass-shadow:
+    0 0 0 0.5px var(--glass-line),
+    0 12px 30px -16px color-mix(in srgb, var(--sombra) 50%, transparent);
+  --glass-shadow-up:
+    0 0 0 0.5px var(--glass-line),
+    0 20px 42px -16px color-mix(in srgb, var(--sombra) 62%, transparent);
+  --shadow: var(--glass-shadow);
+  --shadow-float: var(--glass-shadow-up);
+}
+:root[data-theme='oscuro'] .lobby .lobby-iglesia { background: var(--surface); }
+/* Lobby: el color de la barra sigue hacia abajo y la tarjeta de la iglesia queda montada encima */
+.app:has(.lobby-iglesia)::after {
+  content: ''; position: absolute; inset: 0 0 auto; height: 11.5rem; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--app), var(--app-2));
+  border-radius: 0 0 32px 32px;
+}
 
 /* ── Barra de arriba ───────────────────────────────────────────────────── */
 /* Fila de color con las apps y, en el computador, las pestañas de la app debajo.
@@ -190,7 +226,7 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: 1rem;
   min-height: 3.5rem; padding: 0.45rem 1.5rem;
-  color: var(--app-tinta); background-color: var(--app);
+  color: var(--app-tinta); background: linear-gradient(90deg, var(--app), var(--app-2)) var(--app);
   transition: background-color 420ms ease, color 200ms ease;
 }
 .topbar-fila :is(a, button):focus-visible { outline-color: var(--app-tinta); }
@@ -601,7 +637,7 @@ input[type='range'] { accent-color: var(--primary); }
 
 /* Imprimir: sin luces ni vidrio */
 @media print {
-  body::before { display: none; }
+  body::before, .app::before, .app::after { display: none; }
   html, body { background: #fff; }
   .card, .grupo-filas { background: #fff; box-shadow: none; border-color: #ddd; }
 }
@@ -620,7 +656,7 @@ input[type='range'] { accent-color: var(--primary); }
 .lobby-yo { display: flex; align-items: center; gap: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--glass-line); color: inherit; text-decoration: none; }
 .lobby-yo strong { display: block; }
 .lobby-etiquetas { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.2rem; }
-.lobby-etiquetas .cg-chip { background: color-mix(in srgb, var(--t-iglesia) 12%, transparent); color: var(--t-iglesia); }
+.lobby-etiquetas .cg-chip { display: inline-flex; align-items: center; min-height: 0; padding: 0.15rem 0.7rem; background: color-mix(in srgb, var(--t-iglesia) 12%, transparent); color: var(--t-iglesia); }
 :root[data-theme='oscuro'] .lobby-etiquetas .cg-chip { color: var(--t-iglesia-2); }
 .lobby-perfil { flex: none; display: inline-flex; align-items: center; gap: 0.1rem; font-weight: 700; font-size: 0.92rem; color: var(--t-iglesia); }
 :root[data-theme='oscuro'] .lobby-perfil { color: var(--t-iglesia-2); }
