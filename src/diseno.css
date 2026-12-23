@@ -736,3 +736,9 @@ input[type='range'] { accent-color: var(--primary); }
 .importar-lista { max-height: 60vh; overflow: auto; }
 .importar-lista > .cg-item { flex: none; }
 .importar-aviso { color: var(--cg-warn); }
+
+/* Ventanas más altas que la pantalla: se deslizan por dentro. */
+.modal { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+
+/* En vivo (Presentar): rojo con letra blanca, también sobre el fondo negro. */
+.present .btn.en-vivo-btn { background: #c62828; border-color: #c62828; color: #fff; box-shadow: none; }

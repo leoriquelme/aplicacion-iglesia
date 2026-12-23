@@ -461,6 +461,8 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
       .filter((p) => !p.uid || roleOf[p.key]) // quien salió de la iglesia ya no aparece
       .map((p) => (p.uid ? { ...p, role: roleOf[p.key] } : p));
   }, [peopleDocs, members]);
+  // Roles extra de cada cuenta (Pastor, Coordinador de asistencia). Van aparte: no son parte de la ficha.
+  const perfilesPorUid = useMemo(() => new Map(members.map((m) => [m.uid, m.perfiles || []])), [members]);
   const person = mySession ? people.find((p) => p.key === mySession.key) : null;
 
   // Inscripciones con el nombre actual de cada persona. En los eventos que vienen no aparece
@@ -762,8 +764,9 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
     clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
     favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
+    perfilesPorUid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, church.servicio?.dia, church.servicio?.hora, church.servicio?.elegido, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, church.servicio?.dia, church.servicio?.hora, church.servicio?.elegido, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|'), perfilesPorUid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

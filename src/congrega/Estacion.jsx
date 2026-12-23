@@ -42,7 +42,8 @@ export default function Estacion() {
 
   const m = marcadoDe(ctx, ev, setError);
   const q = norm(buscar);
-  const base = people.filter((p) => (q ? coincide(p, q, familias) : activo(p) || m.presentes.has(p.key)));
+  // Al buscar, el Coordinador también encuentra a los inactivos (por si alguien volvió); el equipo no los ve.
+  const base = people.filter((p) => (q ? coincide(p, q, familias) && (ctx.asisAdmin || activo(p) || m.presentes.has(p.key)) : activo(p) || m.presentes.has(p.key)));
   const nPresentes = base.filter((p) => m.presentes.has(p.key)).length;
   const nAyudando = base.filter((p) => m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador').length;
   const lista = base.filter((p) => (filtro === 'presentes' ? m.presentes.has(p.key) : filtro === 'ausentes' ? !m.presentes.has(p.key)
@@ -144,7 +145,7 @@ export default function Estacion() {
 
       {familia && (
         <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Familia" onClick={(e) => e.target === e.currentTarget && setFamilia(null)}>
-          <div className="modal cg-stack cg-estacion-modal">
+          <div className="modal cg-stack cg-estacion-modal cg-modal-familia">
             <h2>¡Hola, {familia.nombre || nombreDe(familia)}!</h2>
             {[familia, ...m.familiaDe(familia)].flatMap((x) => fiesta(x).map((f) => <div key={x.key + f.tipo} className="cg-aviso info">{f.icono} {nombreDe(x)}: {f.texto}</div>))}
             <p className="muted">Marcamos a la familia {familias.get(familia.familiaId)?.name || ''}. Si alguien no vino, tócalo para quitarlo.</p>

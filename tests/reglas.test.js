@@ -861,3 +861,26 @@ describe('importar personas desde una lista', () => {
     await assertSucceeds(b.commit());
   });
 });
+
+describe('inactivos para tomar asistencia', () => {
+  const inactivos = (db) => doc(db, 'churches', C, 'listaAsistencia', 'inactivos');
+  it('la escriben Administrador y Pastor; la leen también el Coordinador y el equipo aceptado, no un Hermano', async () => {
+    for (const [u, name] of [['juan', 'Juan'], ['luisa', 'Luisa'], ['pablo', 'Pablo'], ['marta', 'Marta']]) await unirse(cuenta(u), u, 'ABCDEF', { name });
+    const ana = cuenta('ana');
+    await updateDoc(doc(ana, 'churches', C, 'members', 'luisa'), { perfiles: ['asisAdmin'] });
+    await updateDoc(doc(ana, 'churches', C, 'members', 'pablo'), { perfiles: ['pastor'] });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'churches', C, 'equipoEstacion', 'juan'), { estado: 'aceptado', por: 'ana', at: 1 });
+    });
+    await assertSucceeds(setDoc(inactivos(ana), { claves: ['p1'], at: 1 }));
+    await assertSucceeds(setDoc(inactivos(cuenta('pablo')), { claves: ['p1', 'p2'], at: 2 }));
+    await assertSucceeds(getDoc(inactivos(cuenta('luisa'))));
+    await assertSucceeds(getDoc(inactivos(cuenta('juan'))));
+    await assertFails(getDoc(inactivos(cuenta('marta'))));
+    await assertFails(setDoc(inactivos(cuenta('juan')), { claves: [], at: 3 }));
+    await assertFails(setDoc(inactivos(cuenta('luisa')), { claves: [], at: 3 }));
+    await assertFails(setDoc(inactivos(ana), { claves: ['p1'], motivo: 'Fallecido/a', at: 3 }));
+    // El motivo sigue siendo privado.
+    await assertFails(getDoc(doc(cuenta('juan'), 'churches', C, 'estadoPersonas', 'p1')));
+  });
+});

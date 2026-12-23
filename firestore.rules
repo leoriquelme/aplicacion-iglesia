@@ -17,6 +17,7 @@ rules_version = '2';
 // churches/{iglesia}/members/{uid}   { key (= uid), name, role, code, joinedAt }  ← quién pertenece y con qué perfil (lo que vale)
 // churches/{iglesia}/people/{uid}    ← ficha visible; sin estado ni categoría de asistencia habitual
 // churches/{iglesia}/estadoPersonas/{uid} { miembro, estado, motivoInactivo, fechaInactivo } ← solo Administrador y Pastor
+// churches/{iglesia}/listaAsistencia/inactivos { claves, at } ← a quiénes no mostrar al tomar asistencia (sin el motivo)
 // churches/{iglesia}/clasificacionPersonas/{uid} { tipo } ← Admin, Pastor y Administrativo de asistencia
 // churches/{iglesia}/participations/{evento__persona}, favorites/{persona}, songs, events
 // feedback/{id}                      ← sugerencias de mejoras: las envía cualquiera con cuenta, las lee solo el Super Admin
@@ -458,6 +459,16 @@ service cloud.firestore {
             && request.resource.data.get('estado', 'activo') == 'activo'
             && exists(personPath(c, key)) && get(personPath(c, key)).data.get('uid', '') == ''));
         allow update: if vigente(c) && isPastor(c) && validPrivateStatus(request.resource.data);
+        allow delete: if isAdmin(c);
+      }
+      // Quiénes están inactivos (solo sus claves, sin el motivo): para que el equipo de asistencia no los vea ni los marque.
+      // La mantiene al día la app de quien puede ver el estado (Administrador y Pastor).
+      match /listaAsistencia/{id} {
+        allow get: if isPastor(c) || canCheckin(c);
+        allow create, update: if isPastor(c) && vigente(c) && id == 'inactivos'
+          && request.resource.data.keys().hasOnly(['claves', 'at'])
+          && request.resource.data.claves is list && request.resource.data.claves.size() <= 5000
+          && request.resource.data.at is int;
         allow delete: if isAdmin(c);
       }
       // Clasificación de asistencia (incluye “Activo”): Admin, Pastor y Administrativo de asistencia.

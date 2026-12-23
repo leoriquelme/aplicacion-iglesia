@@ -24,7 +24,7 @@ export const MAX_EQUIPO_ESTACION = 8;
 export const QUE_HACE = {
   dueno: 'Todo. Nombra o quita Administradores, ve las notas pastorales y de salud y el registro de cambios. Nadie le puede quitar el perfil.',
   admin: 'Todo en las 3 apps, menos nombrar Administradores y ver notas pastorales o de salud. Asigna los demás roles e invita.',
-  pastor: 'Congrega: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias y ve los reportes de asistencia.',
+  pastor: 'Mi iglesia: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias y ve los reportes de asistencia.',
   director: 'Adora: crea y edita canciones y servicios y pasa la letra en vivo. Ve a quienes participan en Adora.',
   asisAdmin: 'Asistencia: crea eventos, arma el equipo, aprueba turnos, corrige días pasados y ve los reportes.',
   asistencia: 'Equipo de asistencia (hasta 8): con turno aprobado, marca la asistencia de ese día y agrega visitas. No ve teléfonos ni direcciones.',
@@ -33,6 +33,15 @@ export const QUE_HACE = {
 QUE_HACE.miembro = QUE_HACE.colaborador;
 
 export const nombrePerfil = (rol) => ({ ...Object.fromEntries([...PERFIL_PRINCIPAL, ...PERFILES_EXTRA]), miembro: 'Hermano', asistencia: 'Equipo de asistencia', dueno: 'Dueño' })[rol] || 'Hermano';
+
+/** Roles de una persona para mostrarlos a los demás, el más importante primero. Hermano solo si no tiene otro. */
+export function rolesVisibles({ role, perfiles = [], enEquipo = false, esDueno = false } = {}) {
+  if (role === 'admin') return [esDueno ? 'dueno' : 'admin'];
+  const r = [perfiles.includes('pastor') && 'pastor', role === 'director' && 'director', perfiles.includes('asisAdmin') && 'asisAdmin', enEquipo && 'asistencia'].filter(Boolean);
+  return r.length ? r : ['colaborador'];
+}
+const ORDEN_ROLES = ['dueno', 'pastor', 'admin', 'director', 'asisAdmin', 'asistencia', 'colaborador'];
+export const ordenRol = (roles) => ORDEN_ROLES.indexOf(roles[0]);
 
 /**
  * Permisos de quien usa la app.
