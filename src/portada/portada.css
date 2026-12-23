@@ -1,8 +1,8 @@
 /* Portada (sin haber entrado). */
 .portada { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem) 4rem; overflow-x: clip; }
 .portada [data-app='adora'] { --t: var(--t-adora); --t2: var(--t-adora-2); --fuerte: var(--durazno-fg); }
-.portada [data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); --fuerte: var(--rosa-fg); }
-.portada [data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); --fuerte: var(--menta-fg); }
+.portada [data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); --fuerte: var(--menta-fg); }
+.portada [data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); --fuerte: var(--rojo-fg); }
 
 .portada-barra { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0; }
 .portada-barra .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.2rem; color: var(--text); }
@@ -68,7 +68,7 @@
   transition: border-color 160ms ease, background-color 160ms ease, transform 420ms var(--resorte);
 }
 .portada-llegan button .avatar { transition: opacity 160ms ease; opacity: 0.55; }
-.portada-llegan button[aria-pressed='true'] { border-color: var(--t); background: color-mix(in srgb, var(--t) 14%, transparent); }
+.portada-llegan button[aria-pressed='true'] { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 14%, transparent); }
 .portada-llegan button[aria-pressed='true'] .avatar { opacity: 1; }
 
 /* ── Empezar, precio y cierre ── */

@@ -1,6 +1,6 @@
 // Botones para pasar de una app a otra desde la barra de arriba. En el computador hay un botón por app;
 // en el celular, un solo botón con la app actual que despliega las demás. El color de la barra lo pone
-// diseno.css según data-app (Adora dorado, Mi iglesia rosa, Asistencia verde, el lobby violeta).
+// diseno.css según data-app (Adora dorado, Mi iglesia verde, Asistencia roja, el lobby violeta).
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APPS, elegirApp } from '../congrega/apps.js';
