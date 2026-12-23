@@ -154,10 +154,25 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
   outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent); outline-offset: 2px;
 }
 
+/* ── Color de cada app ─────────────────────────────────────────────────── */
+/* data-app va en .app (la app abierta) y en cada fila del menú de apps.
+   --app: fondo de la barra. --app-tinta: letra encima. --app-letra: el mismo tono, legible sobre fondo claro. */
+[data-app='adora'] { --app: #f0a030; --app-tinta: #2e1c00; --app-letra: #945200; }
+[data-app='congrega'] { --app: #cf3557; --app-tinta: #ffffff; --app-letra: #c02c4d; }
+[data-app='asistencia'] { --app: #0a7d54; --app-tinta: #ffffff; --app-letra: #0a7550; }
+[data-app='iglesia'] { --app: #5b4bd6; --app-tinta: #ffffff; --app-letra: #5b4bd6; }
+:root[data-theme='oscuro'] [data-app='adora'] { --app-letra: #f7c55a; }
+:root[data-theme='oscuro'] [data-app='congrega'] { --app-letra: #ff9aae; }
+:root[data-theme='oscuro'] [data-app='asistencia'] { --app-letra: #52d6a2; }
+:root[data-theme='oscuro'] [data-app='iglesia'] { --app-letra: #b3a8ff; }
+
 /* ── Barra de arriba ───────────────────────────────────────────────────── */
-/* El desenfoque va en un ::before: si fuera en la barra misma, la barra de pestañas
-   (fixed, que vive adentro) quedaría pegada arriba en Safari. */
+/* Fila de color con las apps y, en el computador, las pestañas de la app debajo.
+   El desenfoque va en un ::before: si fuera en la barra misma, la barra de pestañas
+   (fixed en el teléfono, que vive adentro) quedaría pegada arriba en Safari. */
+.app { --barra-alto: 6.9rem; }
 .topbar {
+  display: block; padding: 0;
   background: transparent; border-bottom: 0; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
   isolation: isolate;
@@ -168,28 +183,90 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   box-shadow: inset 0 -0.5px 0 var(--glass-line);
 }
+.topbar-fila {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 1rem;
+  min-height: 3.5rem; padding: 0.45rem 1.5rem;
+  color: var(--app-tinta); background-color: var(--app);
+  transition: background-color 420ms ease, color 200ms ease;
+}
+.topbar-fila :is(a, button):focus-visible { outline-color: var(--app-tinta); }
+.topbar .brand { color: inherit; }
+.topbar .brand:hover { text-decoration: none; }
+.topbar .brand-mark { color: inherit; background: color-mix(in srgb, var(--app-tinta) 18%, transparent); box-shadow: none; }
+.topbar .beta-pill { color: inherit; background: color-mix(in srgb, var(--app-tinta) 14%, transparent); }
+
+/* Computador: un botón por app; el de la app abierta va en blanco */
+.apps-botones { display: flex; gap: 0.25rem; }
+.app-boton {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.6rem; padding: 0.4rem 1rem;
+  border-radius: 999px; color: inherit; font-weight: 650; white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.app-boton:hover { text-decoration: none; }
+.app-boton[aria-current] { background: #fff; color: var(--app); }
+.app[data-app='adora'] .app-boton[aria-current] { color: #945200; }
+.app-boton.bloqueada { opacity: 0.6; cursor: not-allowed; }
+@media (hover: hover) {
+  .app-boton:not([aria-current], .bloqueada):hover { background: color-mix(in srgb, var(--app-tinta) 14%, transparent); }
+}
+
+/* Celular: un solo botón que despliega las apps */
+.apps-menu { display: none; position: relative; }
+.apps-menu-boton {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.4rem 0.95rem;
+  border: 0; border-radius: 999px; font: inherit; font-weight: 750; white-space: nowrap; cursor: pointer;
+  color: inherit; background: color-mix(in srgb, var(--app-tinta) 16%, transparent);
+}
+.apps-menu-flecha { font-size: 0.85em; transition: transform 200ms ease; }
+.apps-menu-boton[aria-expanded='true'] .apps-menu-flecha { transform: rotate(180deg); }
+.apps-menu-panel {
+  position: absolute; left: 0; top: calc(100% + 0.6rem); width: min(19rem, calc(100vw - 5rem));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; padding: 0.4rem; border-radius: 22px;
+  color: var(--text); background: var(--surface); box-shadow: var(--glass-shadow-up);
+  transform-origin: 20% 0; animation: apps-abre 180ms var(--suave);
+}
+@keyframes apps-abre { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+.apps-menu-fila { display: flex; align-items: center; gap: 0.75rem; min-height: 3.4rem; padding: 0.4rem 0.6rem; border-radius: 16px; color: inherit; }
+.apps-menu-fila:hover { text-decoration: none; }
+.apps-menu-fila .grow { flex: 1 1 0; min-width: 0; display: grid; line-height: 1.25; }
+.apps-menu-fila .muted { font-size: 0.82rem; }
+.apps-menu-fila[aria-current] { background: color-mix(in srgb, var(--app) 14%, transparent); }
+.apps-menu-fila:focus-visible { outline-color: var(--app-letra); }
+.apps-menu-icono { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.8rem; color: var(--app-tinta); background: var(--app); }
+.apps-menu-fila.bloqueada .apps-menu-icono { color: var(--muted); background: var(--surface-2); }
+.apps-menu-aqui { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--app-letra); }
+@media (max-width: 640px) {
+  .app { --barra-alto: 3.5rem; }
+  .topbar-fila { gap: 0.55rem; padding: 0.35rem 0.85rem; }
+  .topbar .brand-name, .apps-botones { display: none; }
+  .apps-menu { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .apps-menu-panel { animation: none; } }
+
 .brand { font-weight: 800; letter-spacing: -0.03em; }
 .brand-mark {
   border: 0; border-radius: 0.7rem; color: #fff;
   background: linear-gradient(160deg, var(--primary-2), var(--primary));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -6px color-mix(in srgb, var(--primary) 80%, transparent);
 }
-.brand-context { background: var(--primary-soft); color: var(--primary); }
 .topbar .church-chip {
-  background: var(--glass); border: 1px solid var(--glass-edge);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px var(--glass-line);
-  color: var(--muted); font-weight: 600; font-size: 0.8rem;
+  border: 0; background: color-mix(in srgb, var(--app-tinta) 14%, transparent);
+  color: inherit; font-weight: 600; font-size: 0.8rem;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
 /* ── Pestañas ──────────────────────────────────────────────────────────── */
-.tabs { background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
+@media (min-width: 641px) {
+  .tabs { padding: 0.35rem 1.5rem; border: 0; border-radius: 0; background: none; box-shadow: none; overflow-x: auto; }
+}
 .tab { color: var(--muted); font-weight: 650; transition: color 200ms ease, background-color 200ms ease, transform 420ms var(--resorte); }
-.tab.active { color: var(--primary); background: var(--primary-soft); box-shadow: none; }
+.tab.active { color: var(--app-letra); background: color-mix(in srgb, var(--app) 15%, transparent); box-shadow: none; }
 .tab-icon { transition: transform 420ms var(--resorte); }
 .tab.active .tab-icon { transform: scale(1.12); }
 @media (max-width: 640px) {
   .tabs {
+    border: 1px solid var(--glass-edge);
     left: 0.75rem; right: 0.75rem; bottom: calc(0.6rem + env(safe-area-inset-bottom));
     padding: 0.35rem; border-radius: 30px;
     background: var(--glass-chrome);
@@ -197,7 +274,6 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
     box-shadow: var(--glass-shadow-up);
   }
   .tab { border-radius: 24px; padding: 0.5rem 0.2rem 0.45rem; font-size: 0.72rem; gap: 0.15rem; }
-  .tab.active { background: var(--primary-soft); }
 }
 
 /* ── Entrada de cada página ────────────────────────────────────────────── */

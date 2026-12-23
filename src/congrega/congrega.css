@@ -1,7 +1,6 @@
 /* Congrega: usa los mismos colores de Adora (variables de styles.css), con un verde para "presente". */
 .brand { text-decoration: none; }
 .brand:hover { text-decoration: none; }
-.brand-cambiar { font-size: 0.75em; opacity: 0.6; }
 
 .cg { --cg-ok: var(--ok, #138a52); --cg-ok-soft: color-mix(in srgb, var(--cg-ok) 14%, var(--surface)); --cg-warn: #9a5b00; --cg-warn-soft: color-mix(in srgb, #f0b860 24%, var(--surface)); }
 .cg-stack { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
