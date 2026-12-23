@@ -46,6 +46,7 @@ export function CongregaProvider({ children }) {
   const [estadosListos, setEstadosListos] = useState(false);
   // Claves de quienes están inactivos, para quien toma asistencia sin poder ver el estado. null = todavía no se sabe.
   const [inactivos, setInactivos] = useState(null);
+  const [listaCreada, setListaCreada] = useState(false);
   const [listo, setListo] = useState({ familias: false, asistencia: false });
   const [listas, setListas] = useState([]);
   const [envios, setEnvios] = useState([]);
@@ -82,15 +83,19 @@ export function CongregaProvider({ children }) {
   useEffect(() => {
     setInactivos(null);
     if (!churchId || !(verPrivado || marca)) return undefined;
-    return onSnapshot(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), (s) => setInactivos(s.exists() || verPrivado ? new Set(s.data()?.claves || []) : null), () => setInactivos(null));
+    return onSnapshot(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), (s) => {
+      setListaCreada(s.exists());
+      setInactivos(s.exists() || verPrivado ? new Set(s.data()?.claves || []) : null);
+    }, () => setInactivos(null));
   }, [churchId, verPrivado, marca]);
   // Quien ve el estado mantiene al día esa lista (por ejemplo, al dejar inactiva a una persona).
   useEffect(() => {
     if (!churchId || !verPrivado || soloLectura || !estadosListos || !inactivos) return;
     const claves = clavesInactivas(estadoPersonas, peoplePublic);
-    if (claves.length === inactivos.size && claves.every((k) => inactivos.has(k))) return;
+    // Se guarda aunque esté vacía: así la Coordinadora sabe que no hay nadie inactivo.
+    if (listaCreada && claves.length === inactivos.size && claves.every((k) => inactivos.has(k))) return;
     setDoc(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), { claves, at: Date.now() }).catch(() => {});
-  }, [churchId, verPrivado, soloLectura, estadosListos, inactivos, estadoPersonas, peoplePublic]);
+  }, [churchId, verPrivado, soloLectura, estadosListos, inactivos, listaCreada, estadoPersonas, peoplePublic]);
   // Asistencia habitual (incluida la categoría “Activo”): Admin, Pastor y Administrativo de asistencia.
   useEffect(() => {
     if (!churchId || !verClasificacion) { setClasificacionPersonas(new Map()); return undefined; }
