@@ -8,6 +8,8 @@ import SongView from '../components/SongView.jsx';
 import Icon from '../components/Icon.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import { esLinkSpotify } from '../lib/spotify.js';
+import { linkBuscarSpotify } from '../lib/caratulas.js';
+import Tapa from '../components/Tapa.jsx';
 import { esLinkYouTube } from '../lib/youtube.js';
 import SpotifyLogo from '../components/SpotifyLogo.jsx';
 import YouTubeLogo from '../components/YouTubeLogo.jsx';
@@ -233,6 +235,13 @@ export default function EditarCancion() {
                   />
                   {!esLinkSpotify(form.spotify) && <span className="error small">Ese link no parece de Spotify. Debe empezar con https://open.spotify.com/…</span>}
                 </label>
+                <div className="multimedia-caratula">
+                  {form.spotify && esLinkSpotify(form.spotify) && <Tapa song={{ id: form.title || 'nueva', spotify: form.spotify }} />}
+                  {linkBuscarSpotify(form.title, form.author) && (
+                    <a className="btn small" href={linkBuscarSpotify(form.title, form.author)} target="_blank" rel="noopener noreferrer"><SpotifyLogo size={16} /> Buscar en Spotify</a>
+                  )}
+                  <span className="muted small">Con el link, la canción muestra su carátula.</span>
+                </div>
                 <label>
                   <span className="multimedia-label"><YouTubeLogo size={16} /> Link de YouTube</span>
                   <input

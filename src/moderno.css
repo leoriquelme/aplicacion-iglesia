@@ -99,16 +99,22 @@
 .app .song-blocks li + li .song-block::before { content: ''; position: absolute; top: 0; right: 0; left: 4.8rem; border-top: 1px solid var(--border); }
 .app .song-block:active { background: var(--primary-soft); }
 .app .song-block-text strong { font-size: 1.05rem; font-weight: 650; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.song-tapa {
-  flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem;
-  color: #fff; font-size: 1.35rem; font-weight: 750; background: linear-gradient(150deg, var(--t1), var(--t2));
+.tapa {
+  position: relative; flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem; overflow: hidden;
+  color: #fff; font-size: 1.4rem; background: linear-gradient(150deg, var(--t1), var(--t2));
 }
-.song-tapa[data-tono='0'] { --t1: #f2b04a; --t2: #c8552f; }
-.song-tapa[data-tono='1'] { --t1: #7d8df0; --t2: #4a3fb0; }
-.song-tapa[data-tono='2'] { --t1: #5cc0a4; --t2: #1c6f78; }
-.song-tapa[data-tono='3'] { --t1: #ee8aa6; --t2: #a83a78; }
-.song-tapa[data-tono='4'] { --t1: #6db7e8; --t2: #2b62a8; }
-.song-tapa[data-tono='5'] { --t1: #b78be6; --t2: #6b3f9e; }
+/* La carátula se muestra entera, sin nada encima y con esquinas apenas redondeadas: así lo pide Spotify */
+.tapa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.tapa.con-caratula { background: none; border-radius: 4px; }
+.tapa.con-caratula img { opacity: 1; }
+.tapa-grande { width: 100%; height: auto; aspect-ratio: 1; border-radius: 1.2rem; font-size: 3.4rem; box-shadow: var(--glass-shadow); }
+.tapa-grande.con-caratula { border-radius: 8px; }
+.tapa[data-tono='0'] { --t1: #f2b04a; --t2: #c8552f; }
+.tapa[data-tono='1'] { --t1: #7d8df0; --t2: #4a3fb0; }
+.tapa[data-tono='2'] { --t1: #5cc0a4; --t2: #1c6f78; }
+.tapa[data-tono='3'] { --t1: #ee8aa6; --t2: #a83a78; }
+.tapa[data-tono='4'] { --t1: #6db7e8; --t2: #2b62a8; }
+.tapa[data-tono='5'] { --t1: #b78be6; --t2: #6b3f9e; }
 .app .song-block .key-pill { min-width: 2.5rem; padding: 0.45rem 0.6rem; border-radius: 0.8rem; text-align: center; font-size: 0.95rem; color: var(--text); background: rgba(23, 24, 31, 0.06); }
 :root[data-theme='oscuro'] .app .song-block .key-pill { background: rgba(255, 255, 255, 0.1); }
 
@@ -122,3 +128,21 @@
 
 /* Presentar, en la barra de la canción: igual que los demás botones principales */
 .app .barra-btn.barra-presentar { color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2)); }
+
+/* ── Canciones del próximo servicio (Inicio): fila que se desliza de lado ─ */
+.carrusel-evento { margin: -0.5rem 0.2rem 0.6rem; }
+.carrusel-fila {
+  list-style: none; display: flex; gap: 0.9rem; margin: 0 -1rem; padding: 0.2rem 1rem 0.8rem;
+  overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 1rem; scrollbar-width: none;
+}
+.carrusel-fila::-webkit-scrollbar { display: none; }
+.carrusel-fila > li { flex: 0 0 9.6rem; scroll-snap-align: start; }
+.carrusel-cancion { display: grid; gap: 0.15rem; color: var(--text); }
+.carrusel-cancion:hover { text-decoration: none; }
+.carrusel-pie { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; margin-top: 0.5rem; }
+.carrusel-pie strong { font-weight: 650; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .carrusel-pie .key-pill { flex: none; border-radius: 0.6rem; padding: 0.1rem 0.5rem; color: var(--text); background: rgba(255, 255, 255, 0.75); }
+:root[data-theme='oscuro'] .app .carrusel-pie .key-pill { background: rgba(255, 255, 255, 0.12); }
+.carrusel-cancion > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.credito-spotify { margin: 0.6rem 0.2rem; }
+.multimedia-caratula { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }

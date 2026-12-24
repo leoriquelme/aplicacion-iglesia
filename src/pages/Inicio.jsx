@@ -11,12 +11,13 @@ import { TuPropuesta } from '../components/Participacion.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import Consejos from '../components/Consejos.jsx';
 import { AvisosEstacion } from '../congrega/estacion.jsx';
+import CancionesDelCulto from '../components/CancionesDelCulto.jsx';
 import MusicaCard from '../components/MusicaCard.jsx';
 
 const MAX_EVENTOS = 4;
 
 export default function Inicio() {
-  const { events, songs, mode, church, people = [], participations = [], propuestas = [], me, joinEvent, rechazarPropuesta, can, isTest } = useStore();
+  const { events, songs, settings, mode, church, people = [], participations = [], propuestas = [], me, joinEvent, rechazarPropuesta, can, isTest } = useStore();
   const today = todayISO();
   const upcoming = sortEvents(events.filter((e) => e.date >= today)).slice(0, MAX_EVENTOS);
   const misPropuestas = propuestas
@@ -87,6 +88,8 @@ export default function Inicio() {
           })}
         </div>
       )}
+
+      <CancionesDelCulto events={events} songs={songs} notation={settings?.notation} />
 
       <Cumpleanos />
 

@@ -5,6 +5,7 @@ import { useStore } from '../lib/store.jsx';
 import AddMenu from '../components/AddMenu.jsx';
 import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
 import { displayKey, normalize } from '../lib/chordpro.js';
+import Tapa, { CreditoSpotify } from '../components/Tapa.jsx';
 import Icon from '../components/Icon.jsx';
 import { lineaQueCoincide } from '../lib/buscar.js';
 
@@ -13,9 +14,6 @@ const VISTA_INICIAL = { orden: 'az', tono: '', onlyFav: false };
 const leerVista = () => { try { return { ...VISTA_INICIAL, ...JSON.parse(localStorage.getItem(VISTA_KEY)) }; } catch { return VISTA_INICIAL; } };
 const guardarVista = (v) => { try { localStorage.setItem(VISTA_KEY, JSON.stringify(v)); } catch { /* sin espacio */ } };
 
-// Color de la tapa de cada canción: siempre el mismo para la misma canción.
-const tonoTapa = (id) => [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7) % 6;
-
 export default function Canciones() {
   const { songs, settings, can, mode, favorites = [] } = useStore();
   const [q, setQ] = useState('');
@@ -23,6 +21,7 @@ export default function Canciones() {
   const setVista = (patch) => setVistaState((v) => { const n = { ...v, ...patch }; guardarVista(n); return n; });
   const { orden, tono, onlyFav } = vista;
   const [panel, setPanel] = useState(false);
+  const [credito, setCredito] = useState(false);
   const query = normalize(q.trim());
   const tonos = [...new Set(songs.map((s) => songKey(s)).filter(Boolean))].sort();
   const titulo = (s) => s.title.replace(/^[¡¿]/, '');
@@ -116,7 +115,7 @@ export default function Canciones() {
           {list.map((s) => (
             <li key={s.id}>
               <Link to={`/canciones/${s.id}`} className="song-block">
-                <span className="song-tapa" data-tono={tonoTapa(s.id)} aria-hidden="true">{titulo(s).charAt(0).toUpperCase()}</span>
+                <Tapa song={s} onCaratula={setCredito} />
                 <span className="song-block-text">
                   <strong>{s.title}</strong>
                   {enLetra[s.id] ? (
@@ -130,6 +129,7 @@ export default function Canciones() {
           ))}
         </ul>
       )}
+      {credito && list.length > 0 && <CreditoSpotify />}
     </div>
   );
 }
