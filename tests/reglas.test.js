@@ -361,6 +361,48 @@ describe('directorio voluntario', () => {
   });
 });
 
+describe('¿vienes el domingo?', () => {
+  const col = (db) => collection(db, 'churches', C, 'confirmaciones');
+  const ref = (db, uid = 'juan', ev = 'e1') => doc(col(db), `${ev}__${uid}`);
+  const r = (extra = {}) => ({ eventId: 'e1', uid: 'juan', date: '2026-12-27', va: true, adultos: 1, ninos: 2, at: 1, ...extra });
+  const del = (db, ...mas) => getDocs(query(col(db), where('eventId', '==', 'e1'), ...mas));
+  beforeEach(async () => {
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await unirse(cuenta('rosa'), 'rosa', 'ABCDEF', { name: 'Rosa' });
+    await setDoc(doc(cuenta('ana'), 'churches', C, 'events', 'e1'), { name: 'Servicio de Adoración', date: '2026-12-27', items: [] });
+  });
+  it('cada uno responde, cambia o borra solo lo suyo', async () => {
+    const juan = cuenta('juan');
+    await assertSucceeds(setDoc(ref(juan), r()));
+    await assertSucceeds(setDoc(ref(juan), r({ va: false, adultos: 0, ninos: 0 })));
+    await assertFails(setDoc(ref(cuenta('rosa')), r()));
+    await assertFails(setDoc(ref(cuenta('ana')), r()));
+    await assertFails(setDoc(ref(cuenta('pedro'), 'pedro'), r({ uid: 'pedro' })));
+    await assertFails(deleteDoc(ref(cuenta('rosa'))));
+    await assertSucceeds(deleteDoc(ref(juan)));
+  });
+  it('rechaza datos raros', async () => {
+    const juan = cuenta('juan');
+    await assertFails(setDoc(ref(juan), r({ ninos: 16 })));
+    await assertFails(setDoc(ref(juan), r({ adultos: -1 })));
+    await assertFails(setDoc(ref(juan), r({ va: false })));
+    await assertFails(setDoc(ref(juan), r({ nota: 'x' })));
+    await assertFails(setDoc(ref(juan, 'juan', 'nada'), r({ eventId: 'nada' })));
+  });
+  it('quién va lo ven todos; quién no puede, solo los pastores y el equipo (y uno mismo)', async () => {
+    const juan = cuenta('juan'); const rosa = cuenta('rosa');
+    await setDoc(ref(juan), r({ va: false, adultos: 0, ninos: 0 }));
+    await assertSucceeds(del(rosa, where('va', '==', true)));
+    await assertFails(del(rosa));
+    await assertFails(getDoc(ref(rosa)));
+    await assertSucceeds(del(juan, where('uid', '==', 'juan')));
+    await assertSucceeds(del(cuenta('ana')));
+    await updateDoc(doc(cuenta('ana'), 'churches', C, 'members', 'rosa'), { perfiles: ['asisAdmin'] });
+    await assertSucceeds(del(rosa));
+    await assertFails(del(cuenta('pedro'), where('va', '==', true)));
+  });
+});
+
 describe('cuenta personal', () => {
   it('mis canciones solo las veo yo', async () => {
     await assertSucceeds(setDoc(doc(cuenta('juan'), 'users', 'juan', 'songs', 's1'), { title: 'Mía', content: '[G]Hola' }));

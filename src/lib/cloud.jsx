@@ -267,6 +267,8 @@ export async function salirDeIglesia(churchId) {
   const hoy = new Date().toISOString().slice(0, 10);
   const mias = await getDocs(query(collection(db, 'churches', churchId, 'participations'), where('personKey', '==', uid))).catch(() => null);
   await Promise.all((mias?.docs || []).filter((d) => (d.data().date || '') >= hoy).map((d) => deleteDoc(d.ref).catch(() => {})));
+  const confirmadas = await getDocs(query(collection(db, 'churches', churchId, 'confirmaciones'), where('uid', '==', uid))).catch(() => null);
+  await Promise.all((confirmadas?.docs || []).map((d) => deleteDoc(d.ref).catch(() => {})));
   await deleteDoc(memberRef(churchId, uid));
   await olvidarIglesia(churchId);
 }
