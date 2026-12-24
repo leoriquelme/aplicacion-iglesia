@@ -2,6 +2,7 @@
 // Usa oEmbed (https://developer.spotify.com/documentation/embeds/reference/oembed): no pide cuenta ni clave.
 // Las condiciones de Spotify no dejan guardar sus carátulas: aquí solo se recuerdan mientras la app está abierta.
 import { linkAbrir } from './spotify.js';
+import { idYouTube } from './youtube.js';
 
 const MAX_A_LA_VEZ = 4;
 const pedidas = new Map(); // link → Promise<string>
@@ -43,6 +44,15 @@ export function buscarCaratula(spotify, pedir = (u) => fetch(u)) {
   }
   return pedidas.get(link);
 }
+
+/** Miniatura del video de YouTube de una canción, o '' si no tiene. Chica: 320×180. Grande: 480×360, con franjas negras. */
+export function miniaturaYouTube(youtube, grande = false) {
+  const id = idYouTube(youtube);
+  return id ? `https://i.ytimg.com/vi/${id}/${grande ? 'hqdefault' : 'mqdefault'}.jpg` : '';
+}
+
+/** Si el video ya no existe, YouTube manda una imagen gris de 120×90. */
+export const esMiniaturaVacia = (img) => img.naturalWidth <= 120;
 
 /** Búsqueda en Spotify con el título y el autor, para encontrar el link y pegarlo. */
 export function linkBuscarSpotify(titulo, autor = '') {

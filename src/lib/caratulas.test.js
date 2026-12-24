@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buscarCaratula, caratulaDe, linkBuscarSpotify } from './caratulas.js';
+import { buscarCaratula, caratulaDe, esMiniaturaVacia, linkBuscarSpotify, miniaturaYouTube } from './caratulas.js';
 
 const link = (id) => `https://open.spotify.com/track/${id}`;
 const responde = (datos, ok = true) => vi.fn(async () => ({ ok, status: ok ? 200 : 404, json: async () => datos }));
@@ -38,5 +38,21 @@ describe('carátulas de Spotify', () => {
   it('arma la búsqueda con título y autor', () => {
     expect(linkBuscarSpotify('¡Santo! ¡Santo!', 'Reginald Heber (trad. Juan B. Cabrera)')).toBe('https://open.spotify.com/search/Santo%20Santo%20Reginald%20Heber');
     expect(linkBuscarSpotify('', '')).toBe('');
+  });
+});
+
+describe('miniaturas de YouTube', () => {
+  it('sale del id del video, en chico o en grande', () => {
+    expect(miniaturaYouTube('https://youtu.be/dQw4w9WgXcQ?si=1')).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg');
+    expect(miniaturaYouTube('https://www.youtube.com/watch?v=dQw4w9WgXcQ', true)).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+  });
+  it('sin link de un video no hay miniatura', () => {
+    expect(miniaturaYouTube('')).toBe('');
+    expect(miniaturaYouTube(undefined)).toBe('');
+    expect(miniaturaYouTube('https://example.com/watch?v=dQw4w9WgXcQ')).toBe('');
+  });
+  it('reconoce la imagen gris de un video que no existe', () => {
+    expect(esMiniaturaVacia({ naturalWidth: 120 })).toBe(true);
+    expect(esMiniaturaVacia({ naturalWidth: 320 })).toBe(false);
   });
 });

@@ -96,6 +96,13 @@
 .tapa.con-caratula img { opacity: 1; }
 .tapa-grande { width: 100%; height: auto; aspect-ratio: 1; border-radius: 1.2rem; font-size: 3.4rem; box-shadow: var(--glass-shadow); }
 .tapa-grande.con-caratula { border-radius: 8px; }
+/* YouTube: el video es apaisado, se ve el centro. En grande, la imagen trae franjas negras arriba y abajo que quedan fuera */
+.tapa.de-youtube { border-radius: 0.9rem; }
+.tapa.de-youtube img { object-fit: cover; }
+.tapa-grande.de-youtube { border-radius: 1.2rem; }
+.tapa-grande.de-youtube img { inset: -16.7% 0; height: 133.4%; }
+.marca-youtube { display: inline-block; margin-right: 0.35rem; vertical-align: -0.15em; }
+.marca-youtube svg, .credito-caratulas svg { display: inline-block; vertical-align: -0.15em; }
 .tapa[data-tono='0'] { --t1: #f2b04a; --t2: #c8552f; }
 .tapa[data-tono='1'] { --t1: #7d8df0; --t2: #4a3fb0; }
 .tapa[data-tono='2'] { --t1: #5cc0a4; --t2: #1c6f78; }
@@ -131,5 +138,5 @@
 .app .carrusel-pie .key-pill { flex: none; border-radius: 0.6rem; padding: 0.1rem 0.5rem; color: var(--text); background: rgba(255, 255, 255, 0.75); }
 :root[data-theme='oscuro'] .app .carrusel-pie .key-pill { background: rgba(255, 255, 255, 0.12); }
 .carrusel-cancion > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.credito-spotify { margin: 0.6rem 0.2rem; }
+.credito-caratulas { margin: 0.6rem 0.2rem; }
 .multimedia-caratula { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }

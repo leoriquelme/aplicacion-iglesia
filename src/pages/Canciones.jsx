@@ -5,7 +5,7 @@ import { useStore } from '../lib/store.jsx';
 import AddMenu from '../components/AddMenu.jsx';
 import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
 import { displayKey, normalize } from '../lib/chordpro.js';
-import Tapa, { CreditoSpotify } from '../components/Tapa.jsx';
+import Tapa, { CreditoCaratulas, MarcaYouTube, useFuentes } from '../components/Tapa.jsx';
 import Icon from '../components/Icon.jsx';
 import { lineaQueCoincide } from '../lib/buscar.js';
 
@@ -21,7 +21,7 @@ export default function Canciones() {
   const setVista = (patch) => setVistaState((v) => { const n = { ...v, ...patch }; guardarVista(n); return n; });
   const { orden, tono, onlyFav } = vista;
   const [panel, setPanel] = useState(false);
-  const [credito, setCredito] = useState(false);
+  const [fuentes, anotar] = useFuentes();
   const query = normalize(q.trim());
   const tonos = [...new Set(songs.map((s) => songKey(s)).filter(Boolean))].sort();
   const titulo = (s) => s.title.replace(/^[¡¿]/, '');
@@ -115,12 +115,12 @@ export default function Canciones() {
           {list.map((s) => (
             <li key={s.id}>
               <Link to={`/canciones/${s.id}`} className="song-block">
-                <Tapa song={s} onCaratula={setCredito} />
+                <Tapa song={s} onCaratula={anotar} />
                 <span className="song-block-text">
                   <strong>{s.title}</strong>
                   {enLetra[s.id] ? (
                     <span className="muted small en-letra">“{enLetra[s.id]}”</span>
-                  ) : s.author && <span className="muted small">{s.author}</span>}
+                  ) : (s.author || fuentes[s.id] === 'youtube') && <span className="muted small"><MarcaYouTube fuente={fuentes[s.id]} />{s.author}</span>}
                 </span>
                 {favorites.includes(s.id) && <span className="fav-mini" aria-label="Favorita">★</span>}
                 {songKey(s) && <span className="key-pill">{displayKey(songKey(s), 0, settings.notation)}</span>}
@@ -129,7 +129,7 @@ export default function Canciones() {
           ))}
         </ul>
       )}
-      {credito && list.length > 0 && <CreditoSpotify />}
+      {list.length > 0 && <CreditoCaratulas fuentes={fuentes} />}
       {query && mode !== 'local' && (
         <Link className="btn buscar-comunidad" to={`/canciones/biblioteca?q=${encodeURIComponent(q.trim())}`}>
           <Icon name="globe" /> Buscar “{q.trim()}” en la comunidad
