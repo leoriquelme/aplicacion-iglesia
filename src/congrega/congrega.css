@@ -157,7 +157,7 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-estacion-head { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
 .cg-estacion-head select { font-size: 1.15rem; font-weight: 700; }
 .cg-estacion-buscar { display: flex; gap: 0.6rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 0.4rem 0; }
-.cg .cg-estacion-buscar input { flex: 1 1 16rem; width: auto; font-size: 1.3rem; min-height: 3.4rem; border-radius: 14px; }
+.cg .cg-estacion-buscar input[type='search'] { flex: 1 1 16rem; width: auto; font-size: 1.3rem; min-height: 3.4rem; border-radius: 14px; }
 .cg-estacion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr)); gap: 0.8rem; }
 .cg-tarjeta { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0.6rem; border-radius: 18px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-align: center; min-height: 11rem; }
 .cg-tarjeta:active { transform: scale(0.98); }
@@ -192,6 +192,10 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 /* Estación: pestañas Todos / Ausentes / Presentes, grandes y a lo ancho */
 .cg-estacion-filtros { display: flex; flex: 1 1 100%; }
 .cg-estacion-filtros button { flex: 1; font-size: 1.15rem; padding: 0.8rem 0.5rem; }
+.cg label.cg-estacion-ocultar { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; flex: 1 1 100%; min-height: 2.4rem; font-size: 1rem; font-weight: 600; color: var(--text); cursor: pointer; }
+.cg .cg-estacion-ocultar input.interruptor { margin: 0; padding: 0; min-height: 0; border: 0; border-radius: 999px; background: var(--border); }
+.cg .cg-estacion-ocultar input.interruptor:checked { background: var(--ok, #16915a); }
+.cg .cg-estacion-ocultar .muted { font-weight: 400; margin-left: auto; }
 .cg-filtro-n { opacity: 0.65; font-weight: 600; margin-left: 0.25rem; }
 
 /* Tipo de asistencia: un botón pequeño que despliega Regular / Visita / Colaborador */
