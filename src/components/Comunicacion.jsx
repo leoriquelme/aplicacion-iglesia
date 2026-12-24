@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ROLES, useStore } from '../lib/store.jsx';
-import { guardarMiNacimiento, marcarIglesiaCerrada, salirDeIglesia, useAuth } from '../lib/cloud.jsx';
-import { formatoNacimiento, nacimientoValido } from '../lib/cumpleanos.js';
+import { marcarIglesiaCerrada, salirDeIglesia, useAuth } from '../lib/cloud.jsx';
 import { cerrarSesion } from '../lib/acceso.js';
 import ConfirmX from './ConfirmX.jsx';
 import { APP_VERSION } from '../lib/version.js';
 import { Avatar } from './Avatares.jsx';
 import IglesiaLogo from './IglesiaLogo.jsx';
-import ElegirFoto from './ElegirFoto.jsx';
-import { EquiposPerfil } from './MisEquipos.jsx';
 import Icon from './Icon.jsx';
 
 /** Un grupo de filas, como en los ajustes del teléfono. */
@@ -51,7 +48,7 @@ export function FilaAbre({ label, valor, children }) {
   );
 }
 
-/** Arriba de Ajustes: foto, nombre, perfil y botón "Editar perfil". */
+/** Arriba de Ajustes: foto, nombre, perfil y botón "Mi perfil". */
 export function PerfilCard({ to = '/ajustes/perfil', state }) {
   const { mode, me, role, church, myUid } = useStore();
   const cloud = mode === 'cloud';
@@ -64,7 +61,7 @@ export function PerfilCard({ to = '/ajustes/perfil', state }) {
       <div className="perfil-resumen-datos">
         <h2 className="perfil-nombre">{nombre}</h2>
         {cloud && <span className={`role-pill role-${role}`}>{etiqueta}</span>}
-        {(cloud || personal) && <Link className="btn perfil-editar" to={to} state={state}>Editar perfil</Link>}
+        {(cloud || personal) && <Link className="btn perfil-editar" to={to} state={state}>Mi perfil</Link>}
       </div>
     </header>
   );
@@ -89,110 +86,6 @@ export function IglesiaTarjeta() {
         <span className="fila-flecha" aria-hidden="true">›</span>
       </Link>
     </section>
-  );
-}
-
-/** Pantalla "Editar perfil": foto, nombre, correo y mis equipos. */
-export function EditarPerfil() {
-  const { mode, me, role, updateMyName, setMyPhoto, church, myUid } = useStore();
-  const etiqueta = church?.ownerUid && church.ownerUid === myUid ? 'Dueño' : ROLES[role]?.label || 'Hermano';
-  const desde = useLocation().state?.from;
-  const volver = desde === 'lobby' ? <Link to="/iglesia" className="back">← Volver</Link>
-    : desde === 'congrega' ? <Link to="/congrega/ajustes" className="back">← Ajustes</Link>
-    : <Link to="/ajustes" className="back">← Ajustes</Link>;
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState('');
-  const [msg, setMsg] = useState('');
-  const cloud = mode === 'cloud';
-  const { user, profile } = useAuth() || {};
-  if (mode !== 'cloud' && mode !== 'personal') return <div className="page">{volver}</div>;
-
-  const guardar = async () => {
-    if (!name.trim()) return;
-    try {
-      await updateMyName(name);
-      setEditing(false);
-      setMsg('');
-    } catch {
-      setMsg('No se pudo guardar. Revisa tu conexión.');
-    }
-  };
-
-  return (
-    <div className="page ajustes">
-      {volver}
-      <header className="perfil-cabeza">
-        <div className="perfil-foto">
-          <Avatar name={me?.name || '?'} personKey={me?.key} size="xl" photo={me?.photo || ''} />
-          {setMyPhoto && (
-            <ElegirFoto className="perfil-camara" label="Cambiar foto" onFoto={setMyPhoto}>
-              <Icon name="camera" />
-            </ElegirFoto>
-          )}
-        </div>
-        <h1 className="perfil-nombre">{me?.name}</h1>
-        {cloud && <span className={`role-pill role-${role}`}>{etiqueta}</span>}
-        {me?.photo && setMyPhoto && <button className="btn ghost small" onClick={() => setMyPhoto(null)}>Quitar foto</button>}
-      </header>
-
-      <Grupo titulo="Perfil">
-        {editing ? (
-          <div className="fila">
-            <input className="grow" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && guardar()} autoFocus aria-label="Tu nombre" />
-            <button className="btn primary small" disabled={!name.trim()} onClick={guardar}>Guardar</button>
-            <button className="btn ghost small" onClick={() => setEditing(false)}>Cancelar</button>
-          </div>
-        ) : (
-          <Fila label="Nombre" valor={me?.name} onClick={() => { setName(me?.name || ''); setEditing(true); }} />
-        )}
-        {msg && <p className="error small fila">{msg}</p>}
-        {user?.email && <Fila label="Correo" valor={user.email} />}
-        <Nacimiento fecha={profile?.birthDate || ''} />
-        {cloud && <EquiposPerfil />}
-      </Grupo>
-    </div>
-  );
-}
-
-/**
- * Fecha de nacimiento (opcional). Los hermanos de la iglesia solo ven el día y el mes:
- * en Inicio les sale el aviso 7 días antes y el mismo día, para que puedan saludar.
- */
-function Nacimiento({ fecha }) {
-  const [editando, setEditando] = useState(false);
-  const [valor, setValor] = useState('');
-  const [msg, setMsg] = useState('');
-  const hoy = new Date();
-  const max = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-  const guardar = async (f) => {
-    try {
-      await guardarMiNacimiento(f);
-      setEditando(false);
-      setMsg('');
-    } catch {
-      setMsg('No se pudo guardar. Revisa la fecha y tu conexión.');
-    }
-  };
-  if (!editando) {
-    return (
-      <>
-        <Fila label="Fecha de nacimiento" valor={fecha ? formatoNacimiento(fecha) : 'Agregar'} onClick={() => { setValor(fecha); setEditando(true); }} />
-        {msg && <p className="error small fila">{msg}</p>}
-      </>
-    );
-  }
-  return (
-    <div className="fila nacimiento-editar">
-      <span className="fila-label">Fecha de nacimiento</span>
-      <div className="nacimiento-campos">
-        <input type="date" value={valor} min="1900-01-01" max={max} onChange={(e) => setValor(e.target.value)} aria-label="Fecha de nacimiento" autoFocus />
-        <button className="btn primary small" disabled={!nacimientoValido(valor)} onClick={() => guardar(valor)}>Guardar</button>
-        <button className="btn ghost small" onClick={() => { setEditando(false); setMsg(''); }}>Cancelar</button>
-        {fecha && <button className="btn ghost small" onClick={() => guardar(null)}>Quitar</button>}
-      </div>
-      <p className="muted small">Los hermanos de tu iglesia verán solo el día y el mes, para saludarte en tu cumpleaños.</p>
-      {msg && <p className="error small">{msg}</p>}
-    </div>
   );
 }
 
@@ -241,6 +134,7 @@ export function AjustesFinal() {
       <Grupo>
         <Fila label={<><Icon name="bulb" /> Sugerir mejoras</>} to="/sugerencias" />
         <Fila label={<><Icon name="heart" /> Apoyo</>} to="/apoyo" />
+        <Fila label={<><Icon name="key" /> Privacidad y tus datos</>} to="/privacidad" />
       </Grupo>
       {(mode === 'cloud' || mode === 'personal') && (
         <Grupo>

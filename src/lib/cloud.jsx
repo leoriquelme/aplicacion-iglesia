@@ -135,8 +135,8 @@ export async function guardarMiFoto(photo) {
 }
 
 /**
- * Mi fecha de nacimiento ("AAAA-MM-DD" o null para quitarla). La fecha completa queda solo en mi cuenta;
- * en mi ficha de cada iglesia se guarda solo el día y el mes ("MM-DD") para el aviso de cumpleaños.
+ * Mi fecha de nacimiento ("AAAA-MM-DD" o null para quitarla). Aquí se guarda en mi cuenta, y en la ficha
+ * visible de cada iglesia solo el día y el mes ("MM-DD"). En la ficha privada la guarda MiPerfil (guardarMisDatos).
  */
 export async function guardarMiNacimiento(fecha) {
   const uid = auth.currentUser.uid;

@@ -16,6 +16,7 @@ const SuperAdmin = lazy(() => import('./pages/SuperAdmin.jsx'));
 const EscucharPublico = lazy(() => import('./pages/EscucharPublico.jsx'));
 // Portada: solo la ve quien llega sin haber entrado.
 const Portada = lazy(() => import('./portada/Portada.jsx'));
+const Privacidad = lazy(() => import('./portada/Privacidad.jsx'));
 
 function Gate() {
   const { user, profile, session, setSession } = useAuth();
@@ -34,6 +35,7 @@ function Gate() {
       .finally(() => setAbriendo(false));
   }, [abrirSola]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pathname.startsWith('/escuchar/')) return <Suspense fallback={<div className="loading">Cargando…</div>}><Routes><Route path="/escuchar/:id" element={<EscucharPublico />} /></Routes></Suspense>;
+  if (pathname === '/privacidad') return <Suspense fallback={<div className="loading">Cargando…</div>}><Privacidad /></Suspense>;
   if (user === undefined || (user && profile === undefined)) return <div className="loading">Cargando…</div>;
   if (!user) {
     // A quien viene a entrar (link de invitación, app instalada o una página de adentro) no se le muestra la portada.

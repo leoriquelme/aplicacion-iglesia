@@ -234,16 +234,6 @@ export function CongregaProvider({ children }) {
     return r.id;
   }, [ref, churchId, fichas, myUid, editarPersonas, asisAdmin, verNotas, people, peoplePublic, estadoPersonas, clasificacionPersonas, anotar]);
 
-  /** Cada persona actualiza sus propios datos de contacto y su consentimiento (fichas/{su uid}). */
-  const guardarMisDatos = useCallback(async (datos, cambios) => {
-    const anterior = fichas.get(myUid) || {};
-    await setDoc(ref('fichas', myUid), {
-      ...datos, actualizadoEn: Date.now(), actualizadoPor: myUid,
-      cambios: [...(anterior.cambios || []), ...(cambios?.length ? [{ at: Date.now(), by: myUid, campos: cambios }] : [])].slice(-50),
-    }, { merge: true });
-    anotar('Actualizó sus datos', me?.name, (cambios || []).join(', '));
-  }, [fichas, myUid, ref, anotar, me?.name]);
-
   const guardarLista = useCallback(async (id, datos) => {
     const r = id ? ref('listas', id) : doc(collection(db, 'churches', churchId, 'listas'));
     await setDoc(r, datos);
@@ -396,8 +386,8 @@ export function CongregaProvider({ children }) {
 
   const value = useMemo(() => ({
     ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
-    marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, guardarMisDatos, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+    marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

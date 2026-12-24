@@ -1713,7 +1713,14 @@ a.tf-cabeza:hover { text-decoration: none; background: color-mix(in srgb, var(--
 .bloque-cumples li .grow { display: flex; flex-direction: column; min-width: 0; }
 .bloque-cumples li.hoy strong { color: var(--durazno-fg); }
 
-/* Fecha de nacimiento en Editar perfil */
+/* Mi perfil */
+.mi-perfil .fila-valor { white-space: normal; overflow-wrap: anywhere; }
+.mi-perfil-nota { margin: -0.9rem 0 1.4rem 0.3rem; }
+.mi-perfil-form { margin-bottom: 1.4rem; }
+.mi-perfil label.mi-perfil-casilla { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; gap: 0.7rem; margin: 0; }
+.mi-perfil-casilla .cg-checkbox { flex: none; width: 1.4rem; min-height: 0; }
+
+/* Fecha de nacimiento en Mi perfil */
 .nacimiento-editar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
 .nacimiento-campos { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .nacimiento-campos input[type='date'] { flex: 1 1 10rem; min-width: 0; }

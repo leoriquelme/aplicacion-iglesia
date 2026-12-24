@@ -7,8 +7,7 @@ import ImportarFotos from './ImportarFotos.jsx';
 import ImportarPersonas from './ImportarPersonas.jsx';
 import Ficha from './Ficha.jsx';
 import Ajustes, { EditarVarias } from './Ajustes.jsx';
-import { EditarPerfil } from '../components/Comunicacion.jsx';
-import MiFicha from './MiFicha.jsx';
+import MiPerfil from '../pages/MiPerfil.jsx';
 import InicioHermano from './InicioHermano.jsx';
 import Agenda from './Agenda.jsx';
 import Oracion from './Oracion.jsx';
@@ -54,12 +53,13 @@ function Paginas() {
         <Route path="listas" element={si(c.verPrivado, <Listas />)} />
         <Route path="listas/:id" element={si(c.verPrivado, <EditarLista />)} />
         <Route path="listas/:id/correo" element={si(c.verPrivado, <CorreoLista />)} />
-        <Route path="mificha" element={<MiFicha />} />
+        {/* Mi ficha y Mi perfil ahora son una sola pantalla. */}
+        <Route path="mificha" element={<Navigate to="/congrega/perfil" replace />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="oracion" element={<Oracion />} />
         <Route path="directorio" element={<Directorio />} />
         <Route path="ajustes" element={<Ajustes />} />
-        <Route path="perfil" element={<EditarPerfil />} />
+        <Route path="perfil" element={<MiPerfil />} />
         <Route path="*" element={<Navigate to="/congrega" replace />} />
       </Routes>
     </div>

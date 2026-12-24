@@ -32,7 +32,7 @@ const cargarMiembros = () => import('./pages/Miembros.jsx');
 const cargarSugerencias = () => import('./pages/Sugerencias.jsx');
 const cargarImprimir = () => import('./pages/Imprimir.jsx');
 const cargarImportar = () => import('./pages/Importar.jsx');
-const cargarEditarPerfil = () => import('./components/Comunicacion.jsx');
+const cargarMiPerfil = () => import('./pages/MiPerfil.jsx');
 const cargarCongrega = () => import('./congrega/Congrega.jsx');
 const cargarLobby = () => import('./iglesia/Lobby.jsx');
 const cargarAsistencia = () => import('./asistencia/AsistenciaApp.jsx');
@@ -60,8 +60,8 @@ const Miembros = lazy(cargarMiembros);
 const Sugerencias = lazy(cargarSugerencias);
 const Imprimir = lazy(cargarImprimir);
 const Importar = lazy(cargarImportar);
-const EditarPerfil = lazy(() => cargarEditarPerfil().then((m) => ({ default: m.EditarPerfil })));
-const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarEditarPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche];
+const MiPerfil = lazy(cargarMiPerfil);
+const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarMiPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche];
 
 /** Baja las demás páginas cuando el teléfono está libre, así después cambian al instante y sirven sin internet. */
 function usePrecargarPaginas() {
@@ -91,7 +91,7 @@ const TABS_CONGREGA = [
   { id: 'hermanos', to: '/congrega/directorio', label: 'Hermanos', icon: 'users' },
   { id: 'agenda', to: '/congrega/agenda', label: 'Agenda', icon: 'calendar' },
   { id: 'oracion', to: '/congrega/oracion', label: 'Oración', icon: 'pray' },
-  { id: 'mificha', to: '/congrega/mificha', label: 'Mi ficha', icon: 'user' },
+  { id: 'perfil', to: '/congrega/perfil', label: 'Mi perfil', icon: 'user' },
   { id: 'ajustes', to: '/congrega/ajustes', label: 'Ajustes', icon: 'settings' },
 ];
 // App Asistencia: solo tomar asistencia (permisos.js → pestanasAsistencia).
@@ -223,7 +223,7 @@ export default function App() {
           <Route path="/mi-iglesia/miembros" element={<Miembros />} />
           <Route path="/sugerencias" element={<Sugerencias />} />
           <Route path="/ajustes" element={<Ajustes />} />
-          <Route path="/ajustes/perfil" element={<EditarPerfil />} />
+          <Route path="/ajustes/perfil" element={<MiPerfil />} />
           <Route path="/apoyo" element={<Apoyo />} />
           <Route path="/presentar/:tipo/:id" element={<Presentacion />} />
           <Route path="/imprimir/evento/:id" element={<Imprimir />} />

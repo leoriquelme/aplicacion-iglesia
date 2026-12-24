@@ -1,5 +1,5 @@
 // Directorio de hermanos (voluntario): churches/{c}/directorio/{uid} = { telefono, email, at }.
-// Solo aparece quien lo acepta en Mi ficha; lo ven los miembros de la iglesia. Se puede quitar cuando quiera.
+// Solo aparece quien lo acepta en Mi perfil; lo ven los miembros de la iglesia. Se puede quitar cuando quiera.
 import { useEffect, useState } from 'react';
 import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from './firebase.js';

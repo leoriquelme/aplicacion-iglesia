@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-24-mi-perfil', fecha: '2026-12-24', icono: 'user', to: '/ajustes/perfil', boton: 'Ver mi perfil',
+    titulo: 'Todo lo tuyo en Mi perfil',
+    texto: 'Mi ficha y Mi perfil ahora son una sola pantalla: tu foto, tu cumpleaños, tus datos de contacto y tu familia.',
+  },
+  {
     id: 'n-2026-12-21-diez-versos', fecha: '2026-12-21', icono: 'music',
     titulo: 'Hasta 10 versos por canción',
     texto: 'Ahora cada parte de la canción (Verso, Coro, Puente…) puede repetirse hasta 10 veces: VERSO 1 hasta VERSO 10. Antes el máximo era 5.',
@@ -29,9 +34,9 @@ export const NOVEDADES = [
     texto: 'Al editar el orden de una canción (lápiz junto a los círculos), el orden sale a la derecha de la letra y ya no queda tapado. Toca una parte (Verso, Coro…) para sumarla al final.',
   },
   {
-    id: 'n-2026-11-27-directorio', fecha: '2026-11-27', icono: 'users', to: '/congrega/mificha', boton: 'Ir a Mi ficha',
+    id: 'n-2026-11-27-directorio', fecha: '2026-11-27', icono: 'users', to: '/congrega/perfil', boton: 'Ir a Mi perfil',
     titulo: 'Directorio de hermanos',
-    texto: 'Si quieres, en Mi ficha puedes aparecer en el directorio con tu celular, para que los hermanos te llamen o escriban. Es voluntario.',
+    texto: 'Si quieres, en Mi perfil puedes aparecer en el directorio con tu celular, para que los hermanos te llamen o escriban. Es voluntario.',
   },
   {
     id: 'n-2026-11-27-saludar', fecha: '2026-11-27', icono: 'heart',
