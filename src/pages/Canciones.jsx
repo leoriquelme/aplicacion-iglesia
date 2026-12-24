@@ -56,7 +56,7 @@ export default function Canciones() {
           <h1><span className="song-count">{songs.length}</span> {songs.length === 1 ? 'canción' : 'canciones'}</h1>
         </div>
         {can.edit && <AddMenu cloud={mode !== 'local'} />}
-        {!can.edit && mode === 'cloud' && <Link className="btn" to="/canciones/biblioteca"><Icon name="globe" /> Otras iglesias</Link>}
+        {!can.edit && mode === 'cloud' && <Link className="btn" to="/canciones/biblioteca"><Icon name="globe" /> Comunidad</Link>}
       </div>
       <input
         className="search"
@@ -125,6 +125,11 @@ export default function Canciones() {
             </li>
           ))}
         </ul>
+      )}
+      {query && mode !== 'local' && (
+        <Link className="btn buscar-comunidad" to={`/canciones/biblioteca?q=${encodeURIComponent(q.trim())}`}>
+          <Icon name="globe" /> Buscar “{q.trim()}” en la comunidad
+        </Link>
       )}
     </div>
   );
