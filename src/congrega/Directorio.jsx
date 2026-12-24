@@ -19,7 +19,7 @@ export default function Directorio() {
     .sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
   return (
     <div className="cg-stack">
-      <div className="page-head"><div><h1>Hermanos</h1><p className="muted">{lista.length} en la iglesia. El celular aparece solo si la persona decidió compartirlo.</p></div></div>
+      <div className="page-head"><div><h1>Hermanos</h1><p className="muted">{q.trim() ? `${lista.length} con ese nombre` : `${lista.length} ${lista.length === 1 ? 'hermano' : 'hermanos'}${verPrivado ? '' : lista.length === 1 ? ' usa la app' : ' usan la app'}`}. El celular aparece solo si la persona decidió compartirlo.</p></div></div>
       {!dir.has(myUid) && <div className="card small">¿Quieres que los hermanos vean tu celular? Actívalo en <Link to="/congrega/mificha">Mi ficha</Link>. Es voluntario.</div>}
       {people.length > 6 && <input type="search" placeholder="Buscar por nombre" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar en el directorio" />}
       {!lista.length && <div className="card muted">{q ? 'Nadie con ese nombre.' : 'Todavía no hay hermanos.'}</div>}

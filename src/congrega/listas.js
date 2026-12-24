@@ -131,7 +131,7 @@ export function resumenFiltros(f0) {
   if (f.miembro === 'si') r.push('Miembros'); else if (f.miembro === 'no') r.push('No miembros');
   if (f.asistencia === 'vino') r.push(`Vinieron · ${f.semanas} sem.`);
   if (f.asistencia === 'novino') r.push(`No vienen hace ${f.semanas} sem.`);
-  if (lista(f.habitual).length) r.push(`Asistencia: ${f.habitual.join(', ')}`);
+  if (lista(f.habitual).length) r.push(`Asistencia: ${f.habitual.map((t) => (t === 'Activo' ? 'Viene siempre' : t)).join(', ')}`);
   if (lista(f.edades).length) r.push(`Edad: ${f.edades.join(', ')}`);
   if (lista(f.generos).length) r.push(f.generos.map((g) => (g === 'Femenino' ? 'Mujeres' : 'Hombres')).join(', '));
   if (lista(f.ministerios).length) r.push(f.ministerios.join(', '));

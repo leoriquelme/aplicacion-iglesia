@@ -5,7 +5,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
 import { Avatar } from '../components/Avatares.jsx';
-import { ROLES_FAMILIA, activo, esMiembro, nombreDe, norm, useCongrega } from './datos.jsx';
+import { ROLES_FAMILIA, activo, esMiembro, nombreDe, nombreTipo, norm, useCongrega } from './datos.jsx';
 
 const ORDEN_ROL = { 'Contacto principal': 0, 'Cónyuge': 1, 'Hijo/a': 2 };
 
@@ -61,7 +61,7 @@ export default function Familia() {
                 <span className="cg-meta">
                   {p.rolFamilia && <span>{p.rolFamilia}</span>}
                   {esMiembro(p) && <span className="cg-chip ok">Miembro</span>}
-                  {p.tipo && <span className="cg-chip">{p.tipo}</span>}
+                  {p.tipo && <span className="cg-chip">{nombreTipo(p.tipo)}</span>}
                 </span>
               </Link>
               {(c.editarPersonas || c.editarFicha) && (

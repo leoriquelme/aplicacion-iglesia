@@ -67,10 +67,10 @@ export function proximosEventos(events, hoy = todayISO()) {
 /**
  * Avisos de la estación para el Inicio:
  * - invitación a tomar asistencia (aceptar o no),
- * - a quien está en el equipo: servicios próximos para ofrecerse,
+ * - a quien está en el equipo: servicios próximos para ofrecerse (solo en el lobby, con `ofrecer`; en Asistencia está la pestaña Turnos),
  * - al Administrador y al Administrativo de asistencia: ofrecimientos por aprobar.
  */
-export function AvisosEstacion() {
+export function AvisosEstacion({ ofrecer = false }) {
   const { mode, churchId, myUid, role, misPerfiles = [], church, events = [], me, vistaComo } = useStore();
   const equipo = useEquipoEstacion(mode === 'cloud' ? churchId : null);
   const mio = equipo.get(myUid);
@@ -86,7 +86,7 @@ export function AvisosEstacion() {
   // Quienes pidieron entrar al equipo: le llegan al Coordinador de asistencia y siempre al Administrador.
   const solicitudes = p.asisAdmin ? [...equipo.entries()].filter(([, e]) => e.estado === 'solicitud') : [];
   const enEquipo = [...equipo.values()].filter((e) => e.estado !== 'solicitud').length;
-  const libres = mio?.estado === 'aceptado' ? proximos.filter((e) => !turnos.has(turnoId(e.id, myUid))).slice(0, 2) : [];
+  const libres = ofrecer && mio?.estado === 'aceptado' ? proximos.filter((e) => !turnos.has(turnoId(e.id, myUid))).slice(0, 2) : [];
   if (mio?.estado !== 'invitado' && !porAprobar.length && !libres.length && !solicitudes.length) return null;
   const quienInvita = mio?.por && mio.por !== myUid ? 'Te invitaron' : 'Te invitamos';
 
@@ -95,9 +95,9 @@ export function AvisosEstacion() {
       {mio?.estado === 'invitado' && (
         <div className="cg-stack">
           <h2>📋 {quienInvita} a tomar asistencia</h2>
-          <p className="muted">Serías parte del equipo de estación: te ofreces para un servicio y, si se aprueba, marcas quién llegó ese día desde la Estación.</p>
+          <p className="muted">Serías parte del equipo de asistencia: te ofreces para un servicio y, si se aprueba, ese día marcas quién llegó.</p>
           <div className="cg-row">
-            <button type="button" className="btn primary" onClick={() => estacion.aceptar(churchId, myUid).then(() => registrar(churchId, myUid, nombre, 'Aceptó el equipo de estación')).catch(falla)}>Acepto</button>
+            <button type="button" className="btn primary" onClick={() => estacion.aceptar(churchId, myUid).then(() => registrar(churchId, myUid, nombre, 'Aceptó entrar al equipo de asistencia')).catch(falla)}>Acepto</button>
             <button type="button" className="btn ghost" onClick={() => estacion.quitar(churchId, myUid).catch(falla)}>Ahora no</button>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function AvisosEstacion() {
       ))}
       {porAprobar.length > 0 && (
         <div className="cg-row cg-entre">
-          <span><strong>{porAprobar.length === 1 ? `${porAprobar[0].nombre} se ofrece` : `${porAprobar.length} personas se ofrecen`} para la estación</strong><br /><span className="muted">Apruébalo en Asistencia → Turnos.</span></span>
+          <span><strong>{porAprobar.length === 1 ? `${porAprobar[0].nombre} se ofrece` : `${porAprobar.length} personas se ofrecen`} para tomar asistencia</strong><br /><span className="muted">Apruébalo en Asistencia → Turnos.</span></span>
           <Link className="btn small primary" to="/asistencia/turnos">Revisar</Link>
         </div>
       )}

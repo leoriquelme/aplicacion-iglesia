@@ -34,7 +34,7 @@ export default function Estacion() {
   }, []);
 
   if (!marca) {
-    return <div className="cg-estacion"><div className="card"><p>Para marcar asistencia necesitas estar en el equipo de estación.</p><Link className="btn" to="/asistencia">Volver</Link></div></div>;
+    return <div className="cg-estacion"><div className="card"><p>Para marcar asistencia necesitas estar en el equipo de asistencia.</p><Link className="btn" to="/asistencia">Volver</Link></div></div>;
   }
   if (!ev) {
     return <div className="cg-estacion"><div className="card"><p>Elige el evento y toca su botón en la pestaña <strong>Hoy</strong>.</p><Link className="btn" to="/asistencia">Ir a Hoy</Link></div></div>;
@@ -86,8 +86,7 @@ export default function Estacion() {
         <Contador m={m} />
       </header>
       <div className="cg-estacion-buscar">
-        <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Escribe tu nombre o apellido…" aria-label="Buscar persona" autoFocus />
-        <button type="button" className="btn" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Visita</button>
+        <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Busca por nombre o apellido…" aria-label="Buscar persona" autoFocus />
         {document.documentElement.requestFullscreen && <button type="button" className="btn ghost" onClick={pantallaCompleta}>{completa ? 'Salir de pantalla completa' : 'Pantalla completa'}</button>}
         <div className="cg-seg cg-estacion-filtros" role="group" aria-label="Mostrar">
           {[['todos', 'Todos', base.length], ['ausentes', 'Ausentes', base.length - nPresentes], ['presentes', 'Presentes', nPresentes], ['ayudando', 'Voluntarios', nAyudando]].map(([k, l, n]) => (
@@ -105,7 +104,7 @@ export default function Estacion() {
         </div>
       )}
       {error && <div className="cg-aviso" role="alert">{error}</div>}
-      {sinTipo && <div className="cg-aviso">Falta publicar las reglas nuevas en Firebase (tipo de asistencia). Si ya las publicaste, recarga la app.</div>}
+      {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
       <div className="cg-estacion-grid">
         {lista.map((p) => {
           const presente = m.presentes.has(p.key);

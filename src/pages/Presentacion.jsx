@@ -5,6 +5,7 @@ import { getCapo, setCapo as saveCapo, useStore } from '../lib/store.jsx';
 import { arrangeSections, displayKey, parseSong, sectionAbbr, sectionKind, sectionLabel } from '../lib/chordpro.js';
 import { convertPlainChords } from '../lib/importar.js';
 import SongView from '../components/SongView.jsx';
+import { useAcordes } from '../lib/acordes.js';
 import { alternarNota, notasPorSeccion } from '../lib/notas.js';
 import { ElegirNota } from '../components/NotasCancion.jsx';
 import Icon from '../components/Icon.jsx';
@@ -64,7 +65,7 @@ export default function Presentacion() {
 
   const [index, setIndex] = useState(0);
   const [size, setSize] = useState(() => Math.round(settings.fontSize * (window.innerWidth < 640 ? 1 : 1.5)));
-  const [showChords, setShowChords] = useState(settings.showChords);
+  const [showChords, setShowChords] = useState(useAcordes().acordes);
   const [isFull, setIsFull] = useState(false);
   // En iPhone, Safari no deja poner una página en pantalla completa: ahí no se muestra el botón.
   const puedePantallaCompleta = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);

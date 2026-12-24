@@ -16,6 +16,7 @@ import { linkVerYouTube } from '../lib/youtube.js';
 import YouTubeLogo from '../components/YouTubeLogo.jsx';
 import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 import { ElegirNota } from '../components/NotasCancion.jsx';
+import { useAcordes } from '../lib/acordes.js';
 import { alternarNota, notasPorSeccion } from '../lib/notas.js';
 import { LATINO, LETRAS, partesDeTono, pasosHacia } from '../lib/tonalidad.js';
 
@@ -46,6 +47,8 @@ export default function Cancion() {
   const [editNotes, setEditNotes] = useState(false);
   const [noteFor, setNoteFor] = useState(null);
   const [verHoja, setVerHoja] = useState(null);
+  const { acordes, puedeElegir, alternar } = useAcordes();
+  const soloLetra = puedeElegir && !acordes; // quien no toca: la letra, sin herramientas de músico
   const song = songs.find((s) => s.id === id);
 
   if (!song) {
@@ -92,7 +95,8 @@ export default function Cancion() {
       <div className="cancion-barra">
         <Link to="/canciones" className="barra-btn atras" aria-label="Volver a canciones" title="Canciones">‹</Link>
         <div className="barra-grupo">
-          <Link className="barra-btn barra-presentar" to={`/presentar/cancion/${song.id}?t=${steps}`} title="Presentar"><Icon name="play" /> Presentar</Link>
+          {puedeElegir && <button type="button" className="barra-btn" onClick={alternar}>{acordes ? 'Ocultar acordes' : 'Ver acordes'}</button>}
+          {!soloLetra && <Link className="barra-btn barra-presentar" to={`/presentar/cancion/${song.id}?t=${steps}`} title="Presentar"><Icon name="play" /> Presentar</Link>}
           {setMyNotes && (
             <button type="button" className={`barra-btn ${editNotes ? 'on' : ''}`} onClick={() => setEditNotes(!editNotes)} aria-pressed={editNotes} aria-label="Notas" title="Notas">
               <Icon name="note" />
@@ -113,12 +117,12 @@ export default function Cancion() {
             <Link className="barra-btn" to={`/canciones/${song.id}/editar`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
           )}
         </div>
-        <div className="barra-grupo">
+        {!soloLetra && <div className="barra-grupo">
           <button type="button" className="barra-btn barra-tono" onClick={() => setHoja('tono')} aria-label="Cambiar tono" title="Tono">
             {tonoActual || 'Tono'}
             {steps !== 0 && <span className="barra-badge">{steps > 0 ? `+${steps}` : steps}</span>}
           </button>
-        </div>
+        </div>}
       </div>
 
       <h1 className="cancion-titulo">
@@ -147,7 +151,7 @@ export default function Cancion() {
           </a>
         )}
       </p>
-      {(fromEvent || capo > 0) && (
+      {!soloLetra && (fromEvent || capo > 0) && (
         <p className="cancion-aviso muted small">
           {fromEvent && <>Tono del servicio <Link to={`/eventos/${fromEvent.id}`}>“{fromEvent.name}”</Link>. </>}
           {capo > 0 && <>Capo {capo}{tono ? `: tocas como en ${displayKey(tono, steps - capo, settings.notation)}, suena en ${tonoActual}` : ''}.</>}
@@ -176,7 +180,7 @@ export default function Cancion() {
       <div className={editOrder ? 'song-layout orden-editando' : undefined}>
         <div className="song-layout-letra">
           {editNotes && <p className="muted small notas-ayuda">Toca “+ Nota” en una parte.</p>}
-          <SongView content={song.content} songKey={tono} steps={steps - capo} order={shownOrder} settings={settings}
+          <SongView content={song.content} songKey={tono} steps={steps - capo} order={shownOrder} settings={{ ...settings, showChords: acordes }}
             className="song-tarjetas"
             notes={notasPorSeccion(directorNotes, misNotas)}
             onAddNote={editNotes ? setNoteFor : undefined}

@@ -8,13 +8,13 @@ import { useEffect, useState } from 'react';
 import { collection, deleteField, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
 import { Avatar } from '../components/Avatares.jsx';
-import { CIVIL, RANGOS, ROLES_FAMILIA, TIPOS, nombreDe, norm, useCongrega } from './datos.jsx';
+import { CIVIL, RANGOS, ROLES_FAMILIA, TIPOS, nombreDe, nombreTipo, norm, useCongrega } from './datos.jsx';
 import UnirPerfiles from './UnirPerfiles.jsx';
 import { Link } from 'react-router-dom';
 import { PERFILES_EXTRA, PERFIL_PRINCIPAL, QUE_HACE, nombrePerfil, puedeCambiarPerfil } from './permisos.js';
 
 export default function Ajustes() {
-  const { isAdmin, dueno, settings, updateSettings } = useCongrega();
+  const { dueno, settings, updateSettings } = useCongrega();
   return (
     <div className="cg-stack ajustes">
       <div className="page-head"><h1>Ajustes</h1></div>
@@ -34,12 +34,21 @@ export default function Ajustes() {
         </Grupo>
       )}
       <VistaComoAjustes />
-      {isAdmin && <Link to="/iglesia/accesos" className="card cg-row cg-entre"><span>Los roles de acceso ahora están en <strong>Iglesia → Personas y accesos</strong></span><span aria-hidden="true">›</span></Link>}
-      {isAdmin && <EdicionMasiva />}
-      {isAdmin && <ImportarAcceso />}
-      {isAdmin && <UnirPerfiles />}
       {dueno && <Registro />}
       <AjustesFinal />
+    </div>
+  );
+}
+
+/** Personas → Editar varias: cambiar un dato en muchas fichas, importar y unir repetidas. Solo Administrador. */
+export function EditarVarias() {
+  return (
+    <div className="cg-stack">
+      <div className="cg-row"><Link className="btn ghost" to="/congrega/personas">← Personas</Link></div>
+      <div className="page-head"><h1>Editar varias personas</h1></div>
+      <EdicionMasiva />
+      <ImportarAcceso />
+      <UnirPerfiles />
     </div>
   );
 }
@@ -89,7 +98,7 @@ export function PerfilesAcceso() {
               <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
               <span className="cg-quien"><span className="cg-nombre">{nombreDe(p)}{yo && <span className="muted"> (tú)</span>}</span>
                 <span className="cg-meta cg-etiquetas">{etiquetas(p.key, m).map((e) => <span key={e} className="cg-chip">{e}</span>)}</span>
-                <span className="cg-meta">{c.cuentas?.get(p.key)?.email ? 'Google: ' + c.cuentas.get(p.key).email : 'Google: el correo aparece cuando vuelva a abrir la app'}</span>
+                <span className="cg-meta">{c.cuentas?.get(p.key)?.email ? 'Correo: ' + c.cuentas.get(p.key).email : 'Su correo aparecerá cuando vuelva a abrir la app'}</span>
               </span>
               {(editable || yo) && <button type="button" className="btn small" aria-expanded={abiertoAqui} onClick={() => setAbierto(abiertoAqui ? '' : p.key)}>{abiertoAqui ? 'Listo' : 'Cambiar'}</button>}
               {abiertoAqui && (
@@ -149,7 +158,7 @@ const CAMPOS_MASIVOS = [
   { key: 'apodo', label: 'Apodo', grupo: 'persona', tipo: 'texto' },
   { key: 'segundoNombre', label: 'Segundo nombre', grupo: 'ficha', tipo: 'texto' },
   { key: 'miembro', label: 'Es miembro', grupo: 'persona', tipo: 'bool' },
-  { key: 'tipo', label: 'Asistencia habitual', grupo: 'persona', tipo: 'select', opciones: TIPOS },
+  { key: 'tipo', label: 'Asistencia habitual', grupo: 'persona', tipo: 'select', opciones: TIPOS.map((t) => [t, nombreTipo(t)]) },
   { key: 'estado', label: 'Estado de actividad', grupo: 'persona', tipo: 'select', opciones: [['activo', 'Activo'], ['inactivo', 'Inactivo']] },
   { key: 'motivoInactivo', label: 'Motivo de inactividad', grupo: 'persona', tipo: 'select', opciones: ['Cambio de iglesia', 'Cambio de domicilio', 'No volvió a asistir', 'Fallecido/a', 'Otro'] },
   { key: 'fechaInactivo', label: 'Inactivo desde', grupo: 'persona', tipo: 'fecha' },
@@ -221,6 +230,7 @@ function EdicionMasiva() {
     if (x === true) return 'Sí';
     if (x === false) return 'No';
     if (def.key === 'familiaId') return x ? (familias.get(x)?.name || 'Familia seleccionada') : 'Sin familia';
+    if (def.key === 'tipo') return nombreTipo(x);
     if (def.key === 'estado') return x === 'activo' ? 'Activo' : 'Inactivo';
     return String(x);
   };
@@ -328,14 +338,14 @@ function EdicionMasiva() {
 
   return (
     <section className="card cg-stack">
-      <h2>Edición masiva de fichas</h2>
-      <p className="muted">Corrige un dato en varias fichas a la vez. Incluye miembros, personas sin cuenta y visitas. Los cambios de rol de acceso se hacen individualmente en Perfiles de acceso; las notas pastorales y médicas siguen editándose una ficha a la vez.</p>
+      <h2>Cambiar un dato en varias fichas</h2>
+      <p className="muted">Corrige un dato en varias fichas a la vez. Incluye miembros, personas sin cuenta y visitas. Los cambios de rol de acceso se hacen de a uno, en el inicio de la iglesia → Personas y accesos; las notas pastorales y médicas siguen editándose una ficha a la vez.</p>
       <div className="cg-grid">
         <label className="cg-dato"><span>Buscar personas</span><input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Nombre, tipo o correo" /></label>
         <label className="cg-dato"><span>Filtrar lista</span><select value={filtro} onChange={(e) => { setFiltro(e.target.value); setSeleccionados(new Set()); }}><option value="todas">Toda la congregación</option><option value="visitas">Visitas</option><option value="una-visita">Visitas con una asistencia</option><option value="sin-cuenta">Fichas sin cuenta</option><option value="inactivos">Inactivos</option></select></label>
       </div>
       <div className="cg-edicion-masiva-cabeza">
-        <strong>{seleccion.length} seleccionada(s) · {visibles.length} visible(s)</strong>
+        <strong>{seleccion.length} {seleccion.length === 1 ? 'elegida' : 'elegidas'} de {visibles.length}</strong>
         <button type="button" className="btn small" onClick={toggleVisibles} disabled={!miembros || !visibles.length || procesando}>{visibles.length && visibles.every((p) => seleccionados.has(p.key)) ? 'Desmarcar visibles' : 'Seleccionar visibles'}</button>
       </div>
       <div className="card cg-lista cg-masivo-lista">
@@ -349,7 +359,7 @@ function EdicionMasiva() {
               <input type="checkbox" className="cg-checkbox" checked={seleccionados.has(p.key)} onChange={() => toggle(p.key)} disabled={!miembros || !seleccionable || procesando} aria-label={'Seleccionar a ' + nombreDe(p)} />
               <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
               <span className="cg-quien"><span className="cg-nombre">{nombreDe(p)}</span>
-                <span className="cg-meta">{[p.tipo || 'Sin tipo', p.uid ? 'Cuenta en Iglesia' : 'Sin cuenta', p.estado === 'inactivo' ? 'Inactivo' : 'Activo'].join(' · ')}</span>
+                <span className="cg-meta">{[nombreTipo(p.tipo) || 'Sin tipo', p.uid ? 'Con cuenta' : 'Sin cuenta', p.estado === 'inactivo' && 'Inactivo'].filter(Boolean).join(' · ')}</span>
               </span>
             </label>
           );

@@ -15,6 +15,8 @@ const Ctx = createContext(null);
 const CAMPOS_PRIVADOS = ['miembro', 'estado', 'motivoInactivo', 'fechaInactivo', 'tipo'];
 
 export const TIPOS = ['Activo', 'Regular', 'Ocasional', 'Visita'];
+/** Cómo se lee la asistencia habitual: "Activo" se confundía con el estado Activo/Inactivo. Se guarda igual. */
+export const nombreTipo = (t) => (t === 'Activo' ? 'Viene siempre' : t || '');
 export const RANGOS = ['Bebé', 'Niño', 'Adolescente', 'Joven', 'Adulto', 'Adulto Mayor'];
 export const CIVIL = ['Soltero/a', 'Casado/a', 'Novios / con pareja', 'Conviviente civil', 'Separado/a / Divorciado/a', 'Viudo/a'];
 export const ROLES_FAMILIA = ['Contacto principal', 'Cónyuge', 'Hijo/a', 'Otro'];

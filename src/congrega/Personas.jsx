@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TIPOS, activo, esMiembro, nombreDe, norm, useCongrega } from './datos.jsx';
+import { TIPOS, activo, esMiembro, nombreDe, nombreTipo, norm, useCongrega } from './datos.jsx';
 import { Repetidos } from './UnirPerfiles.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 
@@ -16,7 +16,7 @@ function Fila({ p, familias }) {
         <span className="cg-nombre">{nombreDe(p)}</span>
         <span className="cg-meta">
           {esMiembro(p) && <span className="cg-chip ok">Miembro</span>}
-          {p.tipo && <span className={`cg-chip${p.tipo === 'Visita' ? ' visita' : ''}`}>{p.tipo}</span>}
+          {p.tipo && <span className={`cg-chip${p.tipo === 'Visita' ? ' visita' : ''}`}>{nombreTipo(p.tipo)}</span>}
           {!activo(p) && <span className="cg-chip">Inactivo</span>}
           {fam && <span>{fam.name}{p.rolFamilia ? ` (${p.rolFamilia})` : ''}</span>}
           {(p.teams || []).length > 0 && <span>{p.teams.join(', ')}</span>}
@@ -104,8 +104,9 @@ export default function Personas() {
         <h1>Personas</h1>
         {(c.editarPersonas || verPrivado) && (
           <div className="cg-row">
-            {verPrivado && <Link className="btn" to="/congrega/listas">Listas y correos</Link>}
             {c.editarPersonas && <Link className="btn primary" to="/congrega/personas/nueva">+ Nueva persona</Link>}
+            {isAdmin && <Link className="btn" to="/congrega/personas/varias">Editar varias</Link>}
+            {verPrivado && <Link className="btn" to="/congrega/listas">Listas y correos</Link>}
           </div>
         )}
       </div>
@@ -116,11 +117,11 @@ export default function Personas() {
         {verClasificacion && filtro !== 'repetidos' && (
           <select className="cg-tag cg-habitual" value={habitual} onChange={(e) => setHabitual(e.target.value)} aria-label="Asistencia habitual">
             <option value="">Asistencia: cualquiera</option>
-            {TIPOS.filter((t) => t !== 'Visita').map((t) => <option key={t} value={t}>Asistencia: {t}</option>)}
+            {TIPOS.filter((t) => t !== 'Visita').map((t) => <option key={t} value={t}>Asistencia: {nombreTipo(t)}</option>)}
           </select>
         )}
       </div>
-      {filtro === 'repetidos' ? <><p className="muted">Elige qué perfil queda y presiona Unir. Si alguno es otra persona, toca "Es otra". También puedes unir dos perfiles cualquiera en Ajustes → Unir perfiles.</p><Repetidos /></> : (
+      {filtro === 'repetidos' ? <><p className="muted">Elige qué perfil queda y presiona Unir. Si alguno es otra persona, toca "Es otra". También puedes unir dos perfiles cualquiera en Editar varias → Unir perfiles.</p><Repetidos /></> : (
         <>
           <div className="muted">{filas.length} {filas.length === 1 ? 'persona' : 'personas'}{filtro === 'activos' && !habitual ? ' · toca una familia para ver a sus integrantes' : ''}</div>
           {nVisitas > 0 && filtro !== 'inactivos' && (c.asisAdmin || c.editarPersonas) && <Link className="cg-aviso info" to="/iglesia/visitas">{nVisitas} {nVisitas === 1 ? 'visita espera' : 'visitas esperan'} decisión. Toca para decidir quién queda en Mi iglesia ›</Link>}

@@ -36,7 +36,7 @@ export default function EscucharPublico() {
       </div>
       {c && c.canciones?.length > 0 && (
         <section className="card musica-bloque destacado">
-          <span className="badge-dorado">Próximo culto</span>
+          <span className="badge-dorado">Próximo servicio</span>
           <h2>{c.nombre}</h2>
           <p className="muted small">{rel ? `${rel} · ` : ''}{formatLong(c.fecha)}{c.hora ? ` · ${c.hora}` : ''}</p>
           <EscucharCulto event={{ id: 'publico', name: c.nombre, date: c.fecha, spotify: c.spotify }} lines={lineasPublicas(c.canciones)} />

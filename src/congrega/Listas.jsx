@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { auth } from '../lib/firebase.js';
 import { Avatar } from '../components/Avatares.jsx';
-import { RANGOS, TIPOS, nombreDe, norm, useCongrega } from './datos.jsx';
+import { RANGOS, TIPOS, nombreDe, nombreTipo, norm, useCongrega } from './datos.jsx';
 import { FILTROS_BASE, GENEROS, SEMANAS, destinatarios, enGrupos, enlaceGmail, enlaceMailto, limpiarLista, personasDe, resumenFiltros } from './listas.js';
 
 function useDatosListas() {
@@ -132,7 +132,7 @@ export function EditarLista() {
             <Pildoras valor={actual.filtros.asistencia} onChange={(v) => fil({ asistencia: v })} opciones={[['', 'Cualquiera'], ['vino', 'Vinieron en las últimas…'], ['novino', 'No vienen hace…']]} />
             {actual.filtros.asistencia && <Pildoras valor={Number(actual.filtros.semanas)} onChange={(v) => fil({ semanas: v })} opciones={SEMANAS.map((s) => [s, `${s} semanas`])} />}
           </Filtro>
-          <Filtro titulo="Asistencia habitual"><Pildoras multiple valor={actual.filtros.habitual} onChange={(v) => fil({ habitual: v })} opciones={TIPOS.map((t) => [t, t])} /></Filtro>
+          <Filtro titulo="Asistencia habitual"><Pildoras multiple valor={actual.filtros.habitual} onChange={(v) => fil({ habitual: v })} opciones={TIPOS.map((t) => [t, nombreTipo(t)])} /></Filtro>
           <Filtro titulo="Edad"><Pildoras multiple valor={actual.filtros.edades} onChange={(v) => fil({ edades: v })} opciones={RANGOS.map((t) => [t, t])} /></Filtro>
           <Filtro titulo="Género"><Pildoras multiple valor={actual.filtros.generos} onChange={(v) => fil({ generos: v })} opciones={GENEROS.map((g) => [g, g === 'Femenino' ? 'Mujeres' : 'Hombres'])} /></Filtro>
           {ministerios.length > 0 && <Filtro titulo="Ministerio"><Pildoras multiple valor={actual.filtros.ministerios} onChange={(v) => fil({ ministerios: v })} opciones={ministerios.map((m) => [m, m])} /></Filtro>}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
 import { todayISO } from '../lib/dates.js';
-import { RANGOS, TIPOS, activo, esMiembro, nombreDe, useCongrega } from './datos.jsx';
+import { RANGOS, TIPOS, activo, esMiembro, nombreDe, nombreTipo, useCongrega } from './datos.jsx';
 import { sugerencias, teExtranamos } from './sugerencias.js';
 import { linkWhatsApp, saludoExtranamos } from '../lib/saludos.js';
 import { EnlazarCuentas } from './UnirPerfiles.jsx';
@@ -62,7 +62,7 @@ function ListaQuienes({ abierto, onCerrar }) {
               {[...g.ps].sort((a, b) => nombreDe(a).localeCompare(nombreDe(b))).map((p) => (
                 <div key={p.key} className="cg-item">
                   <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
-                  <Link className="cg-quien" to={`/congrega/personas/${p.key}`}><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{[p.tipo, p.rangoEdad].filter(Boolean).join(' · ')}</span></Link>
+                  <Link className="cg-quien" to={`/congrega/personas/${p.key}`}><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{[nombreTipo(p.tipo), p.rangoEdad].filter(Boolean).join(' · ')}</span></Link>
                   <Link className="btn small" to={`/congrega/personas/${p.key}?editar=1`}>Editar</Link>
                 </div>
               ))}
@@ -112,7 +112,7 @@ const CONTACTADOS = 'congrega.teExtranamos.contactados';
 const DIAS_CONTACTADO = 21;
 const leerContactados = () => { try { return JSON.parse(localStorage.getItem(CONTACTADOS) || '{}'); } catch { return {}; } };
 
-/** "Te extrañamos" (solo pastores): quienes venían seguido y faltaron a los últimos cultos, con saludo por WhatsApp. */
+/** "Te extrañamos" (solo pastores): quienes venían seguido y faltaron a los últimos servicios, con saludo por WhatsApp. */
 function TeExtranamos({ lista, fichas, iglesia, ir }) {
   const [hechos, setHechos] = useState(leerContactados);
   const limite = Date.now() - DIAS_CONTACTADO * 86400000;
@@ -126,7 +126,7 @@ function TeExtranamos({ lista, fichas, iglesia, ir }) {
   return (
     <section className="card cg-panel ancho cg-sugerencias">
       <div className="cg-panel-head"><h3>💌 Te extrañamos</h3><span className="muted small">{visibles.length}</span></div>
-      <p className="muted">Venían seguido y faltaron a los últimos cultos. Un mensaje a tiempo ayuda mucho. Solo lo ven los pastores.</p>
+      <p className="muted">Venían seguido y faltaron a los últimos servicios. Un mensaje a tiempo ayuda mucho. Solo lo ven los pastores.</p>
       {visibles.slice(0, 8).map(({ p, faltas, ultima }) => {
         const tel = fichas.get(p.key)?.telefono;
         return (
@@ -134,7 +134,7 @@ function TeExtranamos({ lista, fichas, iglesia, ir }) {
             <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
             <button type="button" className="cg-quien cg-boton-quien" onClick={() => ir(p.key)}>
               <span className="cg-nombre">{nombreDe(p)}</span>
-              <span className="cg-meta">Faltó {faltas} cultos seguidos{ultima ? ` · vino por última vez el ${corto(ultima)}` : ''}</span>
+              <span className="cg-meta">Faltó a {faltas} servicios seguidos{ultima ? ` · vino por última vez el ${corto(ultima)}` : ''}</span>
             </button>
             <span className="cg-row cg-sug-acciones">
               <a className="btn small primary" href={linkWhatsApp(tel, saludoExtranamos(p, iglesia))} target="_blank" rel="noreferrer">{tel ? 'Escribirle' : 'WhatsApp'}</a>
@@ -254,9 +254,12 @@ export default function Inicio() {
   const navigate = useNavigate();
   const hoy = todayISO();
   const activos = people.filter(activo);
+  // Igual que la lista de Personas y el lobby: las visitas se cuentan aparte.
+  const participan = activos.filter((p) => p.tipo !== 'Visita');
   const conteo = new Map(); asistencia.forEach((a) => conteo.set(a.eventId, (conteo.get(a.eventId) || 0) + 1));
   const evs = events.filter((e) => e.date && e.date <= hoy && conteo.has(e.id)).sort((a, b) => b.date.localeCompare(a.date));
-  const ult = evs[0]; const ant = evs[1];
+  // Se compara con el anterior del mismo tipo: una reunión de oración no se mide contra un domingo.
+  const ult = evs[0]; const ant = ult && evs.slice(1).find((e) => tipoEvento(e) === tipoEvento(ult));
   const nUlt = ult ? conteo.get(ult.id) : 0;
   const recientes = evs.slice(0, 4);
   const mes = hoy.slice(0, 7);
@@ -274,7 +277,7 @@ export default function Inicio() {
   const ministerios = new Map(); activos.forEach((p) => (p.teams || []).forEach((m) => { if (!ministerios.has(m)) ministerios.set(m, []); ministerios.get(m).push(p); }));
   const rangos = RANGOS.map((r) => barra(r, activos.filter((p) => p.rangoEdad === r))).filter((x) => x.v);
   const comunas = new Map(); if (isAdmin) activos.forEach((p) => { const c = fichas.get(p.key)?.comuna; if (c) { if (!comunas.has(c)) comunas.set(c, []); comunas.get(c).push(p); } });
-  const tipos = TIPOS.map((t) => barra(t, activos.filter((p) => p.tipo === t))).concat([barra('Sin clasificar', activos.filter((p) => !p.tipo))]).filter((x) => x.v);
+  const tipos = TIPOS.map((t) => barra(nombreTipo(t), activos.filter((p) => p.tipo === t))).concat([barra('Sin clasificar', activos.filter((p) => !p.tipo))]).filter((x) => x.v);
   const listaMinisterios = [...ministerios].map(([l, ps]) => barra(l, ps)).sort((a, b) => b.v - a.v).slice(0, 10);
   const listaComunas = [...comunas].map(([l, ps]) => barra(l, ps)).sort((a, b) => b.v - a.v).slice(0, 8);
   // Quiénes vinieron a cada evento (con el filtro Todos / Adultos / Niños).
@@ -313,11 +316,11 @@ export default function Inicio() {
       <div className="page-head"><div><h1>Mi iglesia</h1><p className="muted">Personas y asistencia de la iglesia</p></div></div>
       <div className="cg-accesos"><AccesoOracion /><AccesoAgenda /></div>
       <div className="datos-grid">
-        <div className="card dato cg-dato-ver">{ver && ult && <VerQuienes titulo={`Asistencia ${corto(ult.date)}`} grupos={[{ label: ult.name || 'Evento', ps: vinieronA(ult.id) }]} onAbrir={setQuienes} />}<strong>{ult ? nUlt : '—'}</strong><span>{ult ? `Asistencia ${corto(ult.date)}` : marca ? 'Sin asistencia registrada' : 'Asistencia (solo quienes la marcan)'}</span>
+        <div className="card dato cg-dato-ver">{ver && ult && <VerQuienes titulo={`Asistencia ${corto(ult.date)}`} grupos={[{ label: ult.name || 'Evento', ps: vinieronA(ult.id) }]} onAbrir={setQuienes} />}<strong>{ult ? nUlt : '—'}</strong><span>{ult ? `Asistencia ${corto(ult.date)} · ${etiquetaTipo(tipoEvento(ult))}` : marca ? 'Sin asistencia registrada' : 'Asistencia (solo quienes la marcan)'}</span>
           {delta != null && <span className={`cg-delta ${delta >= 0 ? 'sube' : 'baja'}`}>{delta > 0 ? `▲ ${delta} más` : delta < 0 ? `▼ ${-delta} menos` : 'Igual'} que la vez anterior</span>}</div>
         <div className="card dato"><strong>{pm ? pm.v : '—'}</strong><span>Promedio de {nombreMes(mesProm)}{filtroTipo !== 'todos' ? ` · ${etiquetaTipo(filtroTipo)}` : ''}{pm ? ` (${pm.n} ${pm.n === 1 ? 'evento' : 'eventos'})` : ''}</span>
           {deltaMes != null && <span className={`cg-delta ${deltaMes >= 0 ? 'sube' : 'baja'}`}>{deltaMes > 0 ? `▲ ${deltaMes} más` : deltaMes < 0 ? `▼ ${-deltaMes} menos` : 'Igual'} que {nombreMes(mesAntes(mesProm))}</span>}</div>
-        <Link className="card dato" to="/congrega/personas"><strong>{isAdmin || inactivos ? activos.length : '—'}</strong><span>Personas activas{isAdmin ? ` · ${activos.filter(esMiembro).length} miembros` : ''} ›</span></Link>
+        <Link className="card dato" to="/congrega/personas"><strong>{isAdmin || inactivos ? participan.length : '—'}</strong><span>Personas activas{isAdmin ? ` · ${participan.filter(esMiembro).length} miembros` : ''} ›</span></Link>
         <div className="card dato cg-dato-ver">{ver && visitasMes > 0 && <VerQuienes titulo="Visitas nuevas este mes" grupos={[{ label: 'Visitas', ps: people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes) }]} onAbrir={setQuienes} />}<strong>{verClasificacion ? visitasMes : '—'}</strong><span>Visitas nuevas este mes</span></div>
       </div>
       <div className="cg-dash">
@@ -383,7 +386,7 @@ export default function Inicio() {
               <Barras items={listaComunas} vacio="Falta la comuna en las fichas." /></Panel>}
             {marca && (
               <Panel titulo="Para hacer seguimiento" sub="Personas sin asistencia en las últimas 3 semanas" ver={ver} onAbrir={setQuienes} grupos={[{ label: 'Sin asistencia en 3 semanas', ps: seguimiento }]}>
-                {seguimiento.length ? seguimiento.slice(0, 8).map((p) => <button type="button" key={p.key} className="cg-rec" onClick={() => ir(p.key)}><span className="cg-quien"><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{p.tipo || (esMiembro(p) ? 'Miembro' : '')}</span></span></button>) : <div className="muted cg-vacio">Todos registran asistencia en las últimas 3 semanas.</div>}
+                {seguimiento.length ? seguimiento.slice(0, 8).map((p) => <button type="button" key={p.key} className="cg-rec" onClick={() => ir(p.key)}><span className="cg-quien"><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{nombreTipo(p.tipo) || (esMiembro(p) ? 'Miembro' : '')}</span></span></button>) : <div className="muted cg-vacio">Todos registran asistencia en las últimas 3 semanas.</div>}
               </Panel>
             )}
           </>

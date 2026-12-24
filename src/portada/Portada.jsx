@@ -49,7 +49,7 @@ export default function Portada() {
   return (
     <div className="portada">
       <header className="portada-barra">
-        <span className="brand"><span className="brand-mark" aria-hidden="true">I</span>{APP_NOMBRE}<span className="beta-pill">{APP_ETAPA}</span></span>
+        <span className="brand"><span className="brand-mark" aria-hidden="true"><Icon name="church" size="1.15em" /></span>{APP_NOMBRE}<span className="beta-pill">{APP_ETAPA}</span></span>
         <Link className="btn small" to="/entrar">Entrar</Link>
       </header>
 

@@ -31,10 +31,10 @@ export default function Musica() {
       </div>
 
       {!proximo && !ultimo && rep.length === 0 && (
-        <div className="card empty"><p>Todavía no hay canciones en los servicios. Cuando el director arme el próximo culto, aparecen aquí.</p></div>
+        <div className="card empty"><p>Todavía no hay canciones en los servicios. Cuando el director arme el próximo servicio, aparecen aquí.</p></div>
       )}
 
-      {proximo && <Culto titulo="Próximo culto" destacado {...proximo} />}
+      {proximo && <Culto titulo="Próximo servicio" destacado {...proximo} />}
       {ultimo && ultimo.event.id !== proximo?.event.id && <Culto titulo="Lo que cantamos la última vez" {...ultimo} />}
 
       {rep.length > 0 && (
@@ -91,7 +91,7 @@ function Compartir() {
   const [ocupado, setOcupado] = useState(false);
   if (publico === undefined) return null;
   const link = linkMusica(churchId);
-  const texto = `Escucha la música de ${church?.name || 'la iglesia'}: las canciones del próximo culto y las que más cantamos.\n${link}`;
+  const texto = `Escucha la música de ${church?.name || 'la iglesia'}: las canciones del próximo servicio y las que más cantamos.\n${link}`;
   const activar = async () => {
     setOcupado(true); setMsg('');
     try { await activarMusicaPublica(churchId, datos); } catch (e) { setMsg(`No se pudo activar: ${e.message}`); }
@@ -120,7 +120,7 @@ function Compartir() {
   return (
     <section className="card musica-bloque">
       <h2><Icon name="globe" /> Compartir la música</h2>
-      <p className="small">Este link abre la música sin pedir cuenta y se actualiza solo cuando cambia el culto.</p>
+      <p className="small">Este link abre la música sin pedir cuenta y se actualiza solo cuando cambia el servicio.</p>
       <div className="row gap wrap">
         <a className="btn primary" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer"><Icon name="phone" /> Enviar por WhatsApp</a>
         <button className="btn" onClick={copiar}>Copiar link</button>

@@ -44,7 +44,7 @@ export default function Afiche() {
           ) : (
             <>
               <h2>Escucha la música de la iglesia</h2>
-              <p>Las canciones del próximo culto y las que más cantamos, en Spotify y YouTube. No necesitas cuenta.</p>
+              <p>Las canciones del próximo servicio y las que más cantamos, en Spotify y YouTube. No necesitas cuenta.</p>
             </>
           )}
           <Qr texto={link} size={300} titulo={esInvitacion ? 'QR para unirse a la iglesia' : 'QR de la música de la iglesia'} />

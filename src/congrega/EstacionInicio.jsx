@@ -154,7 +154,7 @@ function Aprobar({ proximos, turnos, c, falla }) {
   const evDe = (id) => c.events.find((e) => e.id === id);
   return (
     <section className="card cg-stack">
-      <h2>Turnos de estación</h2>
+      <h2>Próximos turnos</h2>
       {pendientes.length > 0 && (
         <div className="cg-stack">
           <h3 className="cg-h3">Por aprobar</h3>
@@ -162,7 +162,7 @@ function Aprobar({ proximos, turnos, c, falla }) {
             {pendientes.map((t) => (
               <div key={t.id} className="cg-item">
                 <span className="cg-quien"><span className="cg-nombre">{t.nombre}</span><span className="cg-meta">{evDe(t.eventId)?.name || 'Servicio'} · {formatLong(t.date)}</span></span>
-                <button type="button" className="btn small primary" onClick={() => estacion.aprobar(churchId, t.id, myUid).then(() => anotar('Aprobó un turno de estación', t.nombre, t.date)).catch(falla)}>Aprobar</button>
+                <button type="button" className="btn small primary" onClick={() => estacion.aprobar(churchId, t.id, myUid).then(() => anotar('Aprobó un turno de asistencia', t.nombre, t.date)).catch(falla)}>Aprobar</button>
                 <button type="button" className="btn small ghost" onClick={() => estacion.quitarTurno(churchId, t.id).catch(falla)}>No</button>
               </div>
             ))}
@@ -204,8 +204,8 @@ function Equipo({ equipo, people, c, falla, me, anotar }) {
   const persona = (uid) => people.find((p) => p.key === uid);
   return (
     <section className="card cg-stack">
-      <h2>Equipo de estación <span className="muted">· {miembrosEquipo.length} de {MAX_EQUIPO_ESTACION}</span></h2>
-      <p className="muted">Quienes pueden tomar la estación. Reciben una invitación en su Inicio; cuando aceptan, se ofrecen para los servicios y tú apruebas. No ven teléfonos, direcciones ni notas.</p>
+      <h2>Equipo de asistencia <span className="muted">· {miembrosEquipo.length} de {MAX_EQUIPO_ESTACION}</span></h2>
+      <p className="muted">Quienes pueden tomar asistencia. Reciben una invitación en la app; cuando aceptan, se ofrecen para los servicios y tú apruebas. No ven teléfonos, direcciones ni notas.</p>
       <div className="card cg-lista">
         {miembrosEquipo.map(([uid, x]) => {
           const p = persona(uid);
@@ -213,7 +213,7 @@ function Equipo({ equipo, people, c, falla, me, anotar }) {
             <div key={uid} className="cg-item">
               <Avatar name={p ? nombreDe(p) : x.nombre} personKey={uid} photo={p?.photo || ''} size="md" />
               <span className="cg-quien"><span className="cg-nombre">{p ? nombreDe(p) : x.nombre}</span><span className="cg-meta">{x.estado === 'aceptado' ? 'En el equipo' : 'Invitación enviada'}</span></span>
-              <button type="button" className="btn small ghost" onClick={() => estacion.quitar(churchId, uid).then(() => anotar('Quitó del equipo de estación', x.nombre)).catch(falla)}>Quitar</button>
+              <button type="button" className="btn small ghost" onClick={() => estacion.quitar(churchId, uid).then(() => anotar('Quitó del equipo de asistencia', x.nombre)).catch(falla)}>Quitar</button>
             </div>
           );
         })}
@@ -227,7 +227,7 @@ function Equipo({ equipo, people, c, falla, me, anotar }) {
           </select>
           <button type="button" className="btn primary" disabled={!elegido} onClick={() => {
             const p = persona(elegido);
-            estacion.invitar(churchId, elegido, nombreDe(p), myUid).then(() => { anotar('Invitó al equipo de estación', nombreDe(p)); setElegido(''); }).catch(falla);
+            estacion.invitar(churchId, elegido, nombreDe(p), myUid).then(() => { anotar('Invitó al equipo de asistencia', nombreDe(p)); setElegido(''); }).catch(falla);
           }}>Invitar</button>
         </div>
       )}

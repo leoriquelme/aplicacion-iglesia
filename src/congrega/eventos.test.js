@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambiosUnificar, eventoNuevo, eventosParaRevertir, eventosParaUnificar, resumenPorTipo, tipoEvento, tipoSugerido } from './eventos.js';
+import { cambiosUnificar, eventoNuevo, eventosParaRevertir, eventosParaUnificar, resumenPorTipo, tipoEvento, tipoSiAporta, tipoSugerido } from './eventos.js';
 
 describe('tipos de evento', () => {
   it('usa el tipo guardado o lo deduce del nombre', () => {
@@ -53,5 +53,13 @@ describe('unificar nombres', () => {
     expect(eventosParaUnificar([hecho])).toEqual([]);
     expect(eventosParaRevertir([hecho, evs[1]]).map((e) => e.id)).toEqual(['a']);
     expect(cambiosUnificar({ ev: { ...hecho, name: 'Otro nombre' }, tipo: 'culto', nuevo: 'Servicio de Adoración' })).toEqual({ name: 'Servicio de Adoración', tipo: 'culto' });
+  });
+});
+
+describe('tipo junto al nombre', () => {
+  it('no repite el tipo cuando el evento se llama igual', () => {
+    expect(tipoSiAporta({ name: 'Servicio de Oración', tipo: 'oracion' })).toBe('');
+    expect(tipoSiAporta({ name: 'Servicio de oracion ', tipo: 'oracion' })).toBe('');
+    expect(tipoSiAporta({ name: 'Vigilia', tipo: 'oracion' })).toBe('Servicio de Oración');
   });
 });

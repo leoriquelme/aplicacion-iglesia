@@ -178,7 +178,7 @@ async function entrarComoMiembro(churchId, { code = '', role = 'colaborador', na
 
 /** Máximo de iglesias por persona (creadas + unidas). */
 export const MAX_IGLESIAS = 3;
-const LLENO = `Ya perteneces a ${MAX_IGLESIAS} iglesias, que es el máximo. Para unirte o crear otra, primero deja de ser miembro de una (entra a ella y, abajo en Iglesia, toca “Dejar de ser miembro”).`;
+const LLENO = `Ya perteneces a ${MAX_IGLESIAS} iglesias, que es el máximo. Para unirte o crear otra, primero deja una (entra a ella y, en Opciones de la iglesia, toca “Dejar la iglesia”).`;
 const codeRef = (code) => doc(db, 'codes', code);
 
 /** Unirse solo con el código de acceso. Siempre entra como Colaborador. */

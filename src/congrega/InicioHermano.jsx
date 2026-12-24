@@ -7,7 +7,7 @@ import MusicaCard from '../components/MusicaCard.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
-import { etiquetaTipo, tipoEvento } from './eventos.js';
+import { tipoSiAporta } from './eventos.js';
 import { nombreDe, useCongrega } from './datos.jsx';
 import { AccesoDirectorio, AccesoOracion } from './Accesos.jsx';
 
@@ -36,7 +36,7 @@ export default function InicioHermano() {
                 <li key={e.id}>
                   <Link to={`/eventos/${e.id}`}>
                     <strong>{e.name}</strong>
-                    <span className="muted small">{rel ? `${rel} · ` : ''}{formatLong(e.date)}{e.time ? ` · ${e.time}` : ''} · {etiquetaTipo(tipoEvento(e))}</span>
+                    <span className="muted small">{rel ? `${rel} · ` : ''}{formatLong(e.date)}{e.time ? ` · ${e.time}` : ''}{tipoSiAporta(e) ? ` · ${tipoSiAporta(e)}` : ''}</span>
                   </Link>
                 </li>
               );

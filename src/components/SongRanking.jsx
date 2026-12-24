@@ -20,12 +20,12 @@ export default function SongRanking({ songs, events }) {
     <section className="card ranking">
       <div className="page-head">
         <div>
-          <h2>Top repertorio</h2>
+          <h2>Lo que más cantamos</h2>
           <p className="muted small">Último año</p>
         </div>
         <div className="segmented" role="group" aria-label="Orden del repertorio">
-          <button className={mode === 'mas' ? 'active' : ''} onClick={() => setMode('mas')}>Más tocadas</button>
-          <button className={mode === 'menos' ? 'active' : ''} onClick={() => setMode('menos')}>Menos tocadas</button>
+          <button className={mode === 'mas' ? 'active' : ''} onClick={() => setMode('mas')}>Más cantadas</button>
+          <button className={mode === 'menos' ? 'active' : ''} onClick={() => setMode('menos')}>Menos cantadas</button>
         </div>
       </div>
       <ol className="lista-tarjetas">
@@ -35,7 +35,7 @@ export default function SongRanking({ songs, events }) {
               <span className="tf-puesto">{i + 1}</span>
               <span className="grow">
                 <strong>{u.song.title}</strong>
-                <span className="muted small">{u.lastUsed ? `Última vez ${shortDate(u.lastUsed)}` : 'Nunca se ha tocado'}</span>
+                <span className="muted small">{u.lastUsed ? `Última vez ${shortDate(u.lastUsed)}` : 'Nunca se ha cantado'}</span>
               </span>
               <span className="tf-numero"><strong>{u.count}</strong><span className="muted small">{u.count === 1 ? 'vez' : 'veces'}</span></span>
             </Link>
