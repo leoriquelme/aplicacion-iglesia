@@ -9,7 +9,7 @@ export function lineasDeLetra(content = '') {
 }
 
 // Para comparar: sin tildes, sin mayúsculas y sin signos (comas, puntos, ¡!, ¿?).
-const limpio = (t) => normalize(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const limpio = (t) => normalize(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** La primera línea de la letra que contiene lo buscado (o '' si no está). Ignora tildes, mayúsculas y signos. */
 export function lineaQueCoincide(content, query) {

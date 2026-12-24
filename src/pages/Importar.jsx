@@ -5,6 +5,7 @@ import { analyzeSong, buildSong } from '../lib/importar.js';
 import SectionAdjuster from '../components/SectionAdjuster.jsx';
 import { KEYS, detectKey, normalizeKey, parseSong } from '../lib/chordpro.js';
 import SongView from '../components/SongView.jsx';
+import YaEnComunidad from '../components/YaEnComunidad.jsx';
 import { importFromLink } from '../lib/importarLink.js';
 
 const EJEMPLO = `Intro: G  D  Em  C
@@ -137,6 +138,7 @@ export default function Importar() {
               </select>
             </label>
           </div>
+          <YaEnComunidad titulo={title} />
           <label>
             Canción
             <textarea

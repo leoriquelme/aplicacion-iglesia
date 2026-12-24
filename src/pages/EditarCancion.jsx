@@ -6,6 +6,7 @@ import SectionButtons from '../components/SectionButtons.jsx';
 import { autodetect } from '../lib/importar.js';
 import SongView from '../components/SongView.jsx';
 import Icon from '../components/Icon.jsx';
+import YaEnComunidad from '../components/YaEnComunidad.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import { esLinkSpotify } from '../lib/spotify.js';
 import { esLinkYouTube } from '../lib/youtube.js';
@@ -177,6 +178,8 @@ export default function EditarCancion() {
             Título
             <input value={form.title} onChange={set('title')} placeholder="Ej. Cuán grande es Él" />
           </label>
+          {/* El borrador se olvida solo si no se alcanzó a escribir la letra. */}
+          {!existing && <YaEnComunidad titulo={form.title} onUsar={() => { if (form.content === PLANTILLA) borrarBorrador(); }} />}
           <div className="row gap">
             <label className="grow">
               Autor

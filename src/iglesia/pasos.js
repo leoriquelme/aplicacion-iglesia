@@ -10,7 +10,7 @@ export function pasosDe({ church, people = [], songs = [], equipo = new Map(), h
     { id: 'personas', icono: 'users', titulo: 'Trae a tu gente', texto: 'Sube tu lista desde Excel, o agrega a las personas una por una en Mi iglesia → Personas.', to: '/congrega/personas/importar', hecho: reales.some((p) => !p.uid) },
     { id: 'invitar', icono: 'phone', titulo: 'Invita a los hermanos', texto: 'En la iglesia, abre Opciones de la iglesia → Invitar hermanos: manda el link por WhatsApp o imprime el afiche con QR.', to: '/iglesia', hecho: otros.length > 0 },
     { id: 'roles', icono: 'key', titulo: 'Reparte las tareas', texto: 'Dale su rol al pastor, al director musical y a quienes toman la asistencia. Primero tienen que haber entrado con su cuenta.', to: '/iglesia/accesos', hecho: otros.some((p) => p.role === 'admin' || p.role === 'director') || [...equipo.values()].some((e) => e.estado === 'aceptado') },
-    { id: 'canciones', icono: 'music', titulo: 'Agrega tus primeras canciones', texto: 'Escríbelas, pégalas o cópialas de la biblioteca compartida en Adora.', to: '/canciones', hecho: songs.some((s) => !s.ejemplo) },
+    { id: 'canciones', icono: 'music', titulo: 'Agrega tus primeras canciones', texto: 'Escríbelas, pégalas o cópialas de la comunidad en Adora.', to: '/canciones', hecho: songs.some((s) => !s.ejemplo) },
     { id: 'asistencia', icono: 'hand', titulo: 'Toma la primera asistencia', texto: 'El día del servicio, abre Asistencia y toca a cada persona que llegó.', to: '/asistencia', hecho: hayAsistencia },
   ];
 }

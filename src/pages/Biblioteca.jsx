@@ -1,77 +1,73 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
-import { displayKey, normalize } from '../lib/chordpro.js';
+import { displayKey } from '../lib/chordpro.js';
 import { songKey } from '../lib/importar.js';
+import { buscarEnComunidad, copiaDeComunidad, mismoTitulo, useComunidad } from '../lib/comunidad.js';
 import SongView from '../components/SongView.jsx';
 import Icon from '../components/Icon.jsx';
 
-/** Buscar canciones que compartieron otras iglesias y copiarlas a la propia. */
+/** La comunidad: buscar canciones que compartieron otras iglesias y copiarlas a la propia. */
 export default function Biblioteca() {
   const { loadLibrary, songs, saveSong, settings, can } = useStore();
-  const [items, setItems] = useState(null);
-  const [error, setError] = useState('');
-  const [q, setQ] = useState('');
+  const [params] = useSearchParams();
+  const { items, error } = useComunidad(loadLibrary);
+  const [q, setQ] = useState(params.get('q') || '');
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState({});
-
-  useEffect(() => {
-    if (!loadLibrary) return;
-    loadLibrary().then(setItems).catch((e) => setError(e.message));
-  }, [loadLibrary]);
 
   if (!loadLibrary) {
     return (
       <div className="page">
         <Link to="/canciones" className="back">← Canciones</Link>
-        <p>La biblioteca compartida funciona cuando entras a una iglesia.</p>
+        <p>La comunidad funciona cuando entras con tu cuenta.</p>
       </div>
     );
   }
 
-  const mine = new Set(songs.map((s) => normalize(s.title)));
-  const query = normalize(q.trim());
-  const list = (items || [])
-    .filter((x) => !query || normalize(x.title).includes(query) || normalize(x.author).includes(query) || normalize(x.churchName).includes(query))
-    .sort((a, b) => a.title.localeCompare(b.title, 'es', { numeric: true }));
+  const list = buscarEnComunidad(items || [], q);
 
   const copy = (x) => {
-    const id = saveSong({
-      title: x.title, author: x.author || '', key: x.key || '', content: x.content || '',
-      ...(x.order?.length ? { order: x.order } : {}),
-      copiedFrom: { church: x.churchName, at: Date.now() },
-    });
+    const id = saveSong(copiaDeComunidad(x));
     setCopied((c) => ({ ...c, [x.id]: id }));
   };
 
   return (
     <div className="page">
       <Link to="/canciones" className="back">← Canciones</Link>
-      <h1>Biblioteca compartida</h1>
-      <input type="search" className="search" placeholder="Buscar por título, autor o iglesia…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <h1>Comunidad</h1>
+      <p className="muted">Canciones que compartieron otras iglesias, listas para copiar.</p>
+      <input type="search" className="search" placeholder="Buscar por título, autor, letra o iglesia…" value={q} onChange={(e) => setQ(e.target.value)} />
       {error && <p className="error">No se pudo cargar: {error}</p>}
       {items === null && !error && <p className="muted">Cargando…</p>}
       {items?.length > 0 && <p className="muted small">{list.length === items.length ? `${items.length} ${items.length === 1 ? 'canción' : 'canciones'}` : `${list.length} de ${items.length}`}</p>}
       {items && items.length === 0 && (
         <div className="empty card"><p>Aún no hay canciones compartidas.</p></div>
       )}
+      {items?.length > 0 && list.length === 0 && (
+        <div className="empty card">
+          <p>Esa canción todavía no está en la comunidad.</p>
+          {can.edit && <Link className="btn primary" to="/canciones/nueva">+ Agregarla yo</Link>}
+        </div>
+      )}
       <ul className="song-list">
         {list.map((x) => {
-          const have = mine.has(normalize(x.title));
+          const have = songs.some((s) => mismoTitulo(s.title, x.title));
           return (
             <li key={x.id} className="lib-item">
               <div className="song-row lib-row">
                 <button className="lib-title" onClick={() => setOpen(open === x.id ? null : x.id)}>
                   <strong>{x.title}</strong>
                   {x.author && <span className="muted"> · {x.author}</span>}
+                  {x.linea && <div className="muted small en-letra">“{x.linea}”</div>}
                   <div className="muted small"><Icon name="church" /> {x.churchName}{x.sharedBy ? ` · compartida por ${x.sharedBy}` : ''}</div>
                 </button>
                 {songKey(x) && <span className="key-pill">{displayKey(songKey(x), 0, settings.notation)}</span>}
                 {copied[x.id] ? (
-                  <Link className="btn small" to={`/canciones/${copied[x.id]}`}>✓ Copiada · Ver</Link>
+                  <Link className="btn small" to={`/canciones/${copied[x.id]}`}>✓ Ver copia</Link>
                 ) : can.edit ? (
-                  <button className="btn small primary" disabled={have} title={have ? 'Tu iglesia ya tiene una canción con ese título' : ''} onClick={() => copy(x)}>
-                    {have ? 'Ya la tienes' : '⤓ Copiar a mi iglesia'}
+                  <button className="btn small primary" disabled={have} title={have ? 'Ya tienes una canción con ese título' : ''} onClick={() => copy(x)}>
+                    {have ? 'Ya la tienes' : 'Usar esta'}
                   </button>
                 ) : null}
               </div>
