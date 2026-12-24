@@ -17,7 +17,7 @@ import { ServicioSemanal } from '../components/ServicioSemanal.jsx';
 import { avisoSinIglesia } from '../components/BarraApps.jsx';
 import { useAuth } from '../lib/cloud.jsx';
 import { AvisoRespaldo } from './Respaldo.jsx';
-import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
+import { CerrarSesion, Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { APPS, elegirApp } from '../congrega/apps.js';
 import { AvisosEstacion, useEquipoEstacion } from '../congrega/estacion.jsx';
 import { entradaPermisos, nombrePerfil, permisosDe } from '../congrega/permisos.js';
@@ -87,6 +87,7 @@ export default function Lobby() {
         <MisIglesias />
         <h2 className="lobby-seccion">Apps</h2>
         {apps}
+        <CerrarSesion />
       </div>
     );
   }
@@ -134,7 +135,7 @@ export default function Lobby() {
       <AvisosEstacion ofrecer />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}
-
+      <CerrarSesion />
     </div>
   );
 }

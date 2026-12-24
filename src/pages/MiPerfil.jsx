@@ -12,7 +12,7 @@ import { aparecerEnDirectorio, salirDelDirectorio, useDirectorio } from '../lib/
 import { CIVIL, activo, nombreDe } from '../congrega/datos.jsx';
 import { entradaPermisos, permisosDe } from '../congrega/permisos.js';
 import { Avatar } from '../components/Avatares.jsx';
-import { Fila, Grupo } from '../components/Comunicacion.jsx';
+import { CerrarSesion, Fila, Grupo } from '../components/Comunicacion.jsx';
 import ElegirFoto from '../components/ElegirFoto.jsx';
 import { EquiposPerfil } from '../components/MisEquipos.jsx';
 import Icon from '../components/Icon.jsx';
@@ -108,6 +108,7 @@ export default function MiPerfil() {
           <EnDirectorio churchId={churchId} uid={myUid} ficha={ficha} />
         </>
       )}
+      <CerrarSesion />
     </div>
   );
 }

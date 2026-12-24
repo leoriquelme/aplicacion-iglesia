@@ -25,7 +25,7 @@ function Gate() {
   const [abriendo, setAbriendo] = useState(false);
   // Si tiene una sola iglesia y no la cerró a mano, se abre sola (por ejemplo en un teléfono nuevo).
   const ids = Object.keys(profile?.churches || {});
-  const abrirSola = !!profile?.name && !session && !invitacion && ids.length === 1 && !iglesiaCerradaAMano();
+  const abrirSola = !!user && !!profile?.name && !session && !invitacion && ids.length === 1 && !iglesiaCerradaAMano();
   useEffect(() => {
     if (!abrirSola || abriendo) return;
     setAbriendo(true);

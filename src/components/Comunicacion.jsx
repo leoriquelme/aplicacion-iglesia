@@ -122,13 +122,27 @@ export function SalirIglesia({ soloFilas = false }) {
   );
 }
 
+/** Cerrar la sesión de la cuenta y volver a la portada. Está en el lobby, en Mi perfil y en Ajustes. */
+export function CerrarSesion() {
+  const { mode } = useStore();
+  const { setSession } = useAuth() || {};
+  const navigate = useNavigate();
+  if (mode !== 'cloud' && mode !== 'personal') return null;
+  const salir = async () => {
+    navigate('/');
+    // Primero la cuenta: si se soltara antes la iglesia, a quien tiene una sola se le volvería a abrir.
+    await cerrarSesion();
+    setSession?.(null);
+  };
+  return (
+    <Grupo>
+      <Fila label={<><Icon name="logout" /> Cerrar sesión</>} className="fila-peligro" flecha={false} onClick={salir} />
+    </Grupo>
+  );
+}
+
 /** Abajo de Ajustes: sugerir mejoras, apoyo, cerrar sesión y versión. */
 export function AjustesFinal() {
-  const { mode } = useStore();
-  const { setSession: setS } = useAuth() || {};
-  const navigate = useNavigate();
-  const setSession = (x) => { navigate('/'); setS?.(x); };
-  const [msg, setMsg] = useState('');
   return (
     <>
       <Grupo>
@@ -136,12 +150,7 @@ export function AjustesFinal() {
         <Fila label={<><Icon name="heart" /> Apoyo</>} to="/apoyo" />
         <Fila label={<><Icon name="key" /> Privacidad y tus datos</>} to="/privacidad" />
       </Grupo>
-      {(mode === 'cloud' || mode === 'personal') && (
-        <Grupo>
-          <Fila label="Cerrar sesión" className="fila-peligro" flecha={false} onClick={async () => { setSession?.(null); await cerrarSesion(); }} />
-        </Grupo>
-      )}
-      {msg && <p className="error">{msg}</p>}
+      <CerrarSesion />
       <p className="muted small ajustes-version">
         Versión {APP_VERSION}
       </p>
