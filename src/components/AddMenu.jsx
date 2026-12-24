@@ -26,9 +26,9 @@ export default function AddMenu({ cloud }) {
       </button>
       {open && (
         <div className="add-menu-panel" role="menu">
+          {cloud && <Link role="menuitem" to="/canciones/biblioteca"><span className="menu-t"><Icon name="globe" /> Buscar en la comunidad</span><span>Quizás otra iglesia ya la agregó</span></Link>}
           <Link role="menuitem" to="/canciones/nueva"><span className="menu-t"><Icon name="edit" /> Nueva canción</span><span>Escribir desde cero</span></Link>
           <Link role="menuitem" to="/canciones/importar">⤓ Importar<span>Desde un link de LaCuerda o pegando el texto</span></Link>
-          {cloud && <Link role="menuitem" to="/canciones/biblioteca"><span className="menu-t"><Icon name="globe" /> De otras iglesias</span><span>Buscar y copiar a tu iglesia</span></Link>}
         </div>
       )}
     </div>

@@ -59,7 +59,8 @@ export default function Presentacion() {
     const s = byId.get(id);
     if (s) {
       items = [{ song: s, transpose: Number(params.get('t')) || 0, order: s.order }];
-      exitTo = `/canciones/${s.id}`;
+      // Abierta desde un evento: al salir, la canción sigue sabiendo a qué evento volver.
+      exitTo = `/canciones/${s.id}${params.get('ev') ? `?${params}` : ''}`;
     }
   }
 

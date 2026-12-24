@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-24-comunidad', fecha: '2026-12-24', icono: 'globe', to: '/canciones/biblioteca', boton: 'Buscar en la comunidad',
+    titulo: 'Quizás ya está escrita',
+    texto: 'Al agregar una canción, escribe el título y la app te avisa si otra iglesia ya la compartió. La copias con un toque.',
+  },
+  {
     id: 'n-2026-12-24-importar-canciones', fecha: '2026-12-24', icono: 'music', to: '/canciones/importar', boton: 'Importar una canción',
     titulo: 'Importar canciones sin desorden',
     texto: 'Al pegar una canción sin títulos, ahora se respeta cada estrofa tal como viene y la app reconoce mejor el pre coro, el coro, el puente y los interludios.',

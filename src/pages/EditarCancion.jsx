@@ -6,6 +6,7 @@ import SectionButtons from '../components/SectionButtons.jsx';
 import { autodetect } from '../lib/importar.js';
 import SongView from '../components/SongView.jsx';
 import Icon from '../components/Icon.jsx';
+import YaEnComunidad from '../components/YaEnComunidad.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import { esLinkSpotify } from '../lib/spotify.js';
 import { linkBuscarSpotify } from '../lib/caratulas.js';
@@ -75,7 +76,7 @@ export default function EditarCancion() {
     return () => window.removeEventListener('beforeunload', avisar);
   }, [hayCambios]);
 
-  const volverA = existing ? `/canciones/${existing.id}` : '/canciones';
+  const volverA = existing ? `/canciones/${existing.id}${location.search}` : '/canciones';
   const deshacerTodo = () => {
     setForm(existing);
     setDetectMsg('');
@@ -150,7 +151,7 @@ export default function EditarCancion() {
     }
     const newId = saveSong({ ...(existing || {}), ...form, ...(existing ? { order: syncOrder(existing.order, existing.content, form.content) } : {}), title: form.title.trim(), author: form.author.trim() });
     if (!existing) borrarBorrador();
-    navigate(`/canciones/${newId}`);
+    navigate(existing ? volverA : `/canciones/${newId}`);
   };
 
   return (
@@ -179,6 +180,8 @@ export default function EditarCancion() {
             Título
             <input value={form.title} onChange={set('title')} placeholder="Ej. Cuán grande es Él" />
           </label>
+          {/* El borrador se olvida solo si no se alcanzó a escribir la letra. */}
+          {!existing && <YaEnComunidad titulo={form.title} onUsar={() => { if (form.content === PLANTILLA) borrarBorrador(); }} />}
           <div className="row gap">
             <label className="grow">
               Autor

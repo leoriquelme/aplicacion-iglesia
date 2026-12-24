@@ -1,5 +1,6 @@
 import { songKey } from '../lib/importar.js';
 import { sePuedeEditar } from '../lib/limitesEventos.js';
+import { leerEventoNuevo } from '../lib/eventoNuevo.js';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -26,7 +27,11 @@ export default function Cancion() {
   const [params] = useSearchParams();
   const { songs, events, settings, deleteSong, saveEvent, saveSong, can, favorites = [], toggleFavorite, myNotes = {}, setMyNotes } = useStore();
   // Si se abrió desde un evento, el tono lo fijó quien armó el culto.
-  const fromEvent = params.get('ev') ? events.find((e) => e.id === params.get('ev')) : null;
+  const [eventoNuevo] = useState(() => { const e = leerEventoNuevo(); return e && { ...e, id: 'nuevo' }; }); // todavía sin crear: solo sirve para volver y ver su tono y orden
+  const ev = params.get('ev');
+  const fromEvent = ev === 'nuevo' ? eventoNuevo : ev ? events.find((e) => e.id === ev) : null;
+  // Volver lleva al evento si se abrió desde ahí; `delEvento` lo recuerda al pasar por Editar o Presentar.
+  const volverA = fromEvent ? `/eventos/${fromEvent.id}` : '/canciones';
   // Tono personal: cada músico guarda su propio tono en su equipo.
   const [personalSteps, setStepsState] = useState(() => getPersonalKey(id));
   const setSteps = (n) => {
@@ -35,6 +40,7 @@ export default function Cancion() {
   };
   useEffect(() => setStepsState(getPersonalKey(id)), [id]);
   const steps = fromEvent ? Number(params.get('t')) || 0 : personalSteps;
+  const delEvento = fromEvent ? `&ev=${fromEvent.id}` : '';
   // Capo personal: el tono suena igual, pero los acordes se muestran con formas más fáciles.
   const [capo, setCapoState] = useState(() => getCapo(id));
   useEffect(() => setCapoState(getCapo(id)), [id]);
@@ -55,14 +61,14 @@ export default function Cancion() {
     return (
       <div className="page">
         <p>No se encontró la canción.</p>
-        <Link to="/canciones">← Volver a canciones</Link>
+        <Link to={volverA}>{fromEvent ? '← Volver al evento' : '← Volver a canciones'}</Link>
       </div>
     );
   }
 
   const shownOrder = fromEvent?.items.find((i) => i.songId === song.id && i.order?.length)?.order || song.order;
   // Abierta desde un evento: el orden que se edita es el de ese evento (no el general de la canción).
-  const ordenDelEvento = Boolean(fromEvent && can.events && sePuedeEditar(fromEvent));
+  const ordenDelEvento = Boolean(fromEvent && ev !== 'nuevo' && can.events && sePuedeEditar(fromEvent));
   const guardarOrden = (order) => {
     if (ordenDelEvento) saveEvent({ ...fromEvent, items: fromEvent.items.map((i) => (i.songId === song.id ? { ...i, order } : i)) });
     else saveSong({ ...song, order });
@@ -93,10 +99,10 @@ export default function Cancion() {
   return (
     <div className="page cancion">
       <div className="cancion-barra">
-        <Link to="/canciones" className="barra-btn atras" aria-label="Volver a canciones" title="Canciones">‹</Link>
+        <Link to={volverA} className="barra-btn atras" aria-label={fromEvent ? 'Volver al evento' : 'Volver a canciones'} title={fromEvent ? fromEvent.name : 'Canciones'}>‹</Link>
         <div className="barra-grupo">
           {puedeElegir && <button type="button" className="barra-btn" onClick={alternar}>{acordes ? 'Ocultar acordes' : 'Ver acordes'}</button>}
-          {!soloLetra && <Link className="barra-btn barra-presentar" to={`/presentar/cancion/${song.id}?t=${steps}`} title="Presentar"><Icon name="play" /> Presentar</Link>}
+          {!soloLetra && <Link className="barra-btn barra-presentar" to={`/presentar/cancion/${song.id}?t=${steps}${delEvento}`} title="Presentar"><Icon name="play" /> Presentar</Link>}
           {setMyNotes && (
             <button type="button" className={`barra-btn ${editNotes ? 'on' : ''}`} onClick={() => setEditNotes(!editNotes)} aria-pressed={editNotes} aria-label="Notas" title="Notas">
               <Icon name="note" />
@@ -114,7 +120,7 @@ export default function Cancion() {
             </label>
           )}
           {can.edit && (
-            <Link className="barra-btn" to={`/canciones/${song.id}/editar`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
+            <Link className="barra-btn" to={`/canciones/${song.id}/editar${fromEvent ? `?t=${steps}${delEvento}` : ''}`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
           )}
         </div>
         {!soloLetra && <div className="barra-grupo">
@@ -214,7 +220,7 @@ export default function Cancion() {
       <CompartirCancion song={song} />
 
       {can.delete && <ConfirmarEliminar text="Eliminar canción" question={`¿Eliminar "${song.title}"?`}
-        onConfirm={() => deleteSong(song.id)} onDone={() => navigate('/canciones')} />}
+        onConfirm={() => deleteSong(song.id)} onDone={() => navigate(volverA)} />}
 
       {hoja === 'tono' && (
         <CambiarTonalidad

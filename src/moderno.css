@@ -1,16 +1,16 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Estilo "Luz": va después de diseno.css y solo dentro de una app abierta (.app).
-   - El color de la app baña toda la pantalla como luz, en vez de una barra sólida arriba.
+   - El color de la app baña toda la pantalla como luz; la barra de arriba sigue sólida, del color de la app (diseno.css).
    - Títulos grandes sobre la luz, sin caja. Tarjetas translúcidas con canto blanco.
    - Las listas largas van juntas en una sola hoja blanca con líneas finas.
    - Botones, íconos y enlaces toman el color de la app (antes azules en todas).
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Luces de cada app: --luz-1 arriba, --luz-2 a la izquierda, --luz-3 abajo. --app-telefono: la barra del propio teléfono */
-[data-app='adora'] { --app-telefono: #e6e9fc; --luz-1: #b9c3f7; --luz-2: #f7c9c4; --luz-3: #f6cf86; }
-[data-app='congrega'] { --app-telefono: #e6f4f9; --luz-1: #b9e0f0; --luz-2: #f3e7bd; --luz-3: #b2e3ca; }
-[data-app='asistencia'] { --app-telefono: #fbe8ee; --luz-1: #f7c0cf; --luz-2: #ddd0f7; --luz-3: #f9c9b4; }
-[data-app='iglesia'] { --app-telefono: #e9e8fd; --luz-1: #c3bffa; --luz-2: #f5cbe1; --luz-3: #c2dafb; }
+/* Luces de cada app: --luz-1 arriba, --luz-2 a la izquierda, --luz-3 abajo. */
+[data-app='adora'] { --luz-1: #b9c3f7; --luz-2: #f7c9c4; --luz-3: #f6cf86; }
+[data-app='congrega'] { --luz-1: #b9e0f0; --luz-2: #f3e7bd; --luz-3: #b2e3ca; }
+[data-app='asistencia'] { --luz-1: #f7c0cf; --luz-2: #ddd0f7; --luz-3: #f9c9b4; }
+[data-app='iglesia'] { --luz-1: #c3bffa; --luz-2: #f5cbe1; --luz-3: #c2dafb; }
 
 :root:not([data-theme='oscuro']) .app {
   --text: #17181f; --muted: #5a5d6b;
@@ -26,7 +26,6 @@
   color: var(--text);
 }
 :root[data-theme='oscuro'] .app {
-  --app-telefono: #0f1526;
   --primary: var(--app-letra); --primary-2: var(--app-letra);
   --primary-soft: color-mix(in srgb, var(--app-letra) 16%, transparent);
   --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
@@ -47,18 +46,6 @@
     var(--bg);
 }
 .app:has(.lobby-iglesia)::after { display: none; }
-
-/* ── Barra de arriba: transparente; el color queda en el botón de la app ─ */
-.app .topbar::before { background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3)); box-shadow: none; }
-:root[data-theme='oscuro'] .app .topbar::before { background: rgba(9, 14, 29, 0.45); }
-.app .topbar-fila { background: none; color: var(--text); }
-.app .topbar-fila :is(a, button):focus-visible { outline-color: var(--app-letra); }
-.app .apps-menu-boton, .app .app-boton[aria-current], .app[data-app='adora'] .app-boton[aria-current] {
-  color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2));
-}
-.app .topbar .church-chip, .app .topbar .beta-pill { color: var(--text); background: rgba(255, 255, 255, 0.6); }
-:root[data-theme='oscuro'] .app .topbar :is(.church-chip, .beta-pill) { background: rgba(255, 255, 255, 0.1); }
-@media (hover: hover) { .app .app-boton:not([aria-current], .bloqueada):hover { background: var(--primary-soft); } }
 
 /* ── Títulos ───────────────────────────────────────────────────────────── */
 .saludo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; margin: 0.2rem 0.2rem 0.5rem; color: var(--muted); }

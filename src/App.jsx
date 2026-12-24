@@ -151,10 +151,10 @@ export default function App() {
   // Nombre de la pestaña del navegador: la app en la que estás.
   const appActual = enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Iglesia') : 'Adora';
   useEffect(() => { document.title = appActual === APP_NOMBRE ? `${APP_NOMBRE} (${APP_ETAPA})` : `${appActual} · ${APP_NOMBRE}`; }, [appActual]);
-  // Color de la barra de arriba (diseno.css → data-app). El teléfono pinta su propia barra con la luz de arriba de la app (moderno.css).
+  // Color de la barra de arriba (diseno.css → data-app). El teléfono pinta su propia barra con el mismo color.
   const appId = enAsistencia ? 'asistencia' : enCongrega ? 'congrega' : enApps ? 'iglesia' : 'adora';
   useEffect(() => {
-    const color = getComputedStyle(document.querySelector('.app')).getPropertyValue('--app-telefono').trim();
+    const color = getComputedStyle(document.querySelector('.app')).getPropertyValue('--app').trim();
     if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }, [appId]);
   // Sin iglesia abierta: solo Inicio, Canciones y Ajustes de Adora (a la iglesia se entra desde el lobby o con un link).
