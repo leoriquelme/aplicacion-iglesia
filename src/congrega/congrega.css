@@ -413,3 +413,23 @@ button.cg-item { width: 100%; background: none; border: 0; border-bottom: 1px so
 /* Persona nueva: lo secundario queda plegado */
 .cg-mas-datos summary { cursor: pointer; font-weight: 600; }
 .cg-mas-datos[open] summary { margin-bottom: 1rem; }
+
+/* Con quién vino una visita: botón en la tarjeta, formulario y lista de la familia. */
+.cg-trajo { border: 1px dashed var(--border); border-radius: 12px; background: none; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 600; min-height: 2.4rem; padding: 0.3rem; cursor: pointer; }
+.cg-tarjeta-con { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+.cg-vino-con { display: block; font-weight: 500; }
+.cg-visita-nueva { text-align: left; }
+.cg-visita-nueva h2 { text-align: center; }
+.cg-visita-campos { display: flex; gap: 0.5rem; align-items: center; }
+.cg-visita-campos input { flex: 1 1 0; min-width: 0; }
+.cg-visita-fila, .cg-con-quien { gap: 0.4rem; }
+.cg-sugeridos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cg-sugeridos > .muted { flex: 1 1 100%; }
+.cg-visita-nueva .muted.small { text-align: left; }
+.cg-trajeron .cg-row { flex-wrap: nowrap; }
+.cg-trajeron .btn { flex: none; }
+.cg-sugerido { display: inline-flex; align-items: center; gap: 0.45rem; max-width: 100%; min-height: 2.6rem; padding: 0.25rem 0.8rem 0.25rem 0.3rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
+.cg-sugerido[aria-pressed='true'] { border-color: var(--cg-ok); background: var(--cg-ok-soft); font-weight: 700; }
+.cg-elegido { padding: 0.4rem 0.7rem; border-radius: 12px; background: var(--cg-ok-soft); }
+.cg-trajeron { display: flex; flex-direction: column; gap: 0.35rem; text-align: left; max-height: 9rem; overflow-y: auto; }
+.visitas-preguntar { flex: 1 1 100%; }

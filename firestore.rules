@@ -32,7 +32,7 @@ rules_version = '2';
 // churches/{iglesia}/families/{id}     { name }  ← familias (hogares)
 // churches/{iglesia}/fichas/{key}      ← datos privados: contacto, nacimiento. Administrador y Pastor; cada uno ve y actualiza la suya.
 // churches/{iglesia}/notas/{key}       { notas, notasMedicas } ← datos sensibles (Ley 21.719): solo Administrador y Pastor.
-// churches/{iglesia}/asistencia/{evento__persona} { eventId, personKey, date, at, por, tipo }
+// churches/{iglesia}/asistencia/{evento__persona} { eventId, personKey, date, at, por, tipo, invitadoPor }
 //   ← la marcan el Administrador, el Administrativo de asistencia y el equipo de estación (este, solo en su turno aprobado, cerca del día)
 // churches/{iglesia}/equipoEstacion/{uid} { estado: 'invitado' | 'aceptado', por, at } ← Encargados de asistencia (hasta 8; lo limita la app)
 // churches/{iglesia}/turnosEstacion/{evento__uid} { eventId, uid, nombre, date, estado: 'ofrecido' | 'aprobado', at, por }
@@ -569,8 +569,10 @@ service cloud.firestore {
         allow read: if canCheckin(c) || isPastor(c);
         allow delete: if canMarcar(c, resource.data.eventId, resource.data.get('date', ''));
         allow create, update: if vigente(c) && (canMarcar(c, request.resource.data.eventId, request.resource.data.get('date', ''))
-          && request.resource.data.keys().hasOnly(['eventId', 'personKey', 'date', 'at', 'por', 'tipo'])
+          && request.resource.data.keys().hasOnly(['eventId', 'personKey', 'date', 'at', 'por', 'tipo', 'invitadoPor'])
           && request.resource.data.get('tipo', '') in ['', 'regular', 'visita', 'colaborador']
+          // Con quién vino la visita (key de la persona que la trajo), para saber a quién preguntar.
+          && shortText(request.resource.data.get('invitadoPor', ''), 128)
           && aid == request.resource.data.eventId + '__' + request.resource.data.personKey
           && exists(/databases/$(database)/documents/churches/$(c)/events/$(request.resource.data.eventId))
           && exists(personPath(c, request.resource.data.personKey))

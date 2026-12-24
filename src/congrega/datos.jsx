@@ -159,17 +159,29 @@ export function CongregaProvider({ children }) {
   const ref = useCallback((...p) => doc(db, 'churches', churchId, ...p), [churchId]);
 
   const [sinTipo, setSinTipo] = useState(false); // las reglas publicadas todavía no aceptan el tipo
-  const marcar = useCallback(async (event, key, presente, tipo, at) => {
+  const [sinInvitado, setSinInvitado] = useState(false); // las reglas publicadas todavía no aceptan con quién vino
+  /** `invitadoPor`: key de quien trajo a la visita. Sin indicarlo se conserva el que ya tenía; '' lo quita. */
+  const marcar = useCallback(async (event, key, presente, tipo, at, invitadoPor) => {
     const r = ref('asistencia', asistenciaId(event.id, key));
     if (!presente) return deleteDoc(r);
     const base = { eventId: event.id, personKey: key, date: event.date || '', at: at || Date.now(), por: myUid };
+    const trajo = invitadoPor ?? (asistencia.get(asistenciaId(event.id, key))?.invitadoPor || '');
+    if (trajo && trajo !== key) {
+      try { return await setDoc(r, { ...base, ...(tipo ? { tipo } : {}), invitadoPor: trajo }); } catch (e) {
+        if (e?.code !== 'permission-denied') throw e;
+      }
+      // Se guarda igual la asistencia, sin con quién vino; el aviso sale solo si esto otro sí se pudo guardar.
+      await setDoc(r, { ...base, ...(tipo && !sinTipo ? { tipo } : {}) });
+      setSinInvitado(true);
+      return undefined;
+    }
     if (!tipo || sinTipo) return setDoc(r, base);
     try { await setDoc(r, { ...base, tipo }); } catch (e) {
       if (e?.code !== 'permission-denied') throw e;
       await setDoc(r, base); setSinTipo(true);
     }
     return undefined;
-  }, [ref, myUid, sinTipo]);
+  }, [ref, myUid, sinTipo, asistencia]);
 
   /** Borra toda la asistencia de un evento (servicio mal registrado): deja de contar en gráficos y reportes. */
   const borrarAsistenciaDe = useCallback(async (eventId) => {
@@ -182,7 +194,7 @@ export function CongregaProvider({ children }) {
     return ids.length;
   }, [asistencia, ref]);
 
-  const registrarVisita = useCallback(async ({ nombre, apellido }, event) => {
+  const registrarVisita = useCallback(async ({ nombre, apellido }, event, invitadoPor = '') => {
     const r = doc(collection(db, 'churches', churchId, 'people'));
     await setDoc(r, {
       name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador',
@@ -190,7 +202,7 @@ export function CongregaProvider({ children }) {
     });
     await setDoc(ref('estadoPersonas', r.id), { miembro: false, estado: 'activo' });
     await setDoc(ref('clasificacionPersonas', r.id), { tipo: 'Visita' });
-    if (event) await marcar(event, r.id, true, 'visita');
+    if (event) await marcar(event, r.id, true, 'visita', undefined, invitadoPor);
     return r.id;
   }, [churchId, myUid, marcar, ref]);
 
@@ -340,8 +352,20 @@ export function CongregaProvider({ children }) {
     const mover = [];
     const ya = new Set([...asistencia.values()].filter((a) => a.personKey === kq).map((a) => a.eventId));
     asistencia.forEach((a, id) => {
-      if (!unidas.includes(a.personKey)) return;
-      if (!ya.has(a.eventId)) { ya.add(a.eventId); mover.push(setDoc(ref('asistencia', asistenciaId(a.eventId, kq)), { ...a, personKey: kq, por: myUid })); }
+      if (!unidas.includes(a.personKey)) {
+        // Las visitas que trajo una ficha repetida quedan a nombre de quien queda.
+        if (a.invitadoPor && unidas.includes(a.invitadoPor)) {
+          const { invitadoPor, ...resto } = a;
+          mover.push(setDoc(ref('asistencia', id), { ...resto, por: myUid, ...(a.personKey === kq ? {} : { invitadoPor: kq }) }));
+        }
+        return;
+      }
+      if (!ya.has(a.eventId)) {
+        ya.add(a.eventId);
+        const { invitadoPor, ...resto } = a;
+        const trajo = unidas.includes(invitadoPor) ? kq : invitadoPor;
+        mover.push(setDoc(ref('asistencia', asistenciaId(a.eventId, kq)), { ...resto, personKey: kq, por: myUid, ...(trajo && trajo !== kq ? { invitadoPor: trajo } : {}) }));
+      }
       mover.push(deleteDoc(ref('asistencia', id)));
     });
     for (const k of unidas) {
@@ -385,9 +409,9 @@ export function CongregaProvider({ children }) {
   }, [ref, myUid, anotar, people]);
 
   const value = useMemo(() => ({
-    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe,
+    ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, sinInvitado, equipo, anotar, borrarAsistenciaDe,
     marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, sinInvitado, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

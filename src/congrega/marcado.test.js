@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { marcadoDe, resumenJornada } from './marcado.js';
+import { invitadores, marcadoDe, resumenJornada } from './marcado.js';
 import { clavesInactivas } from './datos.jsx';
 
 const people = [
@@ -13,6 +13,23 @@ describe('marcar asistencia', () => {
     const m = marcadoDe({ people, asistencia: new Map(), marcar: async () => {} }, { id: 'e', date: '2026-11-22' });
     expect(m.familiaDe(people[0]).map((p) => p.key)).toEqual(['b']);
     expect(m.tipoDe(people[3])).toBe('visita');
+  });
+  it('anota con quién vino una visita, sin cambiar cómo vino quien ya estaba marcado', async () => {
+    const llamadas = [];
+    const asistencia = new Map([['e__b', { eventId: 'e', personKey: 'b', date: '2026-11-22', at: 7, tipo: 'regular' }], ['e__v', { eventId: 'e', personKey: 'v', date: '2026-11-22', at: 8, tipo: 'visita', invitadoPor: 'a' }]]);
+    const m = marcadoDe({ people, asistencia, marcar: async (ev, ...x) => { llamadas.push(x); } }, { id: 'e', date: '2026-11-22' });
+    expect(m.vinoCon(people[3]).key).toBe('a');
+    expect(m.vinoCon(people[1])).toBe(null);
+    expect(m.visitasDe([people[0], people[1]]).map((p) => p.key)).toEqual(['v']);
+    await m.traer('b', 'a'); await m.traer('a', 'v');
+    expect(llamadas).toEqual([['b', true, 'regular', 7, 'a'], ['a', true, 'visita', undefined, 'v']]);
+  });
+  it('con quién vino: vale la última vez que se anotó', () => {
+    const asistencia = new Map([
+      ['1', { personKey: 'v', date: '2026-11-15', invitadoPor: 'b' }], ['2', { personKey: 'v', date: '2026-11-22', invitadoPor: 'a' }],
+      ['3', { personKey: 'v', date: '2026-11-29' }], ['4', { personKey: 'c', date: '2026-11-29' }],
+    ]);
+    expect([...invitadores(asistencia)]).toEqual([['v', 'a']]);
   });
   it('resume la última jornada sin contar dos veces a quien vino a dos eventos (sin tipo y primera vez = visita)', () => {
     const asistencia = new Map([
