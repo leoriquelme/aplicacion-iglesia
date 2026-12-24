@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MAX_FUTUROS, cabeOtroFuturo, esFuturo, sePuedeEditar } from '../lib/limitesEventos.js';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { displayKey, normalize } from '../lib/chordpro.js';
 import { formatLong, todayISO } from '../lib/dates.js';
 import { songKey } from '../lib/importar.js';
+import { borrarEventoNuevo, guardarEventoNuevo, leerEventoNuevo } from '../lib/eventoNuevo.js';
 import { PARTES, eventLines } from '../lib/evento.js';
 import { descargarRecordatorio } from '../lib/recordatorio.js';
 
@@ -34,7 +35,8 @@ export default function Evento() {
   const [otra, setOtra] = useState('');
   // Evento nuevo: se arma aquí y solo se guarda al pulsar "Crear evento".
   const isNew = id === 'nuevo';
-  const [draft, setDraft] = useState(() => ({ name: 'Servicio de Adoración', date: todayISO(), time: church?.servicio?.elegido ? church.servicio.hora : '11:00', notes: '', items: [] }));
+  const [draft, setDraft] = useState(() => (isNew && leerEventoNuevo()) || ({ name: 'Servicio de Adoración', date: todayISO(), time: church?.servicio?.elegido ? church.servicio.hora : '11:00', notes: '', items: [] }));
+  useEffect(() => { if (isNew) borrarEventoNuevo(); }, [isNew]); // ya se retomó
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
   const event = isNew ? draft : events.find((e) => e.id === id);
@@ -271,7 +273,7 @@ export default function Evento() {
               {s ? (
                 <>
                 <div className="setlist-main">
-                  <Link to={isNew ? `/canciones/${s.id}` : `/canciones/${s.id}?t=${item.transpose || 0}&ev=${event.id}`}><strong>{s.title}</strong></Link>
+                  <Link to={`/canciones/${s.id}?t=${item.transpose || 0}&ev=${id}`} onClick={() => { if (isNew) guardarEventoNuevo(draft); }}><strong>{s.title}</strong></Link>
                   {abierta === i && dragFrom === null && (
                     <div className="setlist-controls">
                       <TransposeControls
