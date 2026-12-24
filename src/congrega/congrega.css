@@ -289,7 +289,7 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 
 /* Componentes de Congrega comparten el sistema pastel de Adora. */
 .cg { --cg-ok: var(--ok); --cg-warn: #a87948; }
-.cg .cg-check[aria-pressed="true"] { background: var(--primary); }
+.cg .cg-check[aria-pressed="true"] { background: var(--cg-ok); }
 .cg .cg-rec {
   border-radius: 12px;
   transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
