@@ -12,7 +12,7 @@ export const CERRADO_KEY = 'cancionero-consejos-cerrado'; // día en que se cerr
 /**
  * Cada consejo: id, icono, título, texto, a dónde lleva (to) y el texto del botón.
  * mostrar(ctx) decide si te sirve: si ya lo hiciste o no tienes permiso, no sale.
- * ctx = { mode, can, birthDate, photo, tema, instalada, eventosProximos }
+ * ctx = { mode, can, birthDate, photo, tema, instalada, android, eventosProximos }
  */
 export const CONSEJOS = [
   {
@@ -74,6 +74,12 @@ export const CONSEJOS = [
     titulo: 'Instala la app',
     texto: 'Queda como un ícono en tu teléfono y abre más rápido. Está en Ajustes → Instalar la app.',
     mostrar: (c) => !c.instalada,
+  },
+  {
+    id: 'accesos-icono', icono: 'phone',
+    titulo: 'Entra directo desde el ícono',
+    texto: 'Mantén apretado el ícono de la app en tu teléfono y elige Tomar asistencia o Canciones del servicio.',
+    mostrar: (c) => c.instalada && c.android && c.mode === 'cloud',
   },
   {
     id: 'oscuro', icono: 'moon', to: '/ajustes', boton: 'Ir a Ajustes',

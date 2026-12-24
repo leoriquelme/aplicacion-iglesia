@@ -24,6 +24,11 @@ describe('consejos', () => {
     expect(admin).toContain('proponer');
     expect(admin).not.toContain('servir');
   });
+  it('los accesos del ícono, solo con la app instalada en Android', () => {
+    expect(ids({ ...base, instalada: true, android: true })).toContain('accesos-icono');
+    expect(ids({ ...base, instalada: true })).not.toContain('accesos-icono');
+    expect(ids({ ...base, android: true })).not.toContain('accesos-icono');
+  });
   it('respeta los consejos escondidos', () => {
     expect(ids(base, ['biblioteca'])).not.toContain('biblioteca');
   });
