@@ -81,6 +81,16 @@
 .portada-monto span { font-size: 1.1rem; font-weight: 600; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
 .portada-cierre { padding: clamp(2rem, 6vh, 3.5rem) 0; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; }
 .portada-cierre h2 { margin: 0; }
+.portada-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; padding-top: 1.4rem; border-top: 1px solid var(--border); }
+.portada-pie p { margin: 0; overflow-wrap: anywhere; }
+.portada-pie a { display: inline-block; padding: 0.35rem 0; }
+
+/* ── Privacidad ── */
+.portada-privacidad { max-width: 42rem; font-size: 1.08rem; }
+.portada .portada-privacidad h2 { font-size: 1.35rem; margin: 2rem 0 0.6rem; }
+.portada-privacidad ul { margin: 0; padding-left: 1.2rem; }
+.portada-privacidad li { padding: 0.25rem 0; }
+.portada-privacidad a { overflow-wrap: anywhere; }
 
 @media (max-width: 820px) {
   .portada-inicio, .portada-app, .portada-partir { grid-template-columns: minmax(0, 1fr); }

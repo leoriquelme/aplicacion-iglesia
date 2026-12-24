@@ -52,9 +52,9 @@ export default function InicioHermano() {
       <Cumpleanos />
 
       {yo && (
-        <Link to="/congrega/mificha" className="card bloque-musica">
+        <Link to="/congrega/perfil" className="card bloque-musica">
           <Avatar name={nombreDe(yo)} personKey={yo.key} photo={yo.photo || ''} size="md" />
-          <span className="grow"><strong>Mi ficha</strong><span className="muted small">Tus datos, tu foto y tu familia</span></span>
+          <span className="grow"><strong>Mi perfil</strong><span className="muted small">Tu foto, tus datos y tu familia</span></span>
           <span className="fila-flecha" aria-hidden="true">›</span>
         </Link>
       )}

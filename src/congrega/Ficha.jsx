@@ -37,7 +37,7 @@ export default function Ficha() {
   const [editar, setEditar] = useState(nueva || params.get('editar') === '1');
   const [menu, setMenu] = useState(false);
   const [unir, setUnir] = useState(false);
-  if (!c.verPersonas) return <Navigate to="/congrega/mificha" replace />;
+  if (!c.verPersonas) return <Navigate to="/congrega/perfil" replace />;
   if (!p) return <div className="card">No encontramos a esta persona. <Link to="/congrega/personas">Volver a Personas</Link></div>;
   if (editar && (c.editarPersonas || (editarFicha && !nueva))) return <Editar p={p} k={nueva ? null : key} soloFicha={!c.editarPersonas} onListo={() => setEditar(false)} />;
 

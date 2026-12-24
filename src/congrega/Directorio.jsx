@@ -1,5 +1,5 @@
 // Hermanos: todos los de la iglesia con su nombre y foto (como People de Planning Center).
-// El celular y el correo solo de quienes aceptaron aparecer en el directorio (en Mi ficha). Es voluntario.
+// El celular y el correo solo de quienes aceptaron aparecer en el directorio (en Mi perfil). Es voluntario.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
@@ -20,7 +20,7 @@ export default function Directorio() {
   return (
     <div className="cg-stack">
       <div className="page-head"><div><h1>Hermanos</h1><p className="muted">{q.trim() ? `${lista.length} con ese nombre` : `${lista.length} ${lista.length === 1 ? 'hermano' : 'hermanos'}${verPrivado ? '' : lista.length === 1 ? ' usa la app' : ' usan la app'}`}. El celular aparece solo si la persona decidió compartirlo.</p></div></div>
-      {!dir.has(myUid) && <div className="card small">¿Quieres que los hermanos vean tu celular? Actívalo en <Link to="/congrega/mificha">Mi ficha</Link>. Es voluntario.</div>}
+      {!dir.has(myUid) && <div className="card small">¿Quieres que los hermanos vean tu celular? Actívalo en <Link to="/congrega/perfil">Mi perfil</Link>. Es voluntario.</div>}
       {people.length > 6 && <input type="search" placeholder="Buscar por nombre" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar en el directorio" />}
       {!lista.length && <div className="card muted">{q ? 'Nadie con ese nombre.' : 'Todavía no hay hermanos.'}</div>}
       {lista.map((p) => {

@@ -83,7 +83,7 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
 export function pestanasCongrega(p) {
   const t = ['inicio']; // quien no ve personas tiene el Inicio del hermano
   if (p.verPersonas) t.push('personas');
-  else t.push('hermanos', 'oracion', 'mificha'); // la agenda se abre desde el Inicio
+  else t.push('hermanos', 'oracion', 'perfil'); // la agenda se abre desde el Inicio
   t.push('ajustes');
   return t;
 }

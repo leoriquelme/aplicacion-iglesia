@@ -2,7 +2,7 @@
 // y lleva a entrar. No nombra a ninguna iglesia: los datos de los ejemplos son inventados.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { APP_ETAPA, APP_NOMBRE } from '../lib/marca.js';
+import { APP_ETAPA, APP_NOMBRE, CONTACTO } from '../lib/marca.js';
 import { entrarConGoogle, mensajeAcceso } from '../lib/acceso.js';
 import { DIAS_PRUEBA, pesos } from '../lib/planes.js';
 import { leerConfigPlanes } from '../lib/ventas.js';
@@ -127,6 +127,10 @@ export default function Portada() {
           {entrar}
         </section>
       </main>
+      <footer className="portada-pie">
+        <p>¿Dudas? Escríbenos a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a></p>
+        <Link to="/privacidad">Privacidad y tus datos</Link>
+      </footer>
     </div>
   );
 }

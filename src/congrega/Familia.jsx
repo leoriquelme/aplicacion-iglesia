@@ -17,7 +17,7 @@ export default function Familia() {
   const [nombre, setNombre] = useState(null);
   const [agregar, setAgregar] = useState('');
   const [error, setError] = useState('');
-  if (!verPersonas) return <Navigate to="/congrega/mificha" replace />;
+  if (!verPersonas) return <Navigate to="/congrega/perfil" replace />;
   if (!fam) return <div className="card">No encontramos esta familia. <Link to="/congrega/personas">Volver a Personas</Link></div>;
   const ms = people.filter((p) => p.familiaId === id && activo(p)).sort((a, b) => ((ORDEN_ROL[a.rolFamilia] ?? 3) - (ORDEN_ROL[b.rolFamilia] ?? 3)) || norm(nombreDe(a)).localeCompare(norm(nombreDe(b))));
   const inactivos = people.filter((p) => p.familiaId === id && !activo(p)).length;
