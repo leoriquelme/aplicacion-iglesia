@@ -239,11 +239,9 @@ export default function EditarCancion() {
                   {!esLinkSpotify(form.spotify) && <span className="error small">Ese link no parece de Spotify. Debe empezar con https://open.spotify.com/…</span>}
                 </label>
                 <div className="multimedia-caratula">
-                  {form.spotify && esLinkSpotify(form.spotify) && <Tapa song={{ id: form.title || 'nueva', spotify: form.spotify }} />}
                   {linkBuscarSpotify(form.title, form.author) && (
                     <a className="btn small" href={linkBuscarSpotify(form.title, form.author)} target="_blank" rel="noopener noreferrer"><SpotifyLogo size={16} /> Buscar en Spotify</a>
                   )}
-                  <span className="muted small">Con el link, la canción muestra su carátula.</span>
                 </div>
                 <label>
                   <span className="multimedia-label"><YouTubeLogo size={16} /> Link de YouTube</span>
@@ -255,6 +253,10 @@ export default function EditarCancion() {
                   />
                   {!esLinkYouTube(form.youtube) && <span className="error small">Ese link no parece de un video de YouTube.</span>}
                 </label>
+                <div className="multimedia-caratula">
+                  <Tapa song={{ id: 'nueva', spotify: form.spotify, youtube: form.youtube }} />
+                  <span className="muted small grow">La canción muestra la carátula de Spotify. Si no tiene, usa la imagen del video de YouTube.</span>
+                </div>
                 <p className="muted small">Los dos son opcionales. Aparecen como botones en la canción y en el servicio.</p>
               </div>
             )}
