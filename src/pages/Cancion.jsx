@@ -1,5 +1,6 @@
 import { songKey } from '../lib/importar.js';
 import { sePuedeEditar } from '../lib/limitesEventos.js';
+import { leerEventoNuevo } from '../lib/eventoNuevo.js';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -26,7 +27,9 @@ export default function Cancion() {
   const [params] = useSearchParams();
   const { songs, events, settings, deleteSong, saveEvent, saveSong, can, favorites = [], toggleFavorite, myNotes = {}, setMyNotes } = useStore();
   // Si se abrió desde un evento, el tono lo fijó quien armó el culto.
-  const fromEvent = params.get('ev') ? events.find((e) => e.id === params.get('ev')) : null;
+  const [eventoNuevo] = useState(() => { const e = leerEventoNuevo(); return e && { ...e, id: 'nuevo' }; }); // todavía sin crear: solo sirve para volver y ver su tono y orden
+  const ev = params.get('ev');
+  const fromEvent = ev === 'nuevo' ? eventoNuevo : ev ? events.find((e) => e.id === ev) : null;
   // Volver lleva al evento si se abrió desde ahí; `delEvento` lo recuerda al pasar por Editar o Presentar.
   const volverA = fromEvent ? `/eventos/${fromEvent.id}` : '/canciones';
   // Tono personal: cada músico guarda su propio tono en su equipo.
@@ -65,7 +68,7 @@ export default function Cancion() {
 
   const shownOrder = fromEvent?.items.find((i) => i.songId === song.id && i.order?.length)?.order || song.order;
   // Abierta desde un evento: el orden que se edita es el de ese evento (no el general de la canción).
-  const ordenDelEvento = Boolean(fromEvent && can.events && sePuedeEditar(fromEvent));
+  const ordenDelEvento = Boolean(fromEvent && ev !== 'nuevo' && can.events && sePuedeEditar(fromEvent));
   const guardarOrden = (order) => {
     if (ordenDelEvento) saveEvent({ ...fromEvent, items: fromEvent.items.map((i) => (i.songId === song.id ? { ...i, order } : i)) });
     else saveSong({ ...song, order });
