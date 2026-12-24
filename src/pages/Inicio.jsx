@@ -5,6 +5,7 @@ import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
 import Avatares from '../components/Avatares.jsx';
 import Icon from '../components/Icon.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
+import Saludo from '../components/Saludo.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import { TuPropuesta } from '../components/Participacion.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
@@ -26,6 +27,7 @@ export default function Inicio() {
 
   return (
     <div className="page inicio">
+      <Saludo nombre={me?.name} />
       {/* Bloque 1: la iglesia */}
       <section className="card bloque-iglesia">
         <IglesiaLogo />

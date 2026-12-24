@@ -13,6 +13,9 @@ const VISTA_INICIAL = { orden: 'az', tono: '', onlyFav: false };
 const leerVista = () => { try { return { ...VISTA_INICIAL, ...JSON.parse(localStorage.getItem(VISTA_KEY)) }; } catch { return VISTA_INICIAL; } };
 const guardarVista = (v) => { try { localStorage.setItem(VISTA_KEY, JSON.stringify(v)); } catch { /* sin espacio */ } };
 
+// Color de la tapa de cada canción: siempre el mismo para la misma canción.
+const tonoTapa = (id) => [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7) % 6;
+
 export default function Canciones() {
   const { songs, settings, can, mode, favorites = [] } = useStore();
   const [q, setQ] = useState('');
@@ -113,6 +116,7 @@ export default function Canciones() {
           {list.map((s) => (
             <li key={s.id}>
               <Link to={`/canciones/${s.id}`} className="song-block">
+                <span className="song-tapa" data-tono={tonoTapa(s.id)} aria-hidden="true">{titulo(s).charAt(0).toUpperCase()}</span>
                 <span className="song-block-text">
                   <strong>{s.title}</strong>
                   {enLetra[s.id] ? (
