@@ -271,7 +271,7 @@ export default function Evento() {
               {s ? (
                 <>
                 <div className="setlist-main">
-                  <Link to={`/canciones/${s.id}`}><strong>{s.title}</strong></Link>
+                  <Link to={isNew ? `/canciones/${s.id}` : `/canciones/${s.id}?t=${item.transpose || 0}&ev=${event.id}`}><strong>{s.title}</strong></Link>
                   {abierta === i && dragFrom === null && (
                     <div className="setlist-controls">
                       <TransposeControls
