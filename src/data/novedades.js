@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-24-importar-canciones', fecha: '2026-12-24', icono: 'music', to: '/canciones/importar', boton: 'Importar una canción',
+    titulo: 'Importar canciones sin desorden',
+    texto: 'Al pegar una canción sin títulos, ahora se respeta cada estrofa tal como viene y la app reconoce mejor el pre coro, el coro, el puente y los interludios.',
+  },
+  {
     id: 'n-2026-12-24-mi-perfil', fecha: '2026-12-24', icono: 'user', to: '/ajustes/perfil', boton: 'Ver mi perfil',
     titulo: 'Todo lo tuyo en Mi perfil',
     texto: 'Mi ficha y Mi perfil ahora son una sola pantalla: tu foto, tu cumpleaños, tus datos de contacto y tu familia.',

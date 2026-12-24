@@ -221,3 +221,75 @@ describe('notación latina en mayúsculas', () => {
     expect(isChordLine('MI DIOS ES FIEL')).toBe(false);
   });
 });
+
+describe('respeta la estructura del texto pegado', () => {
+  // La canción tal como se canta: cada sección en su orden, sin acordes, espacios ni signos.
+  const plano = (t) => t.split('\n').filter((l) => !isChordLine(l)).join(' ').replace(/\[[^\]]*\]/g, '').toLowerCase().replace(/[^a-zñáéíóú]+/g, ' ').trim();
+  const cantada = (r) => plano(r.order.map((n) => r.sections[n].lines.join('\n')).join('\n'));
+  const nombres = (r) => r.order.map((n) => sectionNames(r.sections)[n]);
+
+  const FRASE = 'D        G/D\n¿Quién vendrá a mi lado?\nD\nMi amparo está en el cielo';
+  const VERSO1 = 'G            D\nLa mañana canta su bondad\nA         Bm\nel campo entero florece';
+  const VERSO2 = 'G            D\nCuando la noche se acerca\nA         Bm\nuna lámpara queda encendida';
+  const PRE = 'A        G\nSi pierdo la senda\nGm       D\nhay una voz que llama';
+  const CORO = '     G        D\nLevanto mi canto a la aurora\n     A        Bm\nbrilla la luz sobre el valle\n     G     D  A\nnada me faltará';
+  const RESPUESTA = 'D        G/D\n¿Quién vendrá a mi lado?\nD\nMi amparo está en el cielo\nD        G/D\n¿Quién levanta al cansado?\nD\nMi amparo está en el cielo';
+  const PUENTE = 'Bm       A\nDesde el monte más lejano\nG        F#m\nhasta la orilla del río';
+  const CANCION = [FRASE, '( G  D  A  Bm )', VERSO1, PRE, CORO, VERSO2, PRE, CORO, `${RESPUESTA} (oh)`, `${RESPUESTA} (¡sí!)`, PUENTE, PRE].join('\n\n');
+
+  it('una canción sin títulos conserva cada estrofa y el orden', () => {
+    const r = analyzeSong(CANCION);
+    expect(nombres(r)).toEqual([
+      'VERSO 1', 'INTERLUDIO 1', 'VERSO 2', 'PRE CORO 1', 'CORO 1', 'VERSO 3', 'PRE CORO 1', 'CORO 1',
+      'PUENTE 1', 'PUENTE 1', 'PUENTE 2', 'PRE CORO 1',
+    ]);
+    expect(cantada(r).replace(/ (oh|sí)(?= )/g, '')).toBe(plano(CANCION).replace(/ (oh|sí)(?= )/g, ''));
+  });
+
+  it('una frase que también abre una estrofa más larga no la parte', () => {
+    const r = analyzeSong([FRASE, VERSO1, RESPUESTA].join('\n\n'));
+    expect(r.sections.map((s) => s.lines.length)).toEqual([2, 2, 4]);
+  });
+
+  it('da lo mismo si viene con una línea vacía entre cada línea', () => {
+    const doble = CANCION.split('\n\n').map((b) => b.split('\n').join('\n\n')).join('\n\n\n');
+    expect(analyzeSong(doble)).toEqual(analyzeSong(CANCION));
+  });
+
+  it('un coro con una línea distinta no pierde esa línea', () => {
+    const l = ['Levanto mi canto a la aurora', 'brilla la luz sobre el valle', 'nada me faltará jamás', 'porque tú vas conmigo siempre', 'y tu paz me sostiene hoy'];
+    const otro = [...l.slice(0, 4), 'cantaremos juntos amén'];
+    const texto = [VERSO1, l.join('\n'), VERSO2, l.join('\n'), otro.join('\n')].join('\n\n');
+    const r = analyzeSong(texto);
+    expect(nombres(r)).toEqual(['VERSO 1', 'CORO 1', 'VERSO 2', 'CORO 1', 'CORO 2']);
+    expect(cantada(r)).toBe(plano(texto));
+  });
+
+  it('un himno de tres estrofas y coro no inventa un puente', () => {
+    const V3 = 'G            D\nAl final de la jornada\nA         Bm\nveremos el nuevo día';
+    const r = analyzeSong([VERSO1, CORO, VERSO2, CORO, V3, CORO].join('\n\n'));
+    expect(nombres(r)).toEqual(['VERSO 1', 'CORO 1', 'VERSO 2', 'CORO 1', 'VERSO 3', 'CORO 1']);
+  });
+
+  it('con títulos, un verso con una línea vacía en medio sigue siendo un solo verso', () => {
+    const r = analyzeSong(`Intro: G D\n\nVerso 1\n${VERSO1}\n\n${PUENTE}\n\nCoro.\n${CORO}\n\nVerso 2\n${VERSO2}\n\nCoro`);
+    expect(nombres(r)).toEqual(['INTRO 1', 'VERSO 1', 'CORO 1', 'VERSO 2', 'CORO 1']);
+    expect(r.sections[1].lines.length).toBe(4);
+  });
+
+  it('un título repetido con número vuelve a esa sección, y (x2) la repite', () => {
+    const r = analyzeSong(`Coro 1 (x2)\n${CORO}\n\nCoro 2\n${PUENTE}\n\nCoro 1`);
+    expect(nombres(r)).toEqual(['CORO 1', 'CORO 1', 'CORO 2', 'CORO 1']);
+  });
+
+  it('reconoce los acordes de Cifra Club y no los toma por letra', () => {
+    for (const l of ['A7M  G7+  D4', 'B7(4)  F#m7(b5)  E4/7', 'A7sus  Bb9  C#m7/G#', 'N.C.  G*  D (bis)', 'Am7(9) | D7(#9)']) expect([l, isChordLine(l)]).toEqual([l, true]);
+    for (const l of ['Dame Fe', 'Solo a Ti', 'A Dios', 'Mi Amado', 'Gloria']) expect([l, isChordLine(l)]).toEqual([l, false]);
+    expect(tc('A7/9', 2)).toBe('B7/9');
+    expect(tc('A7/9/C#', 2)).toBe('B7/9/D#');
+  });
+
+  it('cambia las letras cirílicas escondidas por las nuestras', () => {
+    expect(importSong('G\nnada puedе separarme').content).toContain('nada puede separarme');
+  });
+});

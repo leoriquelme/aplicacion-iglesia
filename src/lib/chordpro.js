@@ -11,7 +11,7 @@ const FLAT_KEYS = new Set(['F', 'Bb', 'Eb', 'Ab', 'Db', 'Dm', 'Gm', 'Cm', 'Fm', 
 
 // También en mayúsculas ("LA", "DO#m"), como se escribe a menudo en notación latina.
 const NOTE_RE = '(?:Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])[#b]?';
-const CHORD_RE = new RegExp(`^(${NOTE_RE})([^/]*)(?:/(${NOTE_RE}))?$`);
+const CHORD_RE = new RegExp(`^(${NOTE_RE})(.*?)(?:/(${NOTE_RE}))?$`);
 
 function noteToIndex(note) {
   const m = note.match(/^(Do|Re|Mi|Fa|Sol|La|Si|DO|RE|MI|FA|SOL|LA|SI|[A-G])([#b]?)$/);
