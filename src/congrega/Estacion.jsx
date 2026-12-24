@@ -8,12 +8,13 @@ import { fechaCorta, formatLong, todayISO } from '../lib/dates.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 import { celebraciones, coincide, marcadoDe } from './marcado.js';
 import { Contador, Familia, useEvento } from './Asistencia.jsx';
+import VisitaNueva, { nombreConFamilia } from './VisitaNueva.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import { TIPOS_ASISTENCIA } from './unir.js';
 
 export default function Estacion() {
   const ctx = useCongrega();
-  const { people, familias, marca, registrarVisita, sinTipo } = ctx;
+  const { people, familias, marca, sinTipo } = ctx;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const elegido = ctx.events?.find((e) => e.id === params.get('ev'));
@@ -105,18 +106,21 @@ export default function Estacion() {
       )}
       {error && <div className="cg-aviso" role="alert">{error}</div>}
       {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
+      {ctx.sinInvitado && <div className="cg-aviso">La visita quedó anotada, pero no con quién vino. Avísale al Administrador: falta actualizar las reglas de la app.</div>}
       <div className="cg-estacion-grid">
         {lista.map((p) => {
           const presente = m.presentes.has(p.key);
           const tipo = presente ? m.tipoDe(p) : '';
           const ayuda = tipo === 'colaborador';
           const fam = p.familiaId && familias.get(p.familiaId);
+          const con = presente && m.vinoCon(p);
           return (
             <div key={p.key} className="cg-tarjeta-caja">
               <button type="button" className={`cg-tarjeta${presente ? ' presente' : ''}${presente && ayuda ? ' ayudando' : ''}`} aria-pressed={presente} onClick={() => tocar(p)}>
                 <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="xl" />
                 <span className="cg-tarjeta-nombre">{nombreDe(p)}</span>
                 <span className="cg-tarjeta-meta">{presente ? (ayuda ? '✓ Presente · voluntario' : '✓ Presente') : fam ? fam.name : ' '}</span>
+                {con && <span className="cg-tarjeta-con">Vino con {nombreDe(con)}</span>}
                 {fiesta(p).map((f) => <span key={f.tipo} className={`cg-tarjeta-fiesta${f.dias === 0 ? ' hoy' : ''}`}>{f.icono} {f.texto}</span>)}
               </button>
               {/* Cómo vino hoy: asistencia, voluntario (está sirviendo) o visita. */}
@@ -127,13 +131,14 @@ export default function Estacion() {
                   ))}
                 </div>
               )}
+              {presente && tipo !== 'visita' && <button type="button" className="cg-trajo" aria-label={`Agregar una visita que trajo ${nombreDe(p)}`} onClick={() => setVisita({ con: p })}>+ Trajo visita</button>}
             </div>
           );
         })}
         {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : filtro === 'ausentes' && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como voluntario. Marca presente y toca “Voluntario”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
       </div>
       <div className="cg-barra-final">
-        <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Agregar visita</button>
+        <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ con: null })}>+ Agregar visita</button>
         <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => {
           // Si hoy se agregaron visitas, el Coordinador decide si quedan en Mi iglesia o solo como visita.
           const hoyNuevas = ctx.asisAdmin ? visitasNuevas : [];
@@ -149,6 +154,21 @@ export default function Estacion() {
             {[familia, ...m.familiaDe(familia)].flatMap((x) => fiesta(x).map((f) => <div key={x.key + f.tipo} className="cg-aviso info">{f.icono} {nombreDe(x)}: {f.texto}</div>))}
             <p className="muted">Marcamos a la familia {familias.get(familia.familiaId)?.name || ''}. Si alguien no vino, tócalo para quitarlo.</p>
             <Familia p={familia} m={m} conTipo sinTipo={sinTipo} />
+            {m.visitasDe([familia, ...m.familiaDe(familia)]).length > 0 && (
+              <div className="cg-trajeron">
+                <span className="muted small">Trajeron de visita a:</span>
+                {m.visitasDe([familia, ...m.familiaDe(familia)]).map((x) => (
+                  <div key={x.key} className="cg-row">
+                    <Avatar name={nombreDe(x)} personKey={x.key} photo={x.photo || ''} size="sm" />
+                    <span className="cg-grow">{nombreDe(x)}<span className="muted"> · con {nombreDe(m.vinoCon(x))}</span></span>
+                    <button type="button" className="btn small ghost" aria-label={`${nombreDe(x)} no vino con esta familia`} onClick={() => m.traer(x.key, '').catch(() => setError('No se pudo guardar. Revisa la conexión.'))}>Quitar</button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {[familia, ...m.familiaDe(familia)].some((x) => m.presentes.has(x.key)) && (
+              <button type="button" className="btn" onClick={() => { setVisita({ con: [familia, ...m.familiaDe(familia)].find((x) => m.presentes.has(x.key)), volver: familia }); setFamilia(null); }}>+ Trajeron una visita</button>
+            )}
             <button type="button" className="btn primary" onClick={() => { setFamilia(null); setBuscar(''); }}>Listo</button>
           </div>
         </div>
@@ -161,7 +181,7 @@ export default function Estacion() {
             {visitasNuevas.map((p) => (
               <div key={p.key} className="cg-row visitas-decidir">
                 <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
-                <strong className="cg-grow">{nombreDe(p)}</strong>
+                <strong className="cg-grow">{nombreDe(p)}{m.vinoCon(p) && <span className="muted small cg-vino-con">Vino con {nombreConFamilia(m.vinoCon(p), familias)}</span>}</strong>
                 <div className="cg-seg" role="group" aria-label={`Qué hacer con ${nombreDe(p)}`}>
                   <button type="button" aria-pressed={nuevas[p.key] === 'iglesia'} onClick={() => setNuevas({ ...nuevas, [p.key]: 'iglesia' })}>Sumar a Mi iglesia</button>
                   <button type="button" aria-pressed={nuevas[p.key] === 'visita'} onClick={() => setNuevas({ ...nuevas, [p.key]: 'visita' })}>Solo visita</button>
@@ -175,17 +195,10 @@ export default function Estacion() {
       )}
       {visita && (
         <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Visita nueva">
-          <form className="modal cg-stack cg-estacion-modal" onSubmit={async (e) => {
-            e.preventDefault();
-            if (!visita.nombre.trim()) return;
-            try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch { setError('No se pudo registrar la visita.'); }
-          }}>
-            <h2>¡Bienvenido!</h2>
-            <input autoFocus placeholder="Nombre" value={visita.nombre} onChange={(e) => setVisita({ ...visita, nombre: e.target.value })} />
-            <input placeholder="Apellido" value={visita.apellido} onChange={(e) => setVisita({ ...visita, apellido: e.target.value })} />
-            <button className="btn primary" type="submit">Agregar y marcar presente</button>
-            <button className="btn ghost" type="button" onClick={() => setVisita(null)}>Cancelar</button>
-          </form>
+          <VisitaNueva className="modal cg-estacion-modal" ev={ev} m={m} anfitrion={visita.con}
+            titulo={visita.con ? (m.familiaDe(visita.con).length ? 'Visita que trajo la familia' : `Visita que trajo ${nombreDe(visita.con)}`) : undefined}
+            onListo={() => { setVisita(null); setBuscar(''); if (visita.volver) setFamilia(visita.volver); }}
+            onCancelar={() => { setVisita(null); if (visita.volver) setFamilia(visita.volver); }} />
         </div>
       )}
     </div>

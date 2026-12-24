@@ -4,6 +4,7 @@ import { fechaCorta, todayISO, formatLong, sortEvents } from '../lib/dates.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 import { TIPOS_ASISTENCIA } from './unir.js';
 import { coincide, marcadoDe } from './marcado.js';
+import VisitaNueva from './VisitaNueva.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
 import { tipoSiAporta } from './eventos.js';
@@ -143,7 +144,7 @@ export default function Asistencia() {
 /** Revisar asistencia de un evento: aquí se marca, se quita y se cambia el tipo. */
 export function RevisarAsistencia() {
   const ctx = useCongrega();
-  const { people, familias, marca, registrarVisita, listo, sinTipo, events = [], saveEvent, can } = ctx;
+  const { people, familias, marca, listo, sinTipo, events = [], saveEvent, can } = ctx;
   const puedeEditar = ctx.asisAdmin || can?.events;
   const [editando, setEditando] = useState(false);
   const navigate = useNavigate();
@@ -200,24 +201,12 @@ export function RevisarAsistencia() {
           </div>
           {error && <div className="cg-aviso" role="alert">{error}</div>}
           {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
+          {ctx.sinInvitado && <div className="cg-aviso">La visita quedó anotada, pero no con quién vino. Avísale al Administrador: falta actualizar las reglas de la app.</div>}
           {visita ? (
-            <form className="card cg-stack" onSubmit={async (e) => {
-              e.preventDefault();
-              if (!visita.nombre.trim()) return;
-              try { await registrarVisita({ nombre: visita.nombre.trim(), apellido: visita.apellido.trim() }, ev); setVisita(null); setBuscar(''); } catch { setError('No se pudo registrar la visita.'); }
-            }}>
-              <strong>Visita nueva</strong>
-              <div className="cg-row">
-                <input className="cg-grow" autoFocus placeholder="Nombre" value={visita.nombre} onChange={(e) => setVisita({ ...visita, nombre: e.target.value })} />
-                <input className="cg-grow" placeholder="Apellido" value={visita.apellido} onChange={(e) => setVisita({ ...visita, apellido: e.target.value })} />
-              </div>
-              <div className="cg-row">
-                <button className="btn primary" type="submit">Agregar y marcar presente</button>
-                <button className="btn ghost" type="button" onClick={() => setVisita(null)}>Cancelar</button>
-              </div>
-            </form>
+            <VisitaNueva className="card" titulo="Visita nueva" ev={ev} m={m} anfitrion={visita.con}
+              onListo={() => { setVisita(null); setBuscar(''); }} onCancelar={() => setVisita(null)} />
           ) : (
-            <button type="button" className="btn ghost cg-izq" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Registrar visita nueva</button>
+            <button type="button" className="btn ghost cg-izq" onClick={() => setVisita({ con: null })}>+ Registrar visita nueva</button>
           )}
           <div className="card cg-lista" role="list">
             {!listo.asistencia ? <div className="muted cg-vacio">Cargando…</div>
@@ -238,6 +227,7 @@ export function RevisarAsistencia() {
                         {!a && p.tipo === 'Visita' && <span className="cg-chip visita">Visita</span>}
                         {fam && <span>{fam.name}{parientes.length ? ` · ${parientes.length} más ${abierto ? '▴' : '▾'}` : ''}</span>}
                         {a && <span>{String(t.getHours()).padStart(2, '0')}:{String(t.getMinutes()).padStart(2, '0')} · por {quien(a.por)}</span>}
+                        {m.vinoCon(p) && <span>Vino con {nombreDe(m.vinoCon(p))}</span>}
                       </span>
                     </button>
                     {a && (
@@ -263,7 +253,7 @@ export function RevisarAsistencia() {
               })}
           </div>
           <div className="cg-barra-final">
-            <button type="button" className="btn cg-agregar-visita" onClick={() => { setVisita({ nombre: '', apellido: '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ Agregar visita</button>
+            <button type="button" className="btn cg-agregar-visita" onClick={() => { setVisita({ con: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ Agregar visita</button>
             <button type="button" className="btn primary cg-cerrar-asistencia" onClick={() => navigate('/asistencia/eventos', { state: { cerrado: { nombre: ev.name || 'Evento', n: presentes.size } } })}>✓ Terminar y cerrar</button>
           </div>
         </>

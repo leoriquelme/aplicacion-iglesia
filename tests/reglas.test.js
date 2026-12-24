@@ -631,6 +631,12 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertSucceeds(r('visita'));
     await assertFails(r('pastor'));
   });
+  it('la asistencia guarda con quién vino una visita', async () => {
+    const r = (invitadoPor) => setDoc(doc(ana(), 'churches', C, 'asistencia', 'ev1__juan'), { eventId: 'ev1', personKey: 'juan', date: '2026-11-29', at: 1, por: 'ana', tipo: 'visita', invitadoPor });
+    await assertSucceeds(r('ana'));
+    await assertFails(r(5));
+    await assertFails(r('x'.repeat(200)));
+  });
   it('el Administrador importa el historial: evento solo de asistencia, visita nueva y su asistencia', async () => {
     const db = ana();
     const b = writeBatch(db);

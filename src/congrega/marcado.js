@@ -26,11 +26,31 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
   const marcarVarios = async (keys) => {
     for (const k of keys) { const p = persona(k); if (p && !presentes.has(k)) await marcar(ev, k, true, tipoDe(p)).catch(falla); }
   };
+  /** Marca presente a alguien que ya está en la lista y anota con quién vino ('' lo quita). Avisa el error quien llama. */
+  const traer = (key, invitadoPor) => {
+    const a = presentes.get(key);
+    return marcar(ev, key, true, a ? tipoDe(persona(key) || { key }) : 'visita', a?.at, invitadoPor);
+  };
+  /** Con quién vino hoy esta persona, si se anotó. */
+  const vinoCon = (p) => persona(presentes.get(p.key)?.invitadoPor) || null;
+  /** Las visitas que trajeron hoy estas personas (una familia). */
+  const visitasDe = (ps) => people.filter((x) => ps.some((p) => p.key === presentes.get(x.key)?.invitadoPor));
   /** Familiares activos (sin la persona misma). Los inactivos no aparecen. */
   const familiaDe = (p) => (p.familiaId ? people.filter((m) => m.familiaId === p.familiaId && m.key !== p.key && activo(m)) : []);
   const cuenta = { regular: 0, visita: 0, colaborador: 0 };
   presentes.forEach((a, k) => { const p = persona(k); if (p) cuenta[tipoDe(p)]++; });
-  return { presentes, persona, tipoDe, toggle, cambiarTipo, marcarVarios, familiaDe, cuenta };
+  return { presentes, persona, tipoDe, toggle, cambiarTipo, marcarVarios, familiaDe, traer, vinoCon, visitasDe, cuenta };
+}
+
+/** Con quién vino cada persona, la última vez que se anotó: Map(personKey → key de quien la trajo). */
+export function invitadores(asistencia) {
+  const ultimo = new Map();
+  asistencia.forEach((a) => {
+    if (!a.invitadoPor) return;
+    const x = ultimo.get(a.personKey);
+    if (!x || (a.date || '') > (x.date || '')) ultimo.set(a.personKey, a);
+  });
+  return new Map([...ultimo].map(([k, a]) => [k, a.invitadoPor]));
 }
 
 /** Busca por nombre, apodo o familia. */
