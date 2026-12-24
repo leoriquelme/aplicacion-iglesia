@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#1f3a5f"/>
-  <g fill="#ffffff">
-    <path d="M330 110v210a58 58 0 1 1-36-54V170l-120 26v164a58 58 0 1 1-36-54V170z"/>
-  </g>
-  <circle cx="390" cy="122" r="26" fill="#e0a100"/>
+  <defs><radialGradient id="a" gradientUnits="userSpaceOnUse" cx="512" cy="0" r="400"><stop stop-color="#c9f0dc"/><stop offset="1" stop-color="#c9f0dc" stop-opacity="0"/></radialGradient><radialGradient id="b" gradientUnits="userSpaceOnUse" cx="0" cy="512" r="360"><stop stop-color="#ffe3cf"/><stop offset="1" stop-color="#ffe3cf" stop-opacity="0"/></radialGradient><radialGradient id="c" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="430"><stop stop-color="#b9dcff"/><stop offset="1" stop-color="#b9dcff" stop-opacity="0"/></radialGradient></defs>
+  <path fill="#dccffb" d="M0 0h512v512H0z"/><path fill="url(#c)" d="M0 0h512v512H0z"/><path fill="url(#b)" d="M0 0h512v512H0z"/><path fill="url(#a)" d="M0 0h512v512H0z"/>
+  <path transform="translate(88 95) scale(14)" fill="none" stroke="#4a3fb0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 2v4M10 4h4M12 6l-6 5v10h12V11l-6-5ZM10 21v-5h4v5M3 21h18"/>
 </svg>
