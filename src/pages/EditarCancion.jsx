@@ -73,7 +73,7 @@ export default function EditarCancion() {
     return () => window.removeEventListener('beforeunload', avisar);
   }, [hayCambios]);
 
-  const volverA = existing ? `/canciones/${existing.id}` : '/canciones';
+  const volverA = existing ? `/canciones/${existing.id}${location.search}` : '/canciones';
   const deshacerTodo = () => {
     setForm(existing);
     setDetectMsg('');
@@ -148,7 +148,7 @@ export default function EditarCancion() {
     }
     const newId = saveSong({ ...(existing || {}), ...form, ...(existing ? { order: syncOrder(existing.order, existing.content, form.content) } : {}), title: form.title.trim(), author: form.author.trim() });
     if (!existing) borrarBorrador();
-    navigate(`/canciones/${newId}`);
+    navigate(existing ? volverA : `/canciones/${newId}`);
   };
 
   return (
