@@ -11,6 +11,10 @@ import { Contador, Familia, useEvento } from './Asistencia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import { TIPOS_ASISTENCIA } from './unir.js';
 
+// "Ocultar a los que ya marqué": se recuerda en este equipo.
+const OCULTAR = 'cg-estacion-ocultar-presentes';
+const leerOcultar = () => { try { return localStorage.getItem(OCULTAR) === '1'; } catch { return false; } };
+
 export default function Estacion() {
   const ctx = useCongrega();
   const { people, familias, marca, registrarVisita, sinTipo } = ctx;
@@ -22,6 +26,7 @@ export default function Estacion() {
   const { opciones, setEventId } = porDefecto;
   const [buscar, setBuscar] = useState('');
   const [filtro, setFiltro] = useState('todos');
+  const [ocultar, setOcultar] = useState(leerOcultar);
   const [familia, setFamilia] = useState(null);
   const [visita, setVisita] = useState(null);
   const [error, setError] = useState('');
@@ -46,8 +51,11 @@ export default function Estacion() {
   const base = people.filter((p) => (q ? coincide(p, q, familias) && (ctx.asisAdmin || activo(p) || m.presentes.has(p.key)) : activo(p) || m.presentes.has(p.key)));
   const nPresentes = base.filter((p) => m.presentes.has(p.key)).length;
   const nAyudando = base.filter((p) => m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador').length;
+  // Al buscar siempre aparecen los ya marcados: si no, parecería que la persona no está y se agregaría como visita.
+  const escondiendo = ocultar && filtro === 'todos' && !q;
+  const cambiarOcultar = (si) => { setOcultar(si); try { localStorage.setItem(OCULTAR, si ? '1' : '0'); } catch { /* sin almacenamiento */ } };
   const lista = base.filter((p) => (filtro === 'presentes' ? m.presentes.has(p.key) : filtro === 'ausentes' ? !m.presentes.has(p.key)
-    : filtro === 'ayudando' ? m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador' : true))
+    : filtro === 'ayudando' ? m.presentes.has(p.key) && m.tipoDe(p) === 'colaborador' : !escondiendo || !m.presentes.has(p.key)))
     .sort((a, b) => norm(nombreDe(a)).localeCompare(norm(nombreDe(b))));
   // Un toque marca a la persona y a toda su familia; después se puede quitar a quien no vino.
   const tocar = (p) => {
@@ -93,6 +101,13 @@ export default function Estacion() {
             <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l} <span className="cg-filtro-n">{n}</span></button>
           ))}
         </div>
+        {filtro === 'todos' && (
+          <label className="cg-estacion-ocultar">
+            <input type="checkbox" role="switch" className="interruptor" checked={ocultar} onChange={(e) => cambiarOcultar(e.target.checked)} />
+            <span>Ocultar a los ya presentes</span>
+            {escondiendo && nPresentes > 0 && <span className="muted">{nPresentes === 1 ? '1 oculto' : `${nPresentes} ocultos`}</span>}
+          </label>
+        )}
       </div>
       {festejados.length > 0 && (
         <div className="cg-fiestas" aria-label="Cumpleaños y aniversarios de la semana">
@@ -130,7 +145,7 @@ export default function Estacion() {
             </div>
           );
         })}
-        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : filtro === 'ausentes' && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como voluntario. Marca presente y toca “Voluntario”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
+        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : (filtro === 'ausentes' || (escondiendo && nPresentes > 0)) && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como voluntario. Marca presente y toca “Voluntario”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
       </div>
       <div className="cg-barra-final">
         <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ nombre: '', apellido: '' })}>+ Agregar visita</button>
