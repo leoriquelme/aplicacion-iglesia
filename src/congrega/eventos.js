@@ -24,6 +24,8 @@ export function tipoEvento(ev) {
 }
 
 export const etiquetaTipo = (k) => POR_CLAVE.get(k)?.l || 'Otro';
+/** El tipo, solo si dice algo distinto del nombre (evita "Servicio de Oración · Servicio de Oración"). */
+export const tipoSiAporta = (ev) => { const l = etiquetaTipo(tipoEvento(ev)); return sinTildes(l).trim() === sinTildes(ev?.name).trim() ? '' : l; };
 export const nombrePorDefecto = (k) => POR_CLAVE.get(k)?.nombre || '';
 
 /** Tipo sugerido al abrir un evento: el día del servicio de la iglesia → Servicio de Adoración; otro día → Servicio de Oración. */

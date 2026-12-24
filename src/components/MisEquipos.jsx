@@ -105,7 +105,7 @@ export default function ResumenEquipos() {
   return (
     <section className="card resumen-equipos">
       <div className="row between wrap">
-        <h2 style={{ margin: 0 }}>Equipos</h2>
+        <h2 style={{ margin: 0 }}>Quién sirve en cada uno</h2>
         <Link className="btn small ghost" to="/ajustes">Elegir mis equipos</Link>
       </div>
       <p className="small">
@@ -116,9 +116,10 @@ export default function ResumenEquipos() {
         <ul className="equipos-lista">
           {equipos.map(([t, ps]) => (
             <li key={t}>
-              <span className="grow">{t}</span>
-              <Avatares people={ps} max={5} size="sm" />
-              <span className="muted small">{ps.length}</span>
+              <details>
+                <summary><span className="grow">{t}</span><Avatares people={ps} max={5} size="sm" /><span className="muted small">{ps.length}</span></summary>
+                <p className="muted small equipo-nombres">{ps.map((p) => p.name).sort((a, b) => a.localeCompare(b, 'es')).join(', ')}</p>
+              </details>
             </li>
           ))}
         </ul>

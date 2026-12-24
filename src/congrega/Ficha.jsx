@@ -5,7 +5,7 @@ import { db } from '../lib/firebase.js';
 import { Avatar } from '../components/Avatares.jsx';
 import ElegirFoto from '../components/ElegirFoto.jsx';
 import { UnirBuscador } from './UnirPerfiles.jsx';
-import { CIVIL, RANGOS, ROLES_FAMILIA, TIPOS, activo, esMiembro, nombreDe, useCongrega } from './datos.jsx';
+import { CIVIL, RANGOS, ROLES_FAMILIA, TIPOS, activo, esMiembro, nombreDe, nombreTipo, useCongrega } from './datos.jsx';
 
 const fmt = (s) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 function edad(s) {
@@ -99,7 +99,7 @@ export default function Ficha() {
       ) : (
       <fieldset className="card cg-grid"><legend>Iglesia</legend>
         {verPrivado && <Dato label="Miembro" value={sino(p.miembro)} />}
-        {verClasificacion && <Dato label="Asistencia habitual" value={p.tipo} />}
+        {verClasificacion && <Dato label="Asistencia habitual" value={nombreTipo(p.tipo)} />}
         <Dato label="Rango de edad" value={p.rangoEdad} />
         {verPrivado && <Dato label="Estado" value={activo(p) ? 'Activo' : 'Inactivo'} />}
         <Dato label="Ministerios y equipos" value={p.teams || []} full />
@@ -171,11 +171,22 @@ function Eliminar({ k, nombre }) {
 function Campo({ label, children, full }) {
   return <label className={`cg-dato${full ? ' full' : ''}`}><span>{label}</span>{children}</label>;
 }
-function Opciones({ value, onChange, options, vacio = '—' }) {
-  return <select value={value ?? ''} onChange={(e) => onChange(e.target.value)}><option value="">{vacio}</option>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+function Opciones({ value, onChange, options, vacio = '—', nombre = (o) => o }) {
+  return <select value={value ?? ''} onChange={(e) => onChange(e.target.value)}><option value="">{vacio}</option>{options.map((o) => <option key={o} value={o}>{nombre(o)}</option>)}</select>;
 }
 
 const PERSONA = ['nombre', 'apellido', 'apodo', 'tipo', 'miembro', 'rangoEdad', 'esNino', 'estado', 'motivoInactivo', 'fechaInactivo', 'familiaId', 'rolFamilia', 'teams'];
+
+/** Al crear, lo menos usado queda plegado en "Más datos"; al editar se ve todo. */
+function MasDatos({ plegado, children }) {
+  if (!plegado) return children;
+  return (
+    <details className="cg-mas-datos">
+      <summary className="card">Más datos <span className="muted small">(cumpleaños, correo, dirección, bautismo…)</span></summary>
+      <div className="cg-stack">{children}</div>
+    </details>
+  );
+}
 
 /** Formulario de una persona. `soloFicha`: solo datos privados (contacto y vida en la iglesia), sin nombre ni familia. */
 function Editar({ p, k, onListo, soloFicha = false }) {
@@ -208,6 +219,25 @@ function Editar({ p, k, onListo, soloFicha = false }) {
     } catch (err) { setError(`No se pudo guardar: ${err.message}`); }
   };
 
+  // En una persona nueva estos van arriba, a la vista; el resto queda en "Más datos".
+  const campos = {
+    nombre: <Campo label="Nombre"><input value={f.nombre || ''} onChange={set('nombre')} /></Campo>,
+    apellidos: <Campo label="Apellidos"><input value={f.apellido || ''} onChange={set('apellido')} /></Campo>,
+    celular: <Campo label="Celular"><input type="tel" value={f.telefono || ''} onChange={set('telefono')} placeholder="9 1234 5678" /></Campo>,
+    familia: (
+        <Campo label="Familia">
+          <select value={f.familiaId || ''} onChange={set('familiaId')}>
+            <option value="">Sin familia</option>
+            {[...familias.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            <option value="__nueva">Nueva familia…</option>
+          </select>
+          {f.familiaId === '__nueva' && <input value={famNueva} onChange={(e) => setFamNueva(e.target.value)} placeholder="Ej. Rojas Muñoz" />}
+        </Campo>
+    ),
+    rol: <Campo label="Rol en la familia"><Opciones value={f.rolFamilia} onChange={set('rolFamilia')} options={ROLES_FAMILIA} /></Campo>,
+    autorizo: <Campo label="¿Autorizó guardar sus datos?"><Opciones value={f.consentimiento ? 'Sí' : ''} onChange={(v) => set('consentimiento')(v === 'Sí')} options={['Sí', 'No']} /></Campo>,
+  };
+
   return (
     <form className="cg-stack" onSubmit={guardar}>
       <div className="cg-row"><h2 className="cg-grow">{k ? `Editar a ${nombreDe(p)}` : 'Nueva persona'}</h2></div>
@@ -217,33 +247,34 @@ function Editar({ p, k, onListo, soloFicha = false }) {
         </Link>
       )}
       {p.uid && <div className="cg-aviso info">Esta persona tiene cuenta en la app: su nombre, foto y equipos también los puede cambiar ella misma.</div>}
+      {!k && (
+        <fieldset className="card cg-grid"><legend>Lo principal</legend>
+          {campos.nombre}{campos.apellidos}{campos.celular}{campos.familia}
+          {f.familiaId && campos.rol}
+          {campos.autorizo}
+        </fieldset>
+      )}
+      <MasDatos plegado={!k}>
       {!soloFicha && (
         <>
       <fieldset className="card cg-grid"><legend>Identificación</legend>
-        <Campo label="Nombre"><input value={f.nombre || ''} onChange={set('nombre')} /></Campo>
+        {k && campos.nombre}
         <Campo label="Segundo nombre"><input value={f.segundoNombre || ''} onChange={set('segundoNombre')} /></Campo>
-        <Campo label="Apellidos"><input value={f.apellido || ''} onChange={set('apellido')} /></Campo>
+        {k && campos.apellidos}
         <Campo label="Apodo"><input value={f.apodo || ''} onChange={set('apodo')} /></Campo>
       </fieldset>
       <fieldset className="card cg-grid"><legend>Situación en la iglesia</legend>
         <Campo label="Miembro"><Opciones value={sino(f.miembro)} onChange={(v) => set('miembro')(bool(v))} options={['Sí', 'No']} /></Campo>
-        {asisAdmin && <Campo label="Asistencia habitual"><Opciones value={f.tipo} onChange={set('tipo')} options={TIPOS} /></Campo>}
+        {asisAdmin && <Campo label="Asistencia habitual"><Opciones value={f.tipo} onChange={set('tipo')} options={TIPOS} nombre={nombreTipo} /></Campo>}
         <Campo label="Rango de edad"><Opciones value={f.rangoEdad} onChange={set('rangoEdad')} options={RANGOS} /></Campo>
         <Campo label="Es niño/a"><Opciones value={f.esNino ? 'Sí' : 'No'} onChange={(v) => set('esNino')(v === 'Sí')} options={['Sí', 'No']} /></Campo>
         <Campo label="Estado"><Opciones value={f.estado !== 'inactivo' ? 'Activo' : f.motivoInactivo === 'Fallecido/a' ? 'Fallecido/a' : 'Inactivo'} onChange={(v) => setF({ ...f, estado: v === 'Activo' ? 'activo' : 'inactivo', ...(v === 'Fallecido/a' ? { motivoInactivo: 'Fallecido/a' } : v === 'Inactivo' && f.motivoInactivo === 'Fallecido/a' ? { motivoInactivo: '' } : {}) })} options={['Activo', 'Inactivo', 'Fallecido/a']} /></Campo>
-        <Campo label="Motivo de inactividad"><Opciones value={f.motivoInactivo} onChange={(v) => setF({ ...f, motivoInactivo: v, ...(v === 'Fallecido/a' ? { estado: 'inactivo' } : {}) })} options={['Cambio de iglesia', 'Cambio de domicilio', 'No volvió a asistir', 'Fallecido/a', 'Otro']} /></Campo>
-        <Campo label="Inactivo desde"><input type="date" value={f.fechaInactivo || ''} onChange={set('fechaInactivo')} /></Campo>
+        {f.estado === 'inactivo' && <Campo label="Motivo de inactividad"><Opciones value={f.motivoInactivo} onChange={(v) => setF({ ...f, motivoInactivo: v, ...(v === 'Fallecido/a' ? { estado: 'inactivo' } : {}) })} options={['Cambio de iglesia', 'Cambio de domicilio', 'No volvió a asistir', 'Fallecido/a', 'Otro']} /></Campo>}
+        {f.estado === 'inactivo' && <Campo label="Inactivo desde"><input type="date" value={f.fechaInactivo || ''} onChange={set('fechaInactivo')} /></Campo>}
       </fieldset>
       <fieldset className="card cg-grid"><legend>Familia y ministerios</legend>
-        <Campo label="Familia">
-          <select value={f.familiaId || ''} onChange={set('familiaId')}>
-            <option value="">Sin familia</option>
-            {[...familias.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-            <option value="__nueva">Nueva familia…</option>
-          </select>
-          {f.familiaId === '__nueva' && <input value={famNueva} onChange={(e) => setFamNueva(e.target.value)} placeholder="Ej. Rojas Muñoz" />}
-        </Campo>
-        <Campo label="Rol en la familia"><Opciones value={f.rolFamilia} onChange={set('rolFamilia')} options={ROLES_FAMILIA} /></Campo>
+        {k && campos.familia}
+        {k && campos.rol}
         <div className="cg-dato full"><span>Ministerios y equipos</span>
           <div className="cg-tags">
             {ministerios.map((m) => <button key={m} type="button" className="cg-tag" aria-pressed={f.teams.includes(m)} onClick={() => set('teams')(f.teams.includes(m) ? f.teams.filter((x) => x !== m) : [...f.teams, m])}>{m}</button>)}
@@ -258,7 +289,7 @@ function Editar({ p, k, onListo, soloFicha = false }) {
         <Campo label="Género"><Opciones value={f.genero} onChange={set('genero')} options={['Femenino', 'Masculino', 'Prefiere no decir']} /></Campo>
         <Campo label="Estado civil"><Opciones value={f.estadoCivil} onChange={set('estadoCivil')} options={CIVIL} /></Campo>
         <Campo label="Aniversario de matrimonio"><input type="date" value={f.aniversario || ''} onChange={set('aniversario')} /></Campo>
-        <Campo label="Celular"><input type="tel" value={f.telefono || ''} onChange={set('telefono')} placeholder="9 1234 5678" /></Campo>
+        {k && campos.celular}
         <Campo label="Correo"><input type="email" value={f.email || ''} onChange={set('email')} /></Campo>
         <Campo label="Dirección" full><input value={f.direccion || ''} onChange={set('direccion')} /></Campo>
         <Campo label="Comuna"><input value={f.comuna || ''} onChange={set('comuna')} /></Campo>
@@ -277,11 +308,12 @@ function Editar({ p, k, onListo, soloFicha = false }) {
       </fieldset>
       )}
       <fieldset className="card cg-grid"><legend>Consentimiento</legend>
-        <Campo label="¿Autorizó guardar sus datos?"><Opciones value={f.consentimiento ? 'Sí' : ''} onChange={(v) => set('consentimiento')(v === 'Sí')} options={['Sí', 'No']} /></Campo>
+        {k && campos.autorizo}
         <Campo label="Fecha"><input type="date" value={f.fechaConsentimiento || ''} onChange={set('fechaConsentimiento')} /></Campo>
         <Campo label="Medio"><Opciones value={f.medioConsentimiento} onChange={set('medioConsentimiento')} options={['Formulario en papel', 'Formulario digital', 'Verbal', 'Entregados por la persona']} /></Campo>
         <Campo label="¿Recibe correos de la iglesia?"><select value={f.noCorreos ? 'No' : 'Sí'} onChange={(e) => set('noCorreos')(e.target.value === 'No')}><option>Sí</option><option>No</option></select></Campo>
       </fieldset>
+      </MasDatos>
       {error && <div className="cg-aviso" role="alert">{error}</div>}
       <div className="cg-row">
         <button className="btn primary" type="submit">{k ? 'Guardar cambios' : 'Crear persona'}</button>
@@ -293,13 +325,12 @@ function Editar({ p, k, onListo, soloFicha = false }) {
 
 export { esMiembro };
 
-/** Con qué cuenta de Google entra esta persona (solo Administrador y Pastor). */
+/** Con qué cuenta entra esta persona (solo Administrador y Pastor). */
 export function CuentaGoogle({ p, cuenta }) {
   if (!p.uid) return <span className="muted small">Sin cuenta: nunca ha entrado a la app.</span>;
   return (
     <span className="cg-google small">
-      <span className="cg-chip">Google</span>{' '}
-      {cuenta?.email ? <>Entra con <strong>{cuenta.email}</strong>{cuenta.nombre && cuenta.nombre !== nombreDe(p) ? ` (${cuenta.nombre})` : ''}</> : 'Entra con su cuenta de Google. El correo aparecerá la próxima vez que abra la app.'}
+      {cuenta?.email ? <>Entra con <strong>{cuenta.email}</strong>{cuenta.nombre && cuenta.nombre !== nombreDe(p) ? ` (${cuenta.nombre})` : ''}</> : 'Tiene cuenta. Su correo aparecerá la próxima vez que abra la app.'}
     </span>
   );
 }

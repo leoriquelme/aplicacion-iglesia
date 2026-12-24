@@ -7,7 +7,7 @@ import { relativeDay, todayISO } from '../lib/dates.js';
 import { agendaPorMes, linkGoogle } from '../lib/calendario.js';
 import { descargarRecordatorio } from '../lib/recordatorio.js';
 import Icon from '../components/Icon.jsx';
-import { TIPOS_EVENTO, etiquetaTipo, tipoEvento } from './eventos.js';
+import { TIPOS_EVENTO, tipoEvento, tipoSiAporta } from './eventos.js';
 
 export default function Agenda() {
   const { events = [], church } = useStore();
@@ -49,7 +49,7 @@ function EventoAgenda({ e, iglesia }) {
         <span className="cg-dia"><b>{d}</b><small>{f.toLocaleDateString('es', { weekday: 'short' }).replace('.', '')}</small></span>
         <Link to={`/eventos/${e.id}`} className="grow agenda-quien">
           <strong>{e.name || 'Evento'}</strong>
-          <span className="muted small">{[rel, e.time, etiquetaTipo(tipoEvento(e))].filter(Boolean).join(' · ')}</span>
+          <span className="muted small">{[rel, e.time, tipoSiAporta(e)].filter(Boolean).join(' · ')}</span>
         </Link>
         <button type="button" className="btn small ghost" aria-expanded={abierto} onClick={() => setAbierto(!abierto)} title="Agregar a mi calendario"><Icon name="bell" /> Agendar</button>
       </div>

@@ -105,7 +105,7 @@ export default function ArrangementEditor({ content, order, onChange, fallbackOr
     return () => obs.disconnect();
   }, [compact, groups.length, content]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Vista compacta (solo lectura): puntos pastel con la letra de cada parte, sin números.
+  // Vista compacta (solo lectura): puntos pastel con la letra y el número de cada parte (V1, V2…).
   if (compact) {
     return (
       <ol className="order-rail-list">
@@ -115,7 +115,7 @@ export default function ArrangementEditor({ content, order, onChange, fallbackOr
           return (
             <li key={i} className={`rail-item k-${sectionKind(label)} ${i === actual ? 'actual' : ''}`}>
               <button type="button" onClick={() => { setActual(i); onPick?.(i); }} title={nombre} aria-label={nombre} aria-current={i === actual ? 'true' : undefined}>
-                <span className="rail-abbr">{sectionAbbr(label)}</span>
+                <span className="rail-abbr">{sectionAbbr(label)}{String(label).match(/(\d+)$/)?.[1] || ''}</span>
                 {g.times > 1 && <span className="rail-times">×{g.times}</span>}
               </button>
             </li>

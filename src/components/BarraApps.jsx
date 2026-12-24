@@ -4,12 +4,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APPS, elegirApp } from '../congrega/apps.js';
+import { useAuth } from '../lib/cloud.jsx';
 import Icon from './Icon.jsx';
 
-const SIN_IGLESIA = 'Primero únete a una iglesia';
+/** Por qué una app está cerrada: tiene iglesia pero la cerró, o todavía no es parte de ninguna. */
+export const avisoSinIglesia = (profile) => (Object.keys(profile?.churches || {}).length ? 'Entra a tu iglesia para usarla' : 'Primero únete a una iglesia');
 
 /** actual: 'adora' | 'congrega' | 'asistencia' | 'iglesia' (el lobby). conIglesia: hay una iglesia abierta. */
 export default function BarraApps({ actual, conIglesia }) {
+  const SIN_IGLESIA = avisoSinIglesia((useAuth() || {}).profile);
   const [abierto, setAbierto] = useState(false);
   const ref = useRef(null);
   const boton = useRef(null);

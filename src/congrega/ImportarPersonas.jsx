@@ -144,7 +144,7 @@ export default function ImportarPersonas() {
     <div className="cg-stack">
       <div className="page-head">
         <h1>Importar personas</h1>
-        <Link className="btn ghost" to="/congrega/ajustes">Volver</Link>
+        <Link className="btn ghost" to="/congrega/personas/varias">Volver</Link>
       </div>
       <section className="card cg-stack">
         <p>Trae la lista de tu iglesia desde Excel (.xlsx) o CSV. La primera fila debe tener los títulos: <strong>Nombre</strong>, Apellidos, Celular, Correo, Fecha de nacimiento, Familia… Solo el nombre es obligatorio.</p>

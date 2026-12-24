@@ -4,6 +4,7 @@ import { addDoc, collection, deleteDoc, deleteField, doc, onSnapshot, query, upd
 import { db } from '../lib/firebase.js';
 import { useStore } from '../lib/store.jsx';
 import { MAX_PETICION, cuantosOran, estoyOrando, ordenarPeticiones, peticionNueva } from '../lib/oracion.js';
+import ConfirmX from '../components/ConfirmX.jsx';
 import Icon from '../components/Icon.jsx';
 import { useCongrega } from './datos.jsx';
 
@@ -94,8 +95,8 @@ function Peticion({ p, churchId, myUid, pastor }) {
           </button>
         )}
         {p.estado === 'respondida' && n > 0 && <span className="muted small">{n} {n === 1 ? 'hermano oró' : 'hermanos oraron'}</span>}
-        {(mia || pastor) && p.estado !== 'respondida' && <button type="button" className="btn small ghost" onClick={hacer(() => updateDoc(ref, { estado: 'respondida' }))}>Dios respondió</button>}
-        {(mia || pastor) && <button type="button" className="btn small ghost" onClick={hacer(() => deleteDoc(ref))}>Borrar</button>}
+        {(mia || pastor) && p.estado !== 'respondida' && <ConfirmX className="btn small ghost" label="Marcar que Dios respondió" text="Dios respondió" armedText="¿Dios respondió? Toca de nuevo" onConfirm={hacer(() => updateDoc(ref, { estado: 'respondida' }))} />}
+        {(mia || pastor) && <ConfirmX className="btn small ghost" label="Borrar petición" text="Borrar" armedText="¿Borrar? Toca de nuevo" onConfirm={hacer(() => deleteDoc(ref))} />}
       </div>
       {error && <p className="error small">{error}</p>}
     </article>

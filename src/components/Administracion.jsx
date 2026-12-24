@@ -23,7 +23,7 @@ export function CodigoAcceso() {
       setNuevo(code);
       setMsg(code ? '✓ Código guardado. Compártelo con los hermanos de tu iglesia. Quienes ya se unieron siguen dentro.' : '✓ Código quitado: nadie nuevo puede unirse hasta que pongas uno.');
     } catch (e) {
-      setMsg(`No se pudo guardar: ${e.message.includes('permission') ? 'falta pegar las reglas nuevas en Firebase.' : e.message}`);
+      setMsg(e.message.includes('permission') ? 'No se pudo guardar. Avísale al Dueño de la iglesia.' : `No se pudo guardar: ${e.message}`);
     }
   };
 

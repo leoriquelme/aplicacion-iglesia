@@ -82,7 +82,7 @@ function PedirNombre() {
         <p className="muted">Así te verán los hermanos de tu iglesia.</p>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Ej. Juan Pérez" autoFocus autoComplete="name" />
         <button className="btn primary big" disabled={!name.trim()} style={{ marginTop: '0.8rem' }}>Continuar</button>
-        {error && <p className="error">{error.includes('permission') ? 'Firebase no dejó guardar tu nombre: revisa que pegaste las reglas nuevas.' : error}</p>}
+        {error && <p className="error">{error.includes('permission') ? 'No se pudo guardar tu nombre. Inténtalo de nuevo; si sigue igual, avísale a quien te invitó.' : error}</p>}
         <button type="button" className="btn ghost small" onClick={() => cerrarSesion()}>No soy yo: usar otra cuenta</button>
       </form>
     </div>

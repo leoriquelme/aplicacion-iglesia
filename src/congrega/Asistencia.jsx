@@ -6,7 +6,7 @@ import { TIPOS_ASISTENCIA } from './unir.js';
 import { coincide, marcadoDe } from './marcado.js';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
-import { etiquetaTipo, tipoEvento } from './eventos.js';
+import { tipoSiAporta } from './eventos.js';
 import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -50,20 +50,23 @@ function resumenUltimasJornadas(events, asistencia, hoy) {
   });
 }
 
+/** "Asistencia 25 · Voluntarios 3 · Visitas 1", sin los que están en cero. */
+export const desglose = (s) => [['Asistencia', s.regular], ['Voluntarios', s.colaborador], ['Visitas', s.visita]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(' · ');
+
 function ResumenJornada() {
   const { events = [], asistencia } = useCongrega();
   const jornadas = resumenUltimasJornadas(events, asistencia, todayISO());
   if (!jornadas.length) return null;
   return (
     <section className="card cg-stack cg-resumen">
-      <div><h2>Últimas 3 jornadas</h2><div className="muted">Asistencia desglosada por servicio</div></div>
+      <div><h2>Últimos 3 días con asistencia</h2><div className="muted">Asistencia desglosada por servicio</div></div>
       {jornadas.map((j) => (
         <div key={j.fecha} className="cg-stack">
           <h3>{formatLong(j.fecha)}</h3>
           {j.servicios.map((s) => (
             <div key={s.ev.id} className="cg-row cg-entre">
               <span className="cg-quien"><Link className="cg-nombre" to={`/asistencia/eventos/${s.ev.id}`}>{s.ev.name || 'Servicio'}</Link>
-                <span className="cg-meta">{s.regular} regulares · {s.visita} visitas · {s.colaborador} colaboradores</span>
+                <span className="cg-meta">{desglose(s)}</span>
               </span>
               <span className="cg-chip">{s.total} {s.total === 1 ? 'persona' : 'personas'}</span>
             </div>
@@ -113,7 +116,7 @@ export default function Asistencia() {
           <Link key={e.id} className="card cg-tarjeta-evento" to={`/asistencia/eventos/${e.id}`}>
             <span className="cg-te-fecha">{fechaCorta(e.date)}</span>
             <strong className="cg-te-nombre">{e.name || 'Evento'}</strong>
-            <span className="cg-chip tipo-evento">{etiquetaTipo(tipoEvento(e))}</span>
+            {tipoSiAporta(e) && <span className="cg-chip tipo-evento">{tipoSiAporta(e)}</span>}
             <span className="cg-te-num"><b>{conteo.get(e.id) || 0}</b> {(conteo.get(e.id) || 0) === 1 ? 'presente' : 'presentes'}</span>
             <span className="btn small cg-te-btn">Revisar ›</span>
           </Link>
@@ -126,7 +129,7 @@ export default function Asistencia() {
           <div className="cg-lista">
             {lista.slice(4).map((e) => (
               <div key={e.id} className="cg-item">
-                <span className="cg-quien"><span className="cg-nombre">{e.name || 'Evento'}</span><span className="cg-meta">{fechaCorta(e.date)} · {etiquetaTipo(tipoEvento(e))} · {plural(conteo.get(e.id) || 0, 'presente', 'presentes')}</span></span>
+                <span className="cg-quien"><span className="cg-nombre">{e.name || 'Evento'}</span><span className="cg-meta">{[fechaCorta(e.date), tipoSiAporta(e), plural(conteo.get(e.id) || 0, 'presente', 'presentes')].filter(Boolean).join(' · ')}</span></span>
                 <Link className="btn small" to={`/asistencia/eventos/${e.id}`}>Revisar ›</Link>
               </div>
             ))}
@@ -179,7 +182,7 @@ export function RevisarAsistencia() {
             <div className="cg-evento-head">
               <div>
                 <h2>{ev.name || 'Evento'}</h2>
-                <div className="muted">{formatLong(ev.date)} · {etiquetaTipo(tipoEvento(ev))}</div>
+                <div className="muted">{[formatLong(ev.date), tipoSiAporta(ev)].filter(Boolean).join(' · ')}</div>
                 {puedeEditar && !editando && <button type="button" className="btn small ghost cg-izq" onClick={() => setEditando(true)}>✎ Cambiar nombre o tipo</button>}
               </div>
               <Contador m={m} />
@@ -196,7 +199,7 @@ export function RevisarAsistencia() {
             </div>
           </div>
           {error && <div className="cg-aviso" role="alert">{error}</div>}
-          {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero falta publicar las reglas nuevas en Firebase para guardar si vino como regular, visita o colaborador. Si ya las publicaste, recarga la app.</div>}
+          {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
           {visita ? (
             <form className="card cg-stack" onSubmit={async (e) => {
               e.preventDefault();

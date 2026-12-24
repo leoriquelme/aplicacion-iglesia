@@ -198,7 +198,7 @@ function Nacimiento({ fecha }) {
 
 /**
  * En el lobby "Iglesia": salir de la iglesia (volver a mi vista personal,
- * sigo siendo miembro) o dejar de ser miembro (hace falta el código para volver).
+ * sigo siendo parte) o dejarla del todo (hace falta el código para volver).
  */
 export function SalirIglesia({ soloFilas = false }) {
   const { mode, churchId, church } = useStore();
@@ -210,9 +210,9 @@ export function SalirIglesia({ soloFilas = false }) {
   const soyDueno = church?.ownerUid && church.ownerUid === user?.uid;
   const filas = (
     <>
-        <Fila label={<><Icon name="church" /> Salir de la iglesia</>} onClick={() => { marcarIglesiaCerrada(true); salir(); }} flecha={false} />
+        <Fila label={<><Icon name="church" /> <span className="fila-doble">Cerrar esta iglesia<small>Sigues siendo parte y puedes volver</small></span></>} onClick={() => { marcarIglesiaCerrada(true); salir(); }} flecha={false} />
         {!soyDueno && (
-          <ConfirmX label={`Dejar de ser miembro de ${church?.name}`} className="fila fila-peligro" text={`Dejar de ser miembro de ${church?.name}`} armedText="¿Seguro? Necesitarás el código para volver a entrar"
+          <ConfirmX label={`Dejar la iglesia ${church?.name}`} className="fila fila-peligro" text={<span className="fila-doble">Dejar la iglesia<small>Ya no serás parte de {church?.name} en la app</small></span>} armedText="¿Seguro? Toca de nuevo. Para volver necesitarás el código"
             onConfirm={async () => {
               try { await salirDeIglesia(churchId); salir(); } catch (e) { setMsg(`No se pudo: ${e.message}`); }
             }} />
@@ -223,7 +223,7 @@ export function SalirIglesia({ soloFilas = false }) {
   return (
     <>
       <Grupo>{filas}</Grupo>
-      <p className="muted small">Al salir sigues siendo miembro: vuelves a entrar cuando quieras desde aquí.</p>
+      <p className="muted small">Si solo la cierras, vuelves a entrar cuando quieras desde aquí.</p>
       {msg && <p className="error">{msg}</p>}
     </>
   );

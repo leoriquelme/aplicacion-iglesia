@@ -13,6 +13,8 @@ import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
 import { CodigoAcceso } from '../components/Administracion.jsx';
 import { ServicioSemanal } from '../components/ServicioSemanal.jsx';
+import { avisoSinIglesia } from '../components/BarraApps.jsx';
+import { useAuth } from '../lib/cloud.jsx';
 import { AvisoRespaldo } from './Respaldo.jsx';
 import { Fila, SalirIglesia } from '../components/Comunicacion.jsx';
 import { APPS, elegirApp } from '../congrega/apps.js';
@@ -33,6 +35,8 @@ export function etiquetasDe({ p, role, misPerfiles = [], enEquipo }) {
 
 export default function Lobby() {
   const { mode, church, churchId, myUid, me, role, misPerfiles = [], vistaComo, people: todas = [], isTest, can, plan } = useStore();
+  const { profile } = useAuth() || {};
+  const tieneIglesia = Object.keys(profile?.churches || {}).length > 0;
   const navigate = useNavigate();
   const conIglesia = mode === 'cloud' && Boolean(church);
   const equipo = useEquipoEstacion(conIglesia ? churchId : null);
@@ -42,12 +46,18 @@ export default function Lobby() {
   const usan = conCuenta(todas, isTest);
   // Cuántos hermanos activos: solo quien puede ver el estado (Pastor y Administrador) sabe quién está inactivo o falleció.
   const [estados, setEstados] = useState(null);
+  const [tipos, setTipos] = useState(null);
   const [opciones, setOpciones] = useState(false);
   useEffect(() => {
     if (!conIglesia || !p.pastor) { setEstados(null); return undefined; }
     return onSnapshot(collection(db, 'churches', churchId, 'estadoPersonas'), (s) => setEstados(new Map(s.docs.map((d) => [d.id, d.data()]))), () => setEstados(null));
   }, [conIglesia, p.pastor, churchId]);
-  const activos = estados ? todas.filter((x) => !x.ejemplo && (estados.get(x.key)?.estado || x.estado) !== 'inactivo').length : null;
+  // Las visitas no cuentan: así el número es el mismo que en Mi iglesia → Personas.
+  useEffect(() => {
+    if (!conIglesia || !p.pastor) { setTipos(null); return undefined; }
+    return onSnapshot(collection(db, 'churches', churchId, 'clasificacionPersonas'), (s) => setTipos(new Map(s.docs.map((d) => [d.id, d.data().tipo]))), () => setTipos(null));
+  }, [conIglesia, p.pastor, churchId]);
+  const activos = estados && tipos ? todas.filter((x) => !x.ejemplo && (estados.get(x.key)?.estado || x.estado) !== 'inactivo' && (tipos.get(x.key) ?? x.tipo) !== 'Visita').length : null;
 
   const apps = (
     <div className="cg-apps">
@@ -59,7 +69,7 @@ export default function Lobby() {
         return (
           <button key={a.id} type="button" className="card cg-app" data-app={a.id} style={{ '--i': i }} disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
             <span className="cg-app-icono"><Icon name={a.icon} size="1.6em" /></span>
-            <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? 'Primero únete a una iglesia.' : sinEquipo ? 'Conoce cómo funciona y ofrécete para ayudar.' : a.texto}</span></span>
+            <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? `${avisoSinIglesia(profile)}.` : sinEquipo ? 'Conoce cómo funciona y ofrécete para ayudar.' : a.texto}</span></span>
             <Icon name="chevronRight" size="1.3em" className="cg-app-flecha" />
           </button>
         );
@@ -72,7 +82,7 @@ export default function Lobby() {
     return (
       <div className="page cg cg-stack cg-hub lobby">
         <h1 className="cg-titulo">Tu iglesia</h1>
-        <p className="muted">Únete a tu iglesia con el código que te dé su Administrador. Mientras tanto puedes usar Adora.</p>
+        <p className="muted">{tieneIglesia ? 'Entra a tu iglesia para usar todas las apps.' : 'Únete a tu iglesia con el código que te dé su Administrador. Mientras tanto puedes usar Adora.'}</p>
         <MisIglesias />
         <h2 className="lobby-seccion">Apps</h2>
         {apps}
@@ -120,7 +130,7 @@ export default function Lobby() {
 
       <AvisoRespaldo />
       <PasosLobby />
-      <AvisosEstacion />
+      <AvisosEstacion ofrecer />
       <h2 className="lobby-seccion">Apps</h2>
       {apps}
 

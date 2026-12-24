@@ -6,7 +6,7 @@ import Personas from './Personas.jsx';
 import ImportarFotos from './ImportarFotos.jsx';
 import ImportarPersonas from './ImportarPersonas.jsx';
 import Ficha from './Ficha.jsx';
-import Ajustes from './Ajustes.jsx';
+import Ajustes, { EditarVarias } from './Ajustes.jsx';
 import { EditarPerfil } from '../components/Comunicacion.jsx';
 import MiFicha from './MiFicha.jsx';
 import InicioHermano from './InicioHermano.jsx';
@@ -46,6 +46,7 @@ function Paginas() {
         <Route path="estacion" element={<Navigate to="/asistencia" replace />} />
         <Route path="estacion/marcar" element={<Navigate to={`/asistencia/marcar${search}`} replace />} />
         <Route path="personas" element={si(c.verPersonas, <Personas />)} />
+        <Route path="personas/varias" element={si(c.isAdmin, <EditarVarias />)} />
         <Route path="personas/importar" element={<ImportarPersonas />} />
         <Route path="personas/fotos" element={<ImportarFotos />} />
         <Route path="personas/:key" element={<Ficha />} />

@@ -409,3 +409,7 @@ button.cg-item { width: 100%; background: none; border: 0; border-bottom: 1px so
   .agenda-fila .agenda-quien { flex: 1 0 calc(100% - 4.5rem); max-width: calc(100% - 4.5rem); }
   .agenda-fila .btn { margin-left: 2.7rem; }
 }
+
+/* Persona nueva: lo secundario queda plegado */
+.cg-mas-datos summary { cursor: pointer; font-weight: 600; }
+.cg-mas-datos[open] summary { margin-bottom: 1rem; }

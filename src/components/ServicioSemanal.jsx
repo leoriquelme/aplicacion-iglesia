@@ -25,7 +25,7 @@ export function ServicioSemanal() {
         ? '✓ Guardado. El servicio que ya estaba creado para esta semana tiene canciones, notas o personas anotadas, así que no se movió: si hace falta, cámbialo en Adora → Eventos.'
         : '✓ Guardado. La app creará el servicio de cada semana en ese día y hora.');
     } catch (e) {
-      setMsg(`No se pudo guardar: ${e.code === 'permission-denied' ? 'falta pegar las reglas nuevas en Firebase.' : e.message}`);
+      setMsg(e.code === 'permission-denied' ? 'No se pudo guardar. Avísale al Dueño de la iglesia.' : `No se pudo guardar: ${e.message}`);
     }
     setOcupado(false);
   };

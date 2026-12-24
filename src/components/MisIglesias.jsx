@@ -6,6 +6,7 @@ import {
 import { keyOf } from '../lib/claves.js';
 import { leerConfigPlanes } from '../lib/ventas.js';
 import { DIAS_PRUEBA, precioTxt } from '../lib/planes.js';
+import ConfirmX from './ConfirmX.jsx';
 import Icon from './Icon.jsx';
 import { Fila, FilaAbre, Grupo } from './Comunicacion.jsx';
 
@@ -56,8 +57,8 @@ export default function MisIglesias({ actual = null, soloFilas = false }) {
       </div>
       {alerta && (
         <div className="alerta-limite" role="alert">
-          <strong>Llegaste al límite de {MAX_IGLESIAS} iglesias.</strong> Para unirte o crear otra, primero sal de una
-          (entra a ella y, abajo en Iglesia, toca “Dejar de ser miembro”).
+          <strong>Llegaste al límite de {MAX_IGLESIAS} iglesias.</strong> Para unirte o crear otra, primero deja una
+          (entra a ella y, en Opciones de la iglesia, toca “Dejar la iglesia”).
           <button className="btn small ghost" onClick={() => setAlerta(false)}>Entendido</button>
         </div>
       )}
@@ -92,7 +93,7 @@ export default function MisIglesias({ actual = null, soloFilas = false }) {
               <button className="btn grow" disabled={busy} onClick={hacer(() => abrirIglesia(c.id, name))}>
                 <Icon name="church" /> Entrar a {c.name}
               </button>
-              <button className="btn ghost small" title="Quitar de esta lista (no te saca de la iglesia)" onClick={() => olvidarIglesia(c.id)}>✕</button>
+              <ConfirmX className="btn ghost small" label={`Quitar ${c.name} de esta lista (no te saca de la iglesia)`} armedText="¿Quitar de la lista?" onConfirm={() => olvidarIglesia(c.id)} />
             </div>
           ))}
         </div>

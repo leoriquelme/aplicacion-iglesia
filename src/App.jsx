@@ -166,7 +166,7 @@ export default function App() {
       {!presenting && (
         <header className="topbar">
           <div className="topbar-fila">
-            <Link className="brand" to="/iglesia" title="Volver a la iglesia" aria-label="Volver a la iglesia"><span className="brand-mark" aria-hidden="true">I</span><span className="brand-name">{APP_NOMBRE}</span><span className="beta-pill">{APP_ETAPA}</span></Link>
+            <Link className="brand" to="/iglesia" title="Volver a la iglesia" aria-label="Volver a la iglesia"><span className="brand-mark" aria-hidden="true"><Icon name="home" size="1.15em" /></span><span className="brand-name">{APP_NOMBRE}</span><span className="beta-pill">{APP_ETAPA}</span></Link>
             <BarraApps actual={appId} conIglesia={mode === 'cloud' && Boolean(church)} />
             {personal && <div className="church-chip" title={me?.name}><Icon name="user" /> {me?.name}</div>}
             {mode === 'cloud' && church && (
