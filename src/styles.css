@@ -1607,7 +1607,7 @@ label.barra-btn { margin: 0; display: inline-grid; font-weight: 700; }
   font-size: 0.55em; font-weight: 700; letter-spacing: 0.02em; background: var(--lila-bg, #ece8ff); color: var(--lila-fg, #5b4bc4);
 }
 h1 .beta-pill { font-size: 0.4em; }
-.welcome-icono { display: grid; place-items: center; margin: 0 auto 0.6rem; width: 88px; height: 88px; border-radius: 22px; color: #fff; background: linear-gradient(135deg, #5b4bd6, #a63bbf); box-shadow: var(--shadow); }
+.welcome-icono { display: grid; place-items: center; margin: 0 auto 0.6rem; width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--shadow); }
 .fila-doble { display: inline-grid; white-space: normal; min-width: 0; flex: 1; gap: 0.1rem; text-align: left; }
 .fila-doble small { color: var(--muted); font-size: 0.82rem; font-weight: 400; }
 .equipos-lista details { flex: 1; }

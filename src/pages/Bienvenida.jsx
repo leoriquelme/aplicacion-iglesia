@@ -4,7 +4,7 @@ import { APP_ETAPA, APP_NOMBRE } from '../lib/marca.js';
 import {
   crearCuentaConCorreo, entrarConCorreo, entrarConGoogle, mensajeAcceso, recuperarContrasena,
 } from '../lib/acceso.js';
-import Icon from '../components/Icon.jsx';
+import LogoApp from '../components/LogoApp.jsx';
 import { invitacionPendiente } from '../lib/invitacion.js';
 
 /** Página de entrada: con Google, o con correo y contraseña. */
@@ -44,7 +44,7 @@ export default function Bienvenida({ notice }) {
   return (
     <div className="welcome">
       <div className="welcome-card card">
-        <span className="welcome-icono" aria-hidden="true"><Icon name="church" size="3rem" /></span>
+        <span className="welcome-icono logo-cuadro" aria-hidden="true"><LogoApp id="iglesia" /></span>
         <h1>{APP_NOMBRE} <span className="beta-pill">{APP_ETAPA}</span></h1>
         <p className="muted">Canciones, hermanos y asistencia de tu iglesia</p>
         {notice && <p className="error">{notice}</p>}

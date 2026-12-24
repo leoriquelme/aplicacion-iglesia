@@ -1,6 +1,6 @@
 // Service worker del Cancionero: guarda la app en el equipo para que abra sin internet.
 // Las canciones las guarda Firebase en el equipo (caché sin conexión).
-const CACHE = 'cancionero-v25';
+const CACHE = 'cancionero-v26';
 // Con poca señal no esperar para siempre: si internet no responde en este tiempo, se abre la copia guardada.
 const ESPERA_MAX = 3000;
 
