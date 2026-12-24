@@ -232,7 +232,7 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 .topbar-fila :is(a, button):focus-visible { outline-color: var(--app-tinta); }
 .topbar .brand { color: inherit; }
 .topbar .brand:hover { text-decoration: none; }
-.topbar .brand-mark { color: inherit; background: color-mix(in srgb, var(--app-tinta) 18%, transparent); box-shadow: none; }
+.topbar .brand-mark { box-shadow: none; }
 .topbar .beta-pill { color: inherit; background: color-mix(in srgb, var(--app-tinta) 14%, transparent); }
 
 /* Computador: un botón por app; el de la app abierta va en blanco */
@@ -272,8 +272,8 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 .apps-menu-fila .muted { font-size: 0.82rem; }
 .apps-menu-fila[aria-current] { background: color-mix(in srgb, var(--app) 14%, transparent); }
 .apps-menu-fila:focus-visible { outline-color: var(--app-letra); }
-.apps-menu-icono { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.8rem; color: var(--app-tinta); background: var(--app); }
-.apps-menu-fila.bloqueada .apps-menu-icono { color: var(--muted); background: var(--surface-2); }
+.apps-menu-icono { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.8rem; box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.1); }
+.apps-menu-fila.bloqueada .logo-app { filter: grayscale(1); opacity: 0.55; }
 .apps-menu-aqui { flex: none; font-size: 0.8rem; font-weight: 700; color: var(--app-letra); }
 @media (max-width: 640px) {
   .app { --barra-alto: 3.5rem; }
@@ -285,9 +285,8 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 
 .brand { font-weight: 800; letter-spacing: -0.03em; }
 .brand-mark {
-  border: 0; border-radius: 0.7rem; color: #fff;
-  background: linear-gradient(160deg, var(--primary-2), var(--primary));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 14px -6px color-mix(in srgb, var(--primary) 80%, transparent);
+  border: 0; border-radius: 0.7rem;
+  box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.08), 0 6px 14px -8px rgba(27, 35, 80, 0.4);
 }
 .topbar .church-chip {
   border: 0; background: color-mix(in srgb, var(--app-tinta) 14%, transparent);
@@ -325,7 +324,7 @@ main.content { animation: entrar 380ms var(--suave) both; }
 .cg-hub .cg-titulo { font-size: clamp(2rem, 8vw, 2.6rem); }
 .cg-hub > .muted { margin: 0 0 1.1rem; font-size: 1rem; max-width: 30rem; }
 .cg-apps .cg-app {
-  --t: var(--primary); --t2: var(--primary-2);
+  --t: var(--primary);
   position: relative; overflow: hidden; isolation: isolate;
   min-height: 6.2rem; padding: 1.05rem 1rem 1.05rem 1.05rem; gap: 1rem;
   border: 1px solid var(--glass-edge); border-radius: 26px;
@@ -336,9 +335,9 @@ main.content { animation: entrar 380ms var(--suave) both; }
   animation-delay: calc(var(--i, 0) * 70ms + 60ms);
   transition: transform 460ms var(--resorte), box-shadow 240ms ease;
 }
-.cg-apps .cg-app[data-app='adora'] { --t: var(--t-adora); --t2: var(--t-adora-2); }
-.cg-apps .cg-app[data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); }
-.cg-apps .cg-app[data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); }
+.cg-apps .cg-app[data-app='adora'] { --t: var(--t-adora); }
+.cg-apps .cg-app[data-app='congrega'] { --t: var(--t-congrega); }
+.cg-apps .cg-app[data-app='asistencia'] { --t: var(--t-asis); }
 /* Luz del color de la app que entra por la izquierda del vidrio */
 .cg-apps .cg-app::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -346,11 +345,9 @@ main.content { animation: entrar 380ms var(--suave) both; }
 }
 .cg-apps .cg-app-icono {
   width: 3.6rem; height: 3.6rem; border-radius: 1.05rem; color: #fff;
-  background: linear-gradient(155deg, var(--t2), var(--t));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.08), 0 10px 22px -10px var(--t);
+  box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.06), 0 10px 22px -10px var(--t);
   transition: transform 460ms var(--resorte);
 }
-.cg-apps .cg-app-icono .icon { stroke-width: 2.1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15)); }
 .cg-apps .cg-app .cg-nombre { font-size: 1.22rem; font-weight: 750; letter-spacing: -0.02em; }
 .cg-apps .cg-app .cg-meta { font-size: 0.92rem; line-height: 1.35; color: var(--muted); }
 .cg-app-flecha { flex: none; color: color-mix(in srgb, var(--muted) 70%, transparent); transition: transform 460ms var(--resorte); }
@@ -361,10 +358,10 @@ main.content { animation: entrar 380ms var(--suave) both; }
   .cg-apps .cg-app:not(:disabled):hover .cg-app-flecha { transform: translateX(3px); }
 }
 .cg-apps .cg-app:disabled { opacity: 1; }
-.cg-apps .cg-app:disabled .cg-app-icono { background: linear-gradient(155deg, #c3c8d6, #a4abbe); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.cg-apps .cg-app:disabled .cg-app-icono { box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.06); }
+.cg-apps .cg-app:disabled .logo-app { filter: grayscale(1); opacity: 0.55; }
 .cg-apps .cg-app:disabled::before, .cg-apps .cg-app:disabled .cg-app-flecha { display: none; }
 .cg-apps .cg-app:disabled .cg-nombre { color: var(--muted); }
-:root[data-theme='oscuro'] .cg-apps .cg-app:disabled .cg-app-icono { background: linear-gradient(155deg, #4a5270, #353c56); }
 
 /* ── Sin desenfoque cuando el teléfono no puede o la persona pide menos transparencia ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -669,8 +666,7 @@ input[type='range'] { accent-color: var(--primary); }
 /* ── Asistencia: bienvenida para quien aún no es del equipo ─────────────── */
 .asis-bienvenida-icono {
   width: 3.6rem; height: 3.6rem; border-radius: 1.05rem; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(155deg, var(--t-asis-2), var(--t-asis));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -10px var(--t-asis);
+  box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.06), 0 10px 22px -10px var(--t-asis);
 }
 .asis-bienvenida h1 { margin: 0.2rem 0 0; }
 .asis-pasos { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.55rem; line-height: 1.45; }
@@ -742,3 +738,7 @@ input[type='range'] { accent-color: var(--primary); }
 
 /* En vivo (Presentar): rojo con letra blanca, también sobre el fondo negro. */
 .present .btn.en-vivo-btn { background: #c62828; border-color: #c62828; color: #fff; box-shadow: none; }
+
+/* Cuadro blanco de los logos (LogoApp.jsx): igual en claro y oscuro, porque las piezas van sobre blanco */
+.logo-cuadro.logo-cuadro { background: #fff; }
+.logo-app { display: block; flex: none; }

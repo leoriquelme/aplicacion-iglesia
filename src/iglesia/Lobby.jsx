@@ -7,6 +7,7 @@ import { db } from '../lib/firebase.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { conCuenta, useStore } from '../lib/store.jsx';
 import Icon from '../components/Icon.jsx';
+import LogoApp from '../components/LogoApp.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
@@ -68,7 +69,7 @@ export default function Lobby() {
         const bloqueada = sinIglesia;
         return (
           <button key={a.id} type="button" className="card cg-app" data-app={a.id} style={{ '--i': i }} disabled={bloqueada} onClick={() => { elegirApp(a.id); navigate(a.ruta); }}>
-            <span className="cg-app-icono"><Icon name={a.icon} size="1.6em" /></span>
+            <span className="cg-app-icono logo-cuadro"><LogoApp id={a.id} /></span>
             <span className="cg-quien"><span className="cg-nombre">{a.nombre}</span><span className="cg-meta">{sinIglesia ? `${avisoSinIglesia(profile)}.` : sinEquipo ? 'Conoce cómo funciona y ofrécete para ayudar.' : a.texto}</span></span>
             <Icon name="chevronRight" size="1.3em" className="cg-app-flecha" />
           </button>

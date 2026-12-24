@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><radialGradient id="a" gradientUnits="userSpaceOnUse" cx="512" cy="0" r="400"><stop stop-color="#c9f0dc"/><stop offset="1" stop-color="#c9f0dc" stop-opacity="0"/></radialGradient><radialGradient id="b" gradientUnits="userSpaceOnUse" cx="0" cy="512" r="360"><stop stop-color="#ffe3cf"/><stop offset="1" stop-color="#ffe3cf" stop-opacity="0"/></radialGradient><radialGradient id="c" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="430"><stop stop-color="#b9dcff"/><stop offset="1" stop-color="#b9dcff" stop-opacity="0"/></radialGradient></defs>
-  <path fill="#dccffb" d="M0 0h512v512H0z"/><path fill="url(#c)" d="M0 0h512v512H0z"/><path fill="url(#b)" d="M0 0h512v512H0z"/><path fill="url(#a)" d="M0 0h512v512H0z"/>
-  <path transform="translate(88 95) scale(14)" fill="none" stroke="#4a3fb0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 2v4M10 4h4M12 6l-6 5v10h12V11l-6-5ZM10 21v-5h4v5M3 21h18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path fill="#fff" d="M0 0h100v100H0z"/>
+  <g fill="none" stroke-width="19" stroke-linecap="round">
+    <path stroke="#2fbf8a" d="M50 42V77"/>
+    <path stroke="#ffb92e" d="M26 42H50"/>
+    <path stroke="#f4605f" d="M74 42H50"/>
+    <path stroke="#7a5cf0" d="M50 23.5V42"/>
+  </g>
 </svg>

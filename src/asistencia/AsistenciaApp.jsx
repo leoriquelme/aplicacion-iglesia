@@ -12,7 +12,7 @@ import EstacionInicio, { Turnos } from '../congrega/EstacionInicio.jsx';
 import Eventos, { RevisarAsistencia } from '../congrega/Asistencia.jsx';
 import { AvisosEstacion, estacion } from '../congrega/estacion.jsx';
 import { useState } from 'react';
-import Icon from '../components/Icon.jsx';
+import LogoApp from '../components/LogoApp.jsx';
 import '../congrega/congrega.css';
 
 export default function AsistenciaApp() {
@@ -64,7 +64,7 @@ function Bienvenida() {
     <div className="cg page">
       <div className="cg-stack asis-bienvenida">
         <section className="card cg-stack">
-          <span className="asis-bienvenida-icono"><Icon name="hand" size="1.8em" /></span>
+          <span className="asis-bienvenida-icono logo-cuadro"><LogoApp id="asistencia" /></span>
           <h1>Asistencia</h1>
           <p>Con esta app un pequeño equipo marca, desde el celular, quiénes llegaron a cada servicio. Así los pastores saben a quién extrañar y a quién dar la bienvenida.</p>
         </section>

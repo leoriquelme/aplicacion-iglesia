@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { APPS, elegirApp } from '../congrega/apps.js';
 import { useAuth } from '../lib/cloud.jsx';
-import Icon from './Icon.jsx';
+import LogoApp from './LogoApp.jsx';
 
 /** Por qué una app está cerrada: tiene iglesia pero la cerró, o todavía no es parte de ninguna. */
 export const avisoSinIglesia = (profile) => (Object.keys(profile?.churches || {}).length ? 'Entra a tu iglesia para usarla' : 'Primero únete a una iglesia');
@@ -36,17 +36,17 @@ export default function BarraApps({ actual, conIglesia }) {
     <>
       <nav className="apps-botones" aria-label="Apps">
         {APPS.map((a) => (a.iglesia && !conIglesia ? (
-          <span key={a.id} className="app-boton bloqueada" title={SIN_IGLESIA}><Icon name={a.icon} size="1.2em" /> {a.nombre}</span>
+          <span key={a.id} className="app-boton bloqueada" title={SIN_IGLESIA}><LogoApp id={a.id} size="1.35em" uno /> {a.nombre}</span>
         ) : (
           <Link key={a.id} to={a.ruta} className="app-boton" aria-current={a.id === actual ? 'true' : undefined} onClick={() => elegir(a.id)}>
-            <Icon name={a.icon} size="1.2em" /> {a.nombre}
+            <LogoApp id={a.id} size="1.35em" uno /> {a.nombre}
           </Link>
         )))}
       </nav>
 
       <div className="apps-menu" ref={ref}>
         <button type="button" ref={boton} className="apps-menu-boton" aria-expanded={abierto} aria-controls="apps-menu-panel" onClick={() => setAbierto((v) => !v)}>
-          {app && <Icon name={app.icon} size="1.2em" />}
+          {app && <LogoApp id={app.id} size="1.35em" uno />}
           <span>{app ? app.nombre : 'Elegir app'}</span>
           <span className="apps-menu-flecha" aria-hidden="true">▾</span>
         </button>
@@ -56,7 +56,7 @@ export default function BarraApps({ actual, conIglesia }) {
               const bloqueada = a.iglesia && !conIglesia;
               const fila = (
                 <>
-                  <span className="apps-menu-icono"><Icon name={a.icon} size="1.3em" /></span>
+                  <span className="apps-menu-icono logo-cuadro"><LogoApp id={a.id} /></span>
                   <span className="grow"><strong>{a.nombre}</strong>{bloqueada && <span className="muted">{SIN_IGLESIA}</span>}</span>
                   {a.id === actual && <span className="apps-menu-aqui">Estás aquí</span>}
                 </>
@@ -66,7 +66,7 @@ export default function BarraApps({ actual, conIglesia }) {
                 : <Link key={a.id} to={a.ruta} data-app={a.id} className="apps-menu-fila" aria-current={a.id === actual ? 'true' : undefined} onClick={() => elegir(a.id)}>{fila}</Link>;
             })}
             <Link to="/iglesia" data-app="iglesia" className="apps-menu-fila" aria-current={actual === 'iglesia' ? 'true' : undefined} onClick={() => setAbierto(false)}>
-              <span className="apps-menu-icono"><Icon name="church" size="1.3em" /></span>
+              <span className="apps-menu-icono logo-cuadro"><LogoApp id="iglesia" /></span>
               <span className="grow"><strong>Inicio de la iglesia</strong></span>
               {actual === 'iglesia' && <span className="apps-menu-aqui">Estás aquí</span>}
             </Link>

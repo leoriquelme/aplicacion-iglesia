@@ -1,8 +1,8 @@
 /* Portada (sin haber entrado). */
 .portada { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem) 4rem; overflow-x: clip; }
-.portada [data-app='adora'] { --t: var(--t-adora); --t2: var(--t-adora-2); --fuerte: var(--durazno-fg); }
-.portada [data-app='congrega'] { --t: var(--t-congrega); --t2: var(--t-congrega-2); --fuerte: var(--menta-fg); }
-.portada [data-app='asistencia'] { --t: var(--t-asis); --t2: var(--t-asis-2); --fuerte: var(--rojo-fg); }
+.portada [data-app='adora'] { --t: var(--t-adora); --fuerte: var(--durazno-fg); }
+.portada [data-app='congrega'] { --t: var(--t-congrega); --fuerte: var(--menta-fg); }
+.portada [data-app='asistencia'] { --t: var(--t-asis); --fuerte: var(--rojo-fg); }
 
 .portada-barra { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0; }
 .portada-barra .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 1.2rem; color: var(--text); }
@@ -23,14 +23,12 @@
 .portada-iconos button { display: flex; align-items: center; gap: 1.5rem; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); cursor: pointer; border-radius: 2rem; }
 .portada-icono {
   flex: none; display: grid; place-items: center; width: 8.2rem; aspect-ratio: 1; border-radius: 27%; color: #fff;
-  background: linear-gradient(155deg, var(--t2), var(--t));
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.08), 0 22px 40px -18px var(--t);
+  box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.05), 0 22px 40px -18px var(--t);
   transition: transform 460ms var(--resorte);
   animation: subir 620ms var(--suave) both; /* un solo momento al abrir: llegan uno tras otro */
 }
 .portada-iconos button:nth-child(2) .portada-icono { animation-delay: 110ms; }
 .portada-iconos button:nth-child(3) .portada-icono { animation-delay: 220ms; }
-.portada-icono .icon { stroke-width: 1.9; }
 .portada-nombre strong { display: block; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
 .portada-nombre span { color: var(--muted); font-size: 1.08rem; }
 @media (hover: hover) { .portada-iconos button:hover .portada-icono { transform: scale(1.04); } }

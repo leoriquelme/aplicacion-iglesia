@@ -10,13 +10,13 @@ import { degradeDe, iniciales } from '../lib/participacion.js';
 import { GoogleG } from '../pages/Bienvenida.jsx';
 import SongView from '../components/SongView.jsx';
 import TransposeControls from '../components/TransposeControls.jsx';
-import Icon from '../components/Icon.jsx';
+import LogoApp from '../components/LogoApp.jsx';
 import './portada.css';
 
 const APPS = [
-  { id: 'adora', nombre: 'Adora', icon: 'music', texto: 'Canciones y servicios' },
-  { id: 'congrega', nombre: 'Mi iglesia', icon: 'users', texto: 'Hermanos y familias' },
-  { id: 'asistencia', nombre: 'Asistencia', icon: 'hand', texto: 'Quién vino cada domingo' },
+  { id: 'adora', nombre: 'Adora', texto: 'Canciones y servicios' },
+  { id: 'congrega', nombre: 'Mi iglesia', texto: 'Hermanos y familias' },
+  { id: 'asistencia', nombre: 'Asistencia', texto: 'Quién vino cada domingo' },
 ];
 
 const irA = (id) => {
@@ -49,7 +49,7 @@ export default function Portada() {
   return (
     <div className="portada">
       <header className="portada-barra">
-        <span className="brand"><span className="brand-mark" aria-hidden="true"><Icon name="church" size="1.15em" /></span>{APP_NOMBRE}<span className="beta-pill">{APP_ETAPA}</span></span>
+        <span className="brand"><span className="brand-mark logo-cuadro" aria-hidden="true"><LogoApp id="iglesia" /></span>{APP_NOMBRE}<span className="beta-pill">{APP_ETAPA}</span></span>
         <Link className="btn small" to="/entrar">Entrar</Link>
       </header>
 
@@ -63,7 +63,7 @@ export default function Portada() {
           <nav className="portada-iconos" aria-label="Las tres apps">
             {APPS.map((a) => (
               <button key={a.id} type="button" data-app={a.id} onClick={() => irA(a.id)}>
-                <span className="portada-icono"><Icon name={a.icon} size="50%" /></span>
+                <span className="portada-icono logo-cuadro"><LogoApp id={a.id} /></span>
                 <span className="portada-nombre"><strong>{a.nombre}</strong><span>{a.texto}</span></span>
               </button>
             ))}
