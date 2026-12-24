@@ -1,0 +1,135 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Estilo "Luz": va después de diseno.css y solo dentro de una app abierta (.app).
+   - El color de la app baña toda la pantalla como luz; la barra de arriba sigue sólida, del color de la app (diseno.css).
+   - Títulos grandes sobre la luz, sin caja. Tarjetas translúcidas con canto blanco.
+   - Las listas largas van juntas en una sola hoja blanca con líneas finas.
+   - Botones, íconos y enlaces toman el color de la app (antes azules en todas).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Luces de cada app: --luz-1 arriba, --luz-2 a la izquierda, --luz-3 abajo. */
+[data-app='adora'] { --luz-1: #b9c3f7; --luz-2: #f7c9c4; --luz-3: #f6cf86; }
+[data-app='congrega'] { --luz-1: #b9e0f0; --luz-2: #f3e7bd; --luz-3: #b2e3ca; }
+[data-app='asistencia'] { --luz-1: #f7c0cf; --luz-2: #ddd0f7; --luz-3: #f9c9b4; }
+[data-app='iglesia'] { --luz-1: #c3bffa; --luz-2: #f5cbe1; --luz-3: #c2dafb; }
+
+:root:not([data-theme='oscuro']) .app {
+  --text: #17181f; --muted: #5a5d6b;
+  --primary: var(--app-letra); --primary-2: var(--app-letra);
+  --primary-soft: color-mix(in srgb, var(--app) 14%, transparent);
+  --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5));
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-line: rgba(23, 24, 31, 0.06);
+  --glass-shadow: 0 14px 34px -22px rgba(40, 36, 80, 0.4);
+  --glass-shadow-up: 0 20px 44px -20px rgba(40, 36, 80, 0.45);
+  --radius: 26px;
+  color: var(--text);
+}
+:root[data-theme='oscuro'] .app {
+  --primary: var(--app-letra); --primary-2: var(--app-letra);
+  --primary-soft: color-mix(in srgb, var(--app-letra) 16%, transparent);
+  --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
+}
+
+/* ── Fondo ─────────────────────────────────────────────────────────────── */
+:root:not([data-theme='oscuro']) .app::before {
+  background:
+    radial-gradient(75% 38% at 62% 10%, var(--luz-1), transparent),
+    radial-gradient(70% 34% at 0% 42%, var(--luz-2), transparent),
+    radial-gradient(85% 42% at 8% 78%, var(--luz-3), transparent),
+    #f8f8fb;
+}
+:root[data-theme='oscuro'] .app::before {
+  background:
+    radial-gradient(80% 40% at 62% 6%, color-mix(in srgb, var(--luz-1) 30%, transparent), transparent),
+    radial-gradient(85% 42% at 0% 80%, color-mix(in srgb, var(--luz-3) 20%, transparent), transparent),
+    var(--bg);
+}
+.app:has(.lobby-iglesia)::after { display: none; }
+
+/* ── Títulos ───────────────────────────────────────────────────────────── */
+.saludo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; margin: 0.2rem 0.2rem 0.5rem; color: var(--muted); }
+.saludo strong { font-weight: 600; color: var(--text); }
+.app .page h1 { font-size: clamp(2.1rem, 8.4vw, 2.7rem); }
+.app .page .bloque-titulo, .app .page .lobby-seccion {
+  margin: 1.7rem 0.2rem 0.7rem; font-size: 1.4rem; font-weight: 750; letter-spacing: -0.02em; text-transform: none; color: var(--text);
+}
+.app .song-count { color: inherit; }
+/* La iglesia, sin caja: su nombre es el título de la pantalla */
+.app .bloque-iglesia { background: none; border: 0; box-shadow: none; padding: 0 0.2rem; margin-bottom: 0; flex-direction: row-reverse; justify-content: space-between; }
+.app .page .bloque-iglesia h1 { overflow-wrap: anywhere; }
+
+/* ── Botones e íconos con el color de la app ───────────────────────────── */
+.app .btn.primary {
+  color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2));
+  box-shadow: 0 10px 22px -12px var(--app);
+}
+.app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.85); box-shadow: 0 2px 8px -4px rgba(40, 36, 80, 0.3); }
+:root[data-theme='oscuro'] .app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.1); }
+.app :is(.bloque-icono, .logo-tarjeta, .bloque-musica-icono):not(img) {
+  color: var(--app-tinta); background: linear-gradient(150deg, var(--app-2), var(--app)); border-radius: 50%;
+  box-shadow: 0 8px 18px -10px var(--app);
+}
+.app .uso-barra > span { background: linear-gradient(90deg, var(--app), var(--app-2)); }
+
+/* ── Barra de abajo ────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .app .tabs { border-radius: 999px; padding: 0.3rem; box-shadow: 0 0 0 0.5px rgba(23, 24, 31, 0.14), 0 16px 34px -16px rgba(40, 36, 80, 0.45); }
+  .app .tab { border-radius: 999px; color: var(--text); font-weight: 600; }
+  .app .tab.active { color: var(--app-letra); background: rgba(23, 24, 31, 0.08); }
+  :root[data-theme='oscuro'] .app .tab.active { background: rgba(255, 255, 255, 0.12); }
+}
+
+/* ── Canciones: una sola hoja, con tapa y tono ─────────────────────────── */
+.app .song-blocks { gap: 0; margin-top: 0.7rem; border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--glass-shadow); }
+.app .song-block { gap: 0.85rem; min-height: 4.6rem; padding: 0.65rem 0.95rem; background: none; border: 0; border-radius: 0; box-shadow: none; position: relative; }
+.app .song-blocks li + li .song-block::before { content: ''; position: absolute; top: 0; right: 0; left: 4.8rem; border-top: 1px solid var(--border); }
+.app .song-block:active { background: var(--primary-soft); }
+.app .song-block-text strong { font-size: 1.05rem; font-weight: 650; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tapa {
+  position: relative; flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem; overflow: hidden;
+  color: #fff; font-size: 1.4rem; background: linear-gradient(150deg, var(--t1), var(--t2));
+}
+/* La carátula se muestra entera, sin nada encima y con esquinas apenas redondeadas: así lo pide Spotify */
+.tapa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.tapa.con-caratula { background: none; border-radius: 4px; }
+.tapa.con-caratula img { opacity: 1; }
+.tapa-grande { width: 100%; height: auto; aspect-ratio: 1; border-radius: 1.2rem; font-size: 3.4rem; box-shadow: var(--glass-shadow); }
+.tapa-grande.con-caratula { border-radius: 8px; }
+.tapa[data-tono='0'] { --t1: #f2b04a; --t2: #c8552f; }
+.tapa[data-tono='1'] { --t1: #7d8df0; --t2: #4a3fb0; }
+.tapa[data-tono='2'] { --t1: #5cc0a4; --t2: #1c6f78; }
+.tapa[data-tono='3'] { --t1: #ee8aa6; --t2: #a83a78; }
+.tapa[data-tono='4'] { --t1: #6db7e8; --t2: #2b62a8; }
+.tapa[data-tono='5'] { --t1: #b78be6; --t2: #6b3f9e; }
+.app .song-block .key-pill { min-width: 2.5rem; padding: 0.45rem 0.6rem; border-radius: 0.8rem; text-align: center; font-size: 0.95rem; color: var(--text); background: rgba(23, 24, 31, 0.06); }
+:root[data-theme='oscuro'] .app .song-block .key-pill { background: rgba(255, 255, 255, 0.1); }
+
+/* ── Tarjetas ──────────────────────────────────────────────────────────── */
+.app .card { border-width: 1.5px; }
+.app .bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--app) 45%, transparent); }
+.app .cg-apps .cg-app { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Textos violeta del lobby: legibles en modo oscuro */
+:root[data-theme='oscuro'] .app :is(.lobby-opciones-boton, .lobby-perfil, .lobby-etiquetas .cg-chip) { color: var(--app-letra); }
+
+/* Presentar, en la barra de la canción: igual que los demás botones principales */
+.app .barra-btn.barra-presentar { color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2)); }
+
+/* ── Canciones del próximo servicio (Inicio): fila que se desliza de lado ─ */
+.carrusel-evento { margin: -0.5rem 0.2rem 0.6rem; }
+.carrusel-fila {
+  list-style: none; display: flex; gap: 0.9rem; margin: 0 -1rem; padding: 0.2rem 1rem 0.8rem;
+  overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 1rem; scrollbar-width: none;
+}
+.carrusel-fila::-webkit-scrollbar { display: none; }
+.carrusel-fila > li { flex: 0 0 9.6rem; scroll-snap-align: start; }
+.carrusel-cancion { display: grid; gap: 0.15rem; color: var(--text); }
+.carrusel-cancion:hover { text-decoration: none; }
+.carrusel-pie { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; margin-top: 0.5rem; }
+.carrusel-pie strong { font-weight: 650; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.app .carrusel-pie .key-pill { flex: none; border-radius: 0.6rem; padding: 0.1rem 0.5rem; color: var(--text); background: rgba(255, 255, 255, 0.75); }
+:root[data-theme='oscuro'] .app .carrusel-pie .key-pill { background: rgba(255, 255, 255, 0.12); }
+.carrusel-cancion > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.credito-spotify { margin: 0.6rem 0.2rem; }
+.multimedia-caratula { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }

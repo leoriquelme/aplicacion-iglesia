@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { conCuenta, useStore } from '../lib/store.jsx';
 import Icon from '../components/Icon.jsx';
 import LogoApp from '../components/LogoApp.jsx';
+import Saludo from '../components/Saludo.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
@@ -94,6 +95,7 @@ export default function Lobby() {
 
   return (
     <div className="page cg cg-stack cg-hub lobby">
+      <Saludo nombre={me?.name} />
       <section className="card lobby-iglesia">
         <div className="lobby-iglesia-fila">
           <IglesiaLogo className="logo-tarjeta" />

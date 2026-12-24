@@ -5,17 +5,19 @@ import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
 import Avatares from '../components/Avatares.jsx';
 import Icon from '../components/Icon.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
+import Saludo from '../components/Saludo.jsx';
 import IglesiaLogo from '../components/IglesiaLogo.jsx';
 import { TuPropuesta } from '../components/Participacion.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import Consejos from '../components/Consejos.jsx';
 import { AvisosEstacion } from '../congrega/estacion.jsx';
+import CancionesDelCulto from '../components/CancionesDelCulto.jsx';
 import MusicaCard from '../components/MusicaCard.jsx';
 
 const MAX_EVENTOS = 4;
 
 export default function Inicio() {
-  const { events, songs, mode, church, people = [], participations = [], propuestas = [], me, joinEvent, rechazarPropuesta, can, isTest } = useStore();
+  const { events, songs, settings, mode, church, people = [], participations = [], propuestas = [], me, joinEvent, rechazarPropuesta, can, isTest } = useStore();
   const today = todayISO();
   const upcoming = sortEvents(events.filter((e) => e.date >= today)).slice(0, MAX_EVENTOS);
   const misPropuestas = propuestas
@@ -26,6 +28,7 @@ export default function Inicio() {
 
   return (
     <div className="page inicio">
+      <Saludo nombre={me?.name} />
       {/* Bloque 1: la iglesia */}
       <section className="card bloque-iglesia">
         <IglesiaLogo />
@@ -85,6 +88,8 @@ export default function Inicio() {
           })}
         </div>
       )}
+
+      <CancionesDelCulto events={events} songs={songs} notation={settings?.notation} />
 
       <Cumpleanos />
 
