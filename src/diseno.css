@@ -742,3 +742,16 @@ input[type='range'] { accent-color: var(--primary); }
 /* Cuadro blanco de los logos (LogoApp.jsx): igual en claro y oscuro, porque las piezas van sobre blanco */
 .logo-cuadro.logo-cuadro { background: #fff; }
 .logo-app { display: block; flex: none; }
+
+/* Editar evento: buscar canción (con el color de la app) y las otras partes del servicio (blanco) van en bloques distintos. */
+.agregar-cancion.agregar-cancion {
+  background: color-mix(in srgb, var(--app) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--app) 45%, transparent);
+}
+.agregar-cancion h2 { display: flex; align-items: center; gap: 0.6rem; }
+.agregar-icono {
+  flex: none; width: 2.2rem; height: 2.2rem; border-radius: 0.75rem; display: grid; place-items: center;
+  background: var(--app); color: var(--app-tinta);
+}
+.agregar-cancion input[type='search'] { width: 100%; background: var(--surface); }
+.agregar-cancion .muted { color: color-mix(in srgb, var(--text) 75%, transparent); }

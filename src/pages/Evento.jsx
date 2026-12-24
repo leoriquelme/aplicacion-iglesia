@@ -335,11 +335,9 @@ export default function Evento() {
       )}
       </section>
 
-      <div className="card">
-        <label>
-          Agregar canción
-          <input type="search" placeholder="Buscar por título o autor…" value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
+      <section className="card agregar-cancion">
+        <h2 id="agregar-cancion"><span className="agregar-icono"><Icon name="music" /></span>Agregar canción</h2>
+        <input type="search" aria-labelledby="agregar-cancion" placeholder="Buscar por título o autor…" value={q} onChange={(e) => setQ(e.target.value)} />
         {results.length > 0 && (
           <ul className="picker">
             {results.map((s) => (
@@ -359,8 +357,10 @@ export default function Evento() {
           </ul>
         )}
         {query && results.length === 0 && <p className="muted">No se encontraron canciones.</p>}
+      </section>
 
-        <div className="field-label" style={{ marginTop: '0.6rem' }}>Agregar parte del servicio</div>
+      <section className="card agregar-parte">
+        <h2>Agregar otra parte del servicio</h2>
         <div className="row gap wrap partes">
           {PARTES.map((p) => (
             <button key={p} className="btn small" onClick={() => addParte(p)}>+ {p}</button>
@@ -376,7 +376,7 @@ export default function Evento() {
           />
           <button className="btn small" disabled={!otra.trim()} onClick={() => addParte(otra)}>Agregar</button>
         </div>
-      </div>
+      </section>
 
       {!isNew && <Participacion event={event} />}
 
