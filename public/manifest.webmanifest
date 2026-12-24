@@ -30,5 +30,24 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tomar asistencia",
+      "url": "./#/asistencia",
+      "icons": [
+        { "src": "acceso-asistencia.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "acceso-asistencia.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+      ]
+    },
+    {
+      "name": "Canciones del servicio",
+      "short_name": "Canciones",
+      "url": "./#/proximas-canciones",
+      "icons": [
+        { "src": "acceso-canciones.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "acceso-canciones.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" }
+      ]
+    }
   ]
 }
