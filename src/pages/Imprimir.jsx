@@ -3,7 +3,7 @@ import { useStore } from '../lib/store.jsx';
 import { displayKey } from '../lib/chordpro.js';
 import { formatLong } from '../lib/dates.js';
 import { songKey } from '../lib/importar.js';
-import { eventLines } from '../lib/evento.js';
+import { eventLines, horario } from '../lib/evento.js';
 import { inscritosPorGrupo } from '../lib/participacion.js';
 import Icon from '../components/Icon.jsx';
 
@@ -14,6 +14,8 @@ export default function Imprimir() {
   const event = events.find((e) => e.id === id);
   if (!event) return <div className="page"><p>No se encontró el evento.</p><Link to="/eventos">← Eventos</Link></div>;
   const lines = eventLines(event, songs);
+  const { horas } = horario(event, lines);
+  const conHoras = horas.some(Boolean);
   const grupos = inscritosPorGrupo(participations, event.id).filter((g) => g.personas.length);
 
   return (
@@ -36,14 +38,14 @@ export default function Imprimir() {
           <h2>Orden del servicio</h2>
           {lines.length === 0 ? <p>—</p> : (
             <table className="hoja-tabla">
-              <thead><tr><th>#</th><th>Parte / Canción</th><th>Tono</th><th>Detalle</th></tr></thead>
+              <thead><tr><th>{conHoras ? 'Hora' : '#'}</th><th>Parte / Canción</th><th>Tono</th><th>Detalle</th></tr></thead>
               <tbody>
                 {lines.map(({ item, index, song }, n) => (
                   <tr key={index}>
-                    <td>{n + 1}</td>
+                    <td>{conHoras ? horas[n] : n + 1}</td>
                     <td>{song ? <strong>{song.title}</strong> : item.label}</td>
                     <td>{song && songKey(song) ? displayKey(songKey(song), item.transpose || 0, settings.notation) : ''}</td>
-                    <td>{song ? song.author || '' : item.detail || ''}</td>
+                    <td>{song ? [item.quien && `Dirige ${item.quien}`, song.author].filter(Boolean).join(' · ') : item.detail || ''}</td>
                   </tr>
                 ))}
               </tbody>

@@ -3,16 +3,20 @@ import { MAX_FUTUROS, cabeOtroFuturo, esFuturo, sePuedeEditar } from '../lib/lim
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { displayKey, normalize } from '../lib/chordpro.js';
-import { formatLong, todayISO } from '../lib/dates.js';
+import { fechaCorta, formatLong, todayISO } from '../lib/dates.js';
 import { songKey } from '../lib/importar.js';
 import { borrarEventoNuevo, guardarEventoNuevo, leerEventoNuevo } from '../lib/eventoNuevo.js';
-import { PARTES, eventLines } from '../lib/evento.js';
+import {
+  PARTES, copiarPrograma, eventLines, horario, limpiarMinutos, minutosSugeridos, servicioAnterior,
+} from '../lib/evento.js';
+import { songUsage } from '../lib/stats.js';
 import { descargarRecordatorio } from '../lib/recordatorio.js';
 
 // Botón "Recordarme" (archivo de calendario). Escondido por ahora; poner true para volver a mostrarlo.
 const MOSTRAR_RECORDATORIO = false;
 import TransposeControls from '../components/TransposeControls.jsx';
 import ArrangementEditor from '../components/ArrangementEditor.jsx';
+import Programa from '../components/Programa.jsx';
 import Participacion from '../components/Participacion.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
@@ -23,7 +27,7 @@ import { esLinkSpotify } from '../lib/spotify.js';
 export default function Evento() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { events, songs, settings, saveEvent, deleteEvent, can, mode, church } = useStore();
+  const { events, songs, settings, saveEvent, deleteEvent, can, church, participations = [] } = useStore();
   const [q, setQ] = useState('');
   const [openOrder, setOpenOrder] = useState(null);
   const [abierta, setAbierta] = useState(null);
@@ -63,6 +67,7 @@ export default function Evento() {
   }
 
   const lines = eventLines(event, songs);
+  const { horas, fin } = horario(event, lines);
   const hasSongs = lines.some((l) => l.song);
   const when = `${formatLong(event.date)}${event.time ? ` · ${event.time}` : ''}`;
 
@@ -113,28 +118,9 @@ export default function Evento() {
         )}
         {event.notes && <p className="card">{event.notes}</p>}
         <section className="card orden-culto">
-        <h2>Orden del servicio</h2>
+        <h2>Orden del servicio {fin && <span className="programa-fin">termina {fin}</span>}</h2>
         {lines.length === 0 && <p className="muted">Vacío.</p>}
-        <ol className="setlist">
-          {lines.map(({ item, index, song }, n) => (
-            <li key={index} className={`setlist-item ${song ? '' : 'parte'}`}>
-              <span className="setlist-num">{n + 1}</span>
-              {song ? (
-                <>
-                  <Link className="grow" to={`/canciones/${song.id}?t=${item.transpose || 0}&ev=${event.id}`}>
-                    <strong>{song.title}</strong>
-                  </Link>
-                  {songKey(song) && <span className="key-pill">{displayKey(songKey(song), item.transpose || 0, settings.notation)}</span>}
-                </>
-              ) : (
-                <span className="grow">
-                  <strong>{item.label}</strong>
-                  {item.detail && <span className="muted"> · {item.detail}</span>}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+        <Programa event={event} lines={lines} />
         </section>
         <Participacion event={event} />
       </div>
@@ -202,6 +188,22 @@ export default function Evento() {
     ? songs.filter((s) => normalize(s.title).includes(query) || normalize(s.author).includes(query)).slice(0, 8)
     : [];
 
+  const usos = query ? new Map(songUsage(results, events).map((u) => [u.song.id, u.lastUsed])) : null;
+
+  // Partir del servicio anterior, para no armar todas las semanas lo mismo.
+  const anterior = event.items.length ? null : servicioAnterior(event, events);
+  const faltanMinutos = lines.some((l) => !l.item.min);
+  const sugerirMinutos = () => setItems(event.items.map((i) => (i.min ? i : { ...i, min: minutosSugeridos(i) })));
+  const inscritos = [...new Set(participations.filter((p) => p.eventId === event.id).map((p) => p.name))];
+  const campoMinutos = (item, i, nombre) => (
+    <label className="campo-min">
+      <input
+        type="number" inputMode="numeric" min="1" value={item.min || ''} placeholder="–"
+        aria-label={`Minutos de ${nombre}`} onChange={(e) => setItem(i, { min: limpiarMinutos(e.target.value) })}
+      /> min
+    </label>
+  );
+
   const addParte = (label) => {
     const l = label.trim();
     if (!l) return;
@@ -257,9 +259,21 @@ export default function Evento() {
       </div>
 
       <section className="card orden-culto">
-      <h2>Orden del servicio</h2>
+      <h2>Orden del servicio {fin && <span className="programa-fin">termina {fin}</span>}</h2>
+      {anterior && (
+        <div className="partir-de">
+          <p className="muted small">Empieza con el programa del {fechaCorta(anterior.date).toLowerCase()} y cambia lo que quieras:</p>
+          <div className="row gap wrap">
+            <button className="btn small" onClick={() => setItems(copiarPrograma(anterior.items))}>Copiar con canciones</button>
+            <button className="btn small" onClick={() => setItems(copiarPrograma(anterior.items, { canciones: false }))}>Copiar sin canciones</button>
+          </div>
+        </div>
+      )}
+      {lines.length > 0 && faltanMinutos && event.time && (
+        <button className="btn small poner-minutos" onClick={sugerirMinutos}>Poner minutos sugeridos</button>
+      )}
       {lines.length === 0 ? (
-        <p className="muted">Vacío.</p>
+        !anterior && <p className="muted">Vacío.</p>
       ) : (
         <ol className={`setlist setlist-drag ${dragFrom !== null ? 'is-dragging' : ''}`} ref={listRef}>
           {lines.map(({ item, index: i, song: s }, n) => (
@@ -269,11 +283,14 @@ export default function Evento() {
               {...dragProps(n)}
             >
               <span className="grip" aria-hidden="true" title="Arrastra para mover">⠿</span>
-              <span className="setlist-num">{n + 1}</span>
+              <span className={`setlist-num ${horas[n] ? 'hora' : ''}`}>{horas[n] || n + 1}</span>
               {s ? (
                 <>
                 <div className="setlist-main">
                   <Link to={`/canciones/${s.id}?t=${item.transpose || 0}&ev=${id}`} onClick={() => { if (isNew) guardarEventoNuevo(draft); }}><strong>{s.title}</strong></Link>
+                  {abierta !== i && (item.min || item.quien) && (
+                    <span className="muted small">{[item.quien && `Dirige ${item.quien}`, item.min && `${item.min} min`].filter(Boolean).join(' · ')}</span>
+                  )}
                   {abierta === i && dragFrom === null && (
                     <div className="setlist-controls">
                       <TransposeControls
@@ -290,6 +307,11 @@ export default function Evento() {
                       >
                         Orden{item.order?.length ? ' ✓' : ''}
                       </button>
+                      <input
+                        className="campo-quien" list="inscritos-evento" value={item.quien || ''} placeholder="¿Quién la dirige?"
+                        aria-label={`Quién dirige ${s.title}`} onChange={(e) => setItem(i, { quien: e.target.value.slice(0, 60) })}
+                      />
+                      {campoMinutos(item, i, s.title)}
                     </div>
                   )}
                 </div>
@@ -298,7 +320,7 @@ export default function Evento() {
                   className={`key-pill key-toggle ${abierta === i ? 'abierta' : ''}`}
                   onClick={() => { const cerrar = abierta === i; setAbierta(cerrar ? null : i); if (cerrar) setOpenOrder(null); }}
                   aria-expanded={abierta === i}
-                  title="Cambiar tono u orden de secciones"
+                  title="Cambiar tono, orden, quién dirige y minutos"
                 >
                   {songKey(s) ? displayKey(songKey(s), item.transpose || 0, settings.notation) : 'Tono'}
                   {item.order?.length ? ' ✓' : ''} <span aria-hidden="true">{abierta === i ? '▴' : '▾'}</span>
@@ -312,6 +334,7 @@ export default function Evento() {
                     placeholder={item.label === 'Predicación' ? 'Ej. Juan Pérez · Juan 3:16' : item.label === 'Lectura bíblica' ? 'Ej. Salmo 23' : 'Detalle (opcional)'}
                     onChange={(e) => setItem(i, { detail: e.target.value.slice(0, 80) })}
                   />
+                  {campoMinutos(item, i, item.label)}
                 </div>
               )}
               <ConfirmX className="btn ghost small" label={`Quitar ${s ? s.title : item.label}`} onConfirm={() => { setItems(event.items.filter((_, k) => k !== i)); setOpenOrder(null); }} />
@@ -335,6 +358,7 @@ export default function Evento() {
           <li className={`setlist-end ${marca(lines.length)}`} />
         </ol>
       )}
+      <datalist id="inscritos-evento">{inscritos.map((x) => <option key={x} value={x} />)}</datalist>
       </section>
 
       <section className="card agregar-cancion">
@@ -351,7 +375,10 @@ export default function Evento() {
                     setQ('');
                   }}
                 >
-                  <span>+ {s.title} {s.author && <span className="muted">· {s.author}</span>}</span>
+                  <span>
+                    + {s.title} {s.author && <span className="muted">· {s.author}</span>}
+                    {usos.get(s.id) && <span className="muted small ultima-vez">Última vez: {fechaCorta(usos.get(s.id)).toLowerCase()}</span>}
+                  </span>
                   {songKey(s) && <span className="key-pill">{displayKey(songKey(s), 0, settings.notation)}</span>}
                 </button>
               </li>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import Icon from '../components/Icon.jsx';
 import { sortEvents, todayISO } from '../lib/dates.js';
-import EventCard from '../components/EventCard.jsx';
+import EventCard, { EventosEnLista } from '../components/EventCard.jsx';
 import { MAX_FUTUROS, MESES_PASADOS, pasadosVisibles } from '../lib/limitesEventos.js';
 
 export default function Eventos() {
@@ -30,9 +30,10 @@ export default function Eventos() {
       {upcoming.length === 0 ? (
         <p className="muted">No hay eventos próximos.</p>
       ) : (
-        <div className="grid">
-          {upcoming.map((e) => <EventCard key={e.id} event={e} songs={songs} />)}
-        </div>
+        <>
+          <EventCard event={upcoming[0]} songs={songs} />
+          <EventosEnLista events={upcoming.slice(1)} songs={songs} />
+        </>
       )}
 
       {past.length > 0 && (
@@ -41,9 +42,7 @@ export default function Eventos() {
             <Icon name="folder" /> {showPast ? '▾' : '▸'} Eventos pasados ({past.length})
           </button>
           {showPast && (
-            <div className="grid">
-              {past.map((e) => <EventCard key={e.id} event={e} songs={songs} showSongs={false} />)}
-            </div>
+            <EventosEnLista events={past} songs={songs} />
           )}
         </>
       )}
