@@ -41,6 +41,7 @@ const cargarAsistencia = () => import('./asistencia/AsistenciaApp.jsx');
 const cargarMusica = () => import('./pages/Musica.jsx');
 const cargarBuscar = () => import('./pages/Buscar.jsx');
 const cargarAfiche = () => import('./pages/Afiche.jsx');
+const cargarProximasCanciones = () => import('./pages/ProximasCanciones.jsx');
 const Congrega = lazy(cargarCongrega);
 const Lobby = lazy(cargarLobby);
 const Visitas = lazy(() => import('./iglesia/Visitas.jsx'));
@@ -51,6 +52,7 @@ const AsistenciaApp = lazy(cargarAsistencia);
 const Musica = lazy(cargarMusica);
 const Afiche = lazy(cargarAfiche);
 const Buscar = lazy(cargarBuscar);
+const ProximasCanciones = lazy(cargarProximasCanciones);
 const Cancion = lazy(cargarCancion);
 const EditarCancion = lazy(cargarEditarCancion);
 const Eventos = lazy(cargarEventos);
@@ -65,7 +67,7 @@ const Sugerencias = lazy(cargarSugerencias);
 const Imprimir = lazy(cargarImprimir);
 const Importar = lazy(cargarImportar);
 const MiPerfil = lazy(cargarMiPerfil);
-const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarMiPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche, cargarBuscar];
+const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarMiPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche, cargarBuscar, cargarProximasCanciones];
 
 /** Baja las demás páginas cuando el teléfono está libre, así después cambian al instante y sirven sin internet. */
 function usePrecargarPaginas() {
@@ -233,6 +235,7 @@ export default function App() {
           <Route path="/presentar/:tipo/:id" element={<Presentacion />} />
           <Route path="/imprimir/evento/:id" element={<Imprimir />} />
           <Route path="/imprimir/afiche/:tipo" element={<Afiche />} />
+          <Route path="/proximas-canciones" element={<ProximasCanciones />} />
           <Route path="/musica" element={<Musica />} />
           <Route path="/buscar" element={<Buscar />} />
           <Route path="/iglesia" element={<Lobby />} />

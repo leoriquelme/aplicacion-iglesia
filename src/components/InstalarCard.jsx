@@ -45,7 +45,10 @@ export default function InstalarCard({ bare = false }) {
     <Caja className={bare ? '' : 'card'}>
       {!bare && <h2><Icon name="phone" /> Instalar la app</h2>}
       {hecho ? (
-        <p>✓ Ya está instalada. Ábrela desde su ícono.</p>
+        <>
+          <p>✓ Ya está instalada. Ábrela desde su ícono.</p>
+          {donde === 'android' && <p className="muted small">Mantén apretado el ícono para entrar directo a <strong>Tomar asistencia</strong> o a las <strong>Canciones del servicio</strong>.</p>}
+        </>
       ) : (
         <>
           {!bare && <p className="muted small">Queda como un ícono en tu teléfono y abre sin internet.</p>}
