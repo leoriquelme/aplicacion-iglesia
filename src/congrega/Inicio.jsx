@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
+import Vienes from '../components/Vienes.jsx';
 import { todayISO } from '../lib/dates.js';
 import { RANGOS, TIPOS, activo, esMiembro, nombreDe, nombreTipo, useCongrega } from './datos.jsx';
 import { sugerencias, teExtranamos } from './sugerencias.js';
@@ -314,6 +315,7 @@ export default function Inicio() {
   return (
     <div className="cg-stack">
       <div className="page-head"><div><h1>Mi iglesia</h1><p className="muted">Personas y asistencia de la iglesia</p></div></div>
+      <Vienes />
       <div className="cg-accesos"><AccesoOracion /><AccesoAgenda /></div>
       <div className="datos-grid">
         <div className="card dato cg-dato-ver">{ver && ult && <VerQuienes titulo={`Asistencia ${corto(ult.date)}`} grupos={[{ label: ult.name || 'Evento', ps: vinieronA(ult.id) }]} onAbrir={setQuienes} />}<strong>{ult ? nUlt : '—'}</strong><span>{ult ? `Asistencia ${corto(ult.date)} · ${etiquetaTipo(tipoEvento(ult))}` : marca ? 'Sin asistencia registrada' : 'Asistencia (solo quienes la marcan)'}</span>

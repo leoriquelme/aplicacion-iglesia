@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
 import MusicaCard from '../components/MusicaCard.jsx';
+import Vienes from '../components/Vienes.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
@@ -23,6 +24,8 @@ export default function InicioHermano() {
   return (
     <div className="cg-stack inicio-hermano">
       <div className="page-head"><div><h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1><p className="muted">{church?.name}</p></div></div>
+
+      <Vienes />
 
       <MusicaCard />
 

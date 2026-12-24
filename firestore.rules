@@ -36,6 +36,7 @@ rules_version = '2';
 //   ← la marcan el Administrador, el Administrativo de asistencia y el equipo de estación (este, solo en su turno aprobado, cerca del día)
 // churches/{iglesia}/equipoEstacion/{uid} { estado: 'invitado' | 'aceptado', por, at } ← Encargados de asistencia (hasta 8; lo limita la app)
 // churches/{iglesia}/turnosEstacion/{evento__uid} { eventId, uid, nombre, date, estado: 'ofrecido' | 'aprobado', at, por }
+// churches/{iglesia}/confirmaciones/{evento__uid} { eventId, uid, date, va, adultos, ninos, at } ← "¿Vienes el domingo?"
 // churches/{iglesia}/registro/{id}     ← registro de cambios: lo escribe cada uno al cambiar algo; lo lee solo el Súper admin.
 //
 // Perfiles (members/{uid}): role = admin | director | colaborador | miembro (el de Adora), y
@@ -622,6 +623,24 @@ service cloud.firestore {
           && shortText(request.resource.data.get('telefono', ''), 30) && shortText(request.resource.data.get('email', ''), 120)
           && request.resource.data.at is int;
         allow delete: if (isMember(c) && uid == request.auth.uid) || isAdmin(c);
+      }
+
+      // "¿Vienes el domingo?": cada uno responde por sí mismo y dice cuántos adultos y niños trae.
+      // Quién va lo ven todos; quién avisó que no puede, solo los pastores y el equipo de asistencia (y uno mismo).
+      match /confirmaciones/{id} {
+        allow read: if (isMember(c) && (resource.data.va == true || resource.data.uid == request.auth.uid)) || isPastor(c) || canCheckin(c);
+        allow create, update: if vigente(c) && (isMember(c)
+          && request.resource.data.keys().hasOnly(['eventId', 'uid', 'date', 'va', 'adultos', 'ninos', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.eventId is string
+          && id == request.resource.data.eventId + '__' + request.auth.uid
+          && exists(/databases/$(database)/documents/churches/$(c)/events/$(request.resource.data.eventId))
+          && shortText(request.resource.data.date, 10) && request.resource.data.va is bool
+          && request.resource.data.adultos is int && request.resource.data.adultos >= 0 && request.resource.data.adultos <= 15
+          && request.resource.data.ninos is int && request.resource.data.ninos >= 0 && request.resource.data.ninos <= 15
+          && (request.resource.data.va || (request.resource.data.adultos == 0 && request.resource.data.ninos == 0))
+          && request.resource.data.at is int);
+        allow delete: if isAdmin(c) || (isMember(c) && resource.data.uid == request.auth.uid);
       }
 
       // Listas de personas (automáticas por filtros o elegidas a mano): solo Administrador y Pastor.

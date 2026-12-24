@@ -22,16 +22,16 @@ export default function Privacidad() {
         <ul>
           <li><strong>Tu cuenta:</strong> nombre, correo y, si los agregas, tu foto y fecha de nacimiento.</li>
           <li><strong>Tu ficha en la iglesia:</strong> lo que tú o tu iglesia anoten, como celular, dirección, familia y estado civil.</li>
-          <li><strong>Tu participación:</strong> a qué servicios asististe, en qué equipos sirves y los motivos de oración que compartas.</li>
+          <li><strong>Tu participación:</strong> a qué servicios asististe, si confirmaste que vas al próximo y con cuántos, en qué equipos sirves y los motivos de oración que compartas.</li>
           <li><strong>Notas pastorales y de salud:</strong> solo si los pastores de tu iglesia las escriben.</li>
         </ul>
 
         <h2>Quién lo ve</h2>
         <ul>
-          <li><strong>Los hermanos de tu iglesia</strong> ven tu nombre, foto, familia, equipos, grupo de edad y el día de tu cumpleaños y aniversario. Tu celular y tu correo, solo si decides aparecer en el directorio.</li>
+          <li><strong>Los hermanos de tu iglesia</strong> ven tu nombre, foto, familia, equipos, grupo de edad y el día de tu cumpleaños y aniversario. Tu celular y tu correo, solo si decides aparecer en el directorio. Si confirmas que vas a un servicio, ven que vas y con cuántos.</li>
           <li><strong>El Administrador y los Pastores</strong> ven tu ficha completa y tu asistencia.</li>
           <li><strong>El Dueño de la iglesia en la app y los Pastores</strong> son los únicos que ven las notas pastorales y de salud.</li>
-          <li><strong>El equipo de asistencia</strong> ve quién vino a cada servicio.</li>
+          <li><strong>El equipo de asistencia</strong> ve quién vino a cada servicio. También ve, igual que el Administrador y los Pastores, quién avisó que no puede ir.</li>
           <li>Las otras iglesias no ven tus datos.</li>
         </ul>
 

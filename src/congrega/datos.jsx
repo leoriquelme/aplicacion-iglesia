@@ -270,16 +270,19 @@ export function CongregaProvider({ children }) {
     const persona = people.find((p) => p.key === key);
     const raiz = ['churches', churchId];
     const memberRef = ref('members', key);
-    const [member, asistencias, participaciones, turnos] = await Promise.all([
+    const [member, asistencias, participaciones, turnos, confirmaciones] = await Promise.all([
       persona?.uid ? getDoc(memberRef) : Promise.resolve(null),
       getDocs(query(collection(db, ...raiz, 'asistencia'), where('personKey', '==', key))),
       getDocs(query(collection(db, ...raiz, 'participations'), where('personKey', '==', key))),
       persona?.uid ? getDocs(query(collection(db, ...raiz, 'turnosEstacion'), where('uid', '==', key))) : Promise.resolve({ docs: [] }),
+      // Si las reglas publicadas todavía no la conocen, no debe impedir eliminar a la persona.
+      persona?.uid ? getDocs(query(collection(db, ...raiz, 'confirmaciones'), where('uid', '==', key))).catch(() => ({ docs: [] })) : Promise.resolve({ docs: [] }),
     ]);
     const dependencias = [
       ...asistencias.docs.map((d) => d.ref),
       ...participaciones.docs.map((d) => d.ref),
       ...turnos.docs.map((d) => d.ref),
+      ...confirmaciones.docs.map((d) => d.ref),
     ];
     // Mantén la membresía hasta que se borren los registros dependientes: las reglas
     // validan cada operación contra el permiso actual del Administrador.

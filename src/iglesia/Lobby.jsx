@@ -14,6 +14,7 @@ import Avatares, { Avatar } from '../components/Avatares.jsx';
 import MisIglesias from '../components/MisIglesias.jsx';
 import InvitarCard from '../components/InvitarCard.jsx';
 import { CodigoAcceso } from '../components/Administracion.jsx';
+import Vienes from '../components/Vienes.jsx';
 import { ServicioSemanal } from '../components/ServicioSemanal.jsx';
 import { avisoSinIglesia } from '../components/BarraApps.jsx';
 import { useAuth } from '../lib/cloud.jsx';
@@ -132,6 +133,7 @@ export default function Lobby() {
         </div>}
       </section>
 
+      <Vienes breve />
       <AvisoRespaldo />
       <PasosLobby />
       <AvisosEstacion ofrecer />
