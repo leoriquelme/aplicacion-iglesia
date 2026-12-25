@@ -91,22 +91,24 @@
 /* ── Fondo: luz del vitral ─────────────────────────────────────────────── */
 html { background: var(--bg); }
 body { background: transparent; }
+/* En Safari del iPhone la página sigue por debajo de la barra de dirección, pero lo fijo termina antes.
+   Por eso las luces no llevan color de base (lo pone html) y se apagan antes del borde: así no se ve un corte. */
+:root { --fondo-se-apaga: linear-gradient(180deg, #000 60%, transparent 96%); }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: var(--fondo-se-apaga); mask-image: var(--fondo-se-apaga);
   background:
     radial-gradient(70% 42% at 0% 0%, rgba(90, 130, 255, 0.3), transparent 72%),
     radial-gradient(55% 36% at 100% 12%, rgba(247, 190, 80, 0.26), transparent 72%),
     radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
-    radial-gradient(55% 38% at 0% 72%, rgba(40, 200, 150, 0.14), transparent 72%),
-    var(--bg);
+    radial-gradient(55% 38% at 0% 72%, rgba(40, 200, 150, 0.14), transparent 72%);
 }
 :root[data-theme='oscuro'] body::before {
   background:
     radial-gradient(70% 42% at 0% 0%, rgba(70, 110, 255, 0.34), transparent 72%),
     radial-gradient(55% 36% at 100% 12%, rgba(240, 160, 48, 0.16), transparent 72%),
     radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
-    radial-gradient(55% 38% at 0% 72%, rgba(19, 165, 113, 0.14), transparent 72%),
-    var(--bg);
+    radial-gradient(55% 38% at 0% 72%, rgba(19, 165, 113, 0.14), transparent 72%);
 }
 .app { background: transparent; }
 
@@ -175,15 +177,14 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 .app { position: relative; }
 .app::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: var(--fondo-se-apaga); mask-image: var(--fondo-se-apaga);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--app) 9%, transparent), transparent 24rem),
-    radial-gradient(60% 24rem at 100% 0%, color-mix(in srgb, var(--app-2) 9%, transparent), transparent),
-    #f8f8fc;
+    radial-gradient(60% 24rem at 100% 0%, color-mix(in srgb, var(--app-2) 9%, transparent), transparent);
 }
 :root[data-theme='oscuro'] .app::before {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--app) 24%, transparent), transparent 24rem),
-    var(--bg);
+    linear-gradient(180deg, color-mix(in srgb, var(--app) 24%, transparent), transparent 24rem);
 }
 :root:not([data-theme='oscuro']) .app {
   --sombra: color-mix(in srgb, var(--app) 30%, rgba(40, 44, 90, 0.5));

@@ -32,18 +32,19 @@
 }
 
 /* ── Fondo ─────────────────────────────────────────────────────────────── */
+/* El color de base va en html, que sí llega hasta el borde de la pantalla; .app::before solo pone las luces. */
+:root:not([data-theme='oscuro']):has(.app) { background: #f8f8fb; }
+body:has(.app)::before { display: none; }
 :root:not([data-theme='oscuro']) .app::before {
   background:
     radial-gradient(75% 38% at 62% 10%, var(--luz-1), transparent),
     radial-gradient(70% 34% at 0% 42%, var(--luz-2), transparent),
-    radial-gradient(85% 42% at 8% 78%, var(--luz-3), transparent),
-    #f8f8fb;
+    radial-gradient(85% 42% at 8% 78%, var(--luz-3), transparent);
 }
 :root[data-theme='oscuro'] .app::before {
   background:
     radial-gradient(80% 40% at 62% 6%, color-mix(in srgb, var(--luz-1) 30%, transparent), transparent),
-    radial-gradient(85% 42% at 0% 80%, color-mix(in srgb, var(--luz-3) 20%, transparent), transparent),
-    var(--bg);
+    radial-gradient(85% 42% at 0% 80%, color-mix(in srgb, var(--luz-3) 20%, transparent), transparent);
 }
 .app:has(.lobby-iglesia)::after { display: none; }
 
