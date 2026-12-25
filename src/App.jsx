@@ -10,6 +10,7 @@ import { SERVICIO_POR_DEFECTO, servicioPorCrear } from './lib/servicio.js';
 import { useStore } from './lib/store.jsx';
 import Icon from './components/Icon.jsx';
 import { enVivoActivo } from './lib/envivo.js';
+import BotonBuscar from './components/BotonBuscar.jsx';
 import BarraApps from './components/BarraApps.jsx';
 import IglesiaLogo from './components/IglesiaLogo.jsx';
 import { useEquipoEstacion } from './congrega/estacion.jsx';
@@ -38,6 +39,7 @@ const cargarCongrega = () => import('./congrega/Congrega.jsx');
 const cargarLobby = () => import('./iglesia/Lobby.jsx');
 const cargarAsistencia = () => import('./asistencia/AsistenciaApp.jsx');
 const cargarMusica = () => import('./pages/Musica.jsx');
+const cargarBuscar = () => import('./pages/Buscar.jsx');
 const cargarAfiche = () => import('./pages/Afiche.jsx');
 const cargarProximasCanciones = () => import('./pages/ProximasCanciones.jsx');
 const Congrega = lazy(cargarCongrega);
@@ -49,6 +51,7 @@ const PrimerosPasos = lazy(() => import('./iglesia/PrimerosPasos.jsx'));
 const AsistenciaApp = lazy(cargarAsistencia);
 const Musica = lazy(cargarMusica);
 const Afiche = lazy(cargarAfiche);
+const Buscar = lazy(cargarBuscar);
 const ProximasCanciones = lazy(cargarProximasCanciones);
 const Cancion = lazy(cargarCancion);
 const EditarCancion = lazy(cargarEditarCancion);
@@ -64,7 +67,7 @@ const Sugerencias = lazy(cargarSugerencias);
 const Imprimir = lazy(cargarImprimir);
 const Importar = lazy(cargarImportar);
 const MiPerfil = lazy(cargarMiPerfil);
-const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarMiPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche, cargarProximasCanciones];
+const TODAS = [cargarCancion, cargarEditarCancion, cargarEventos, cargarEvento, cargarAjustes, cargarPresentacion, cargarBiblioteca, cargarApoyo, cargarMiIglesia, cargarMiembros, cargarSugerencias, cargarImprimir, cargarImportar, cargarMiPerfil, cargarCongrega, cargarLobby, cargarAsistencia, cargarMusica, cargarAfiche, cargarBuscar, cargarProximasCanciones];
 
 /** Baja las demás páginas cuando el teléfono está libre, así después cambian al instante y sirven sin internet. */
 function usePrecargarPaginas() {
@@ -148,8 +151,8 @@ export default function App() {
   }, [mode, church, pathname, navigate]);
   const enAsistencia = pathname.startsWith('/asistencia');
   const enCongrega = pathname.startsWith('/congrega') || enAsistencia;
-  // Mi perfil abierto desde el lobby sigue siendo parte del lobby.
-  const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/') || state?.from === 'lobby';
+  // Mi perfil abierto desde el lobby sigue siendo parte del lobby. El buscador es de todas las apps: también va con el lobby.
+  const enApps = pathname === '/iglesia' || pathname.startsWith('/iglesia/') || pathname === '/buscar' || state?.from === 'lobby';
   // Nombre de la pestaña del navegador: la app en la que estás.
   const appActual = enAsistencia ? 'Asistencia' : enCongrega ? 'Mi iglesia' : enApps ? (church?.name || 'Iglesia') : 'Adora';
   useEffect(() => { document.title = appActual === APP_NOMBRE ? `${APP_NOMBRE} (${APP_ETAPA})` : `${appActual} · ${APP_NOMBRE}`; }, [appActual]);
@@ -171,6 +174,7 @@ export default function App() {
           <div className="topbar-fila">
             <Link className="brand" to="/iglesia" title="Volver a la iglesia" aria-label="Volver a la iglesia"><span className="brand-mark logo-cuadro" aria-hidden="true"><LogoApp id="iglesia" /></span><span className="brand-name">{APP_NOMBRE}</span><span className="beta-pill">{APP_ETAPA}</span></Link>
             <BarraApps actual={appId} conIglesia={mode === 'cloud' && Boolean(church)} />
+            {pathname !== '/buscar' && <BotonBuscar />}
             {personal && <div className="church-chip" title={me?.name}><Icon name="user" /> {me?.name}</div>}
             {mode === 'cloud' && church && (
               <div className="church-chip" title={`${me?.name} en ${church.name}`}><IglesiaLogo className="logo-chip" /> {church.name}</div>
@@ -233,6 +237,7 @@ export default function App() {
           <Route path="/imprimir/afiche/:tipo" element={<Afiche />} />
           <Route path="/proximas-canciones" element={<ProximasCanciones />} />
           <Route path="/musica" element={<Musica />} />
+          <Route path="/buscar" element={<Buscar />} />
           <Route path="/iglesia" element={<Lobby />} />
           <Route path="/iglesia/accesos" element={<Miembros />} />
           <Route path="/iglesia/visitas" element={<Visitas />} />

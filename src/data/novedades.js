@@ -9,6 +9,11 @@ export const NOVEDADES = [
     texto: 'Al editar un evento puedes poner cuántos minutos dura cada parte y quién dirige cada canción: la app calcula a qué hora toca cada cosa. También puedes partir copiando el servicio anterior.',
   },
   {
+    id: 'n-2026-12-24-buscador', fecha: '2026-12-24', icono: 'search', to: '/buscar', boton: 'Buscar',
+    titulo: 'Un solo buscador para todo',
+    texto: 'Toca la lupa de arriba, en cualquier app, y encuentra hermanos, canciones y eventos en el mismo lugar.',
+  },
+  {
     id: 'n-2026-12-24-comunidad', fecha: '2026-12-24', icono: 'globe', to: '/canciones/biblioteca', boton: 'Buscar en la comunidad',
     titulo: 'Quizás ya está escrita',
     texto: 'Al agregar una canción, escribe el título y la app te avisa si otra iglesia ya la compartió. La copias con un toque.',

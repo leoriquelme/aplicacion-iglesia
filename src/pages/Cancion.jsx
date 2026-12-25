@@ -91,13 +91,14 @@ export default function Cancion() {
     setAdded(`Agregada a "${ev.name}"`);
   };
 
+  const [, inicioTitulo, finTitulo] = String(song.title || '').trim().match(/^(.*\s)?(\S*)$/s);
   const tono = songKey(song);
   const tonoActual = displayKey(tono, steps, settings.notation);
   const hoja = verHoja;
   const setHoja = setVerHoja;
 
   return (
-    <div className="page cancion">
+    <div className={`page cancion ${editOrder ? 'con-panel-orden' : ''}`}>
       <div className="cancion-barra">
         <Link to={volverA} className="barra-btn atras" aria-label={fromEvent ? 'Volver al evento' : 'Volver a canciones'} title={fromEvent ? fromEvent.name : 'Canciones'}>‹</Link>
         <div className="barra-grupo">
@@ -123,27 +124,33 @@ export default function Cancion() {
             <Link className="barra-btn" to={`/canciones/${song.id}/editar${fromEvent ? `?t=${steps}${delEvento}` : ''}`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
           )}
         </div>
-        {!soloLetra && <div className="barra-grupo">
-          <button type="button" className="barra-btn barra-tono" onClick={() => setHoja('tono')} aria-label="Cambiar tono" title="Tono">
-            {tonoActual || 'Tono'}
-            {steps !== 0 && <span className="barra-badge">{steps > 0 ? `+${steps}` : steps}</span>}
-          </button>
-        </div>}
       </div>
 
-      <h1 className="cancion-titulo">
-        {song.title}{' '}
-        {toggleFavorite && (
-          <button
-            className={`fav-star ${favorites.includes(song.id) ? 'on' : ''}`}
-            onClick={() => toggleFavorite(song.id)}
-            aria-pressed={favorites.includes(song.id)}
-            title={favorites.includes(song.id) ? 'Quitar de mis favoritas' : 'Agregar a mis favoritas (solo tú las ves)'}
-          >
-            {favorites.includes(song.id) ? '★' : '☆'}
+      <div className="cancion-cabeza">
+        <h1 className="cancion-titulo">
+          {inicioTitulo}
+          {/* La última palabra y la estrella van juntas, para que la estrella no quede sola en otra línea. */}
+          <span className="cancion-titulo-fin">
+            {finTitulo}{' '}
+            {toggleFavorite && (
+              <button
+                className={`fav-star ${favorites.includes(song.id) ? 'on' : ''}`}
+                onClick={() => toggleFavorite(song.id)}
+                aria-pressed={favorites.includes(song.id)}
+                title={favorites.includes(song.id) ? 'Quitar de mis favoritas' : 'Agregar a mis favoritas (solo tú las ves)'}
+              >
+                {favorites.includes(song.id) ? '★' : '☆'}
+              </button>
+            )}
+          </span>
+        </h1>
+        {!soloLetra && (
+          <button type="button" className="cancion-tono" onClick={() => setHoja('tono')} aria-label={`Cambiar tono${tonoActual ? ` (ahora ${tonoActual})` : ''}`} title="Cambiar tono">
+            <small>Tono</small>{tonoActual && <strong>{tonoActual}</strong>}
+            {steps !== 0 && <span className="barra-badge">{steps > 0 ? `+${steps}` : steps}</span>}
           </button>
         )}
-      </h1>
+      </div>
       <p className="cancion-meta">
         {[song.author, song.bpm && `${song.bpm} BPM`, song.compas].filter(Boolean).join(' • ')}
         {linkAbrir(song.spotify) && (
@@ -175,8 +182,8 @@ export default function Cancion() {
             onPick={(i) => document.getElementById(`seccion-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           />
           {puedeEditarOrden && (
-            <button className="orden-editar" onClick={() => setEditOrder(true)} title="Editar el orden" aria-label="Editar el orden">
-              <Icon name="edit" />
+            <button className="orden-editar" onClick={() => setEditOrder(true)} title="Cambiar el orden de las partes">
+              <Icon name="edit" /> Editar orden
             </button>
           )}
         </nav>
@@ -195,14 +202,16 @@ export default function Cancion() {
           />
         </div>
         {editOrder && (
-          <aside className="order-panel" aria-label="Editar el orden">
-            <div className="row between">
-              <h3>Orden</h3>
-              <button className="btn small primary" onClick={() => setEditOrder(false)}>✓ Listo</button>
-            </div>
-            <p className="muted small">{ordenDelEvento ? `Orden solo para “${fromEvent.name}” · ` : ''}Toca una parte para sumarla al final · Arrastra ⠿ para mover · + repite</p>
-            <ArrangementEditor content={song.content} order={ordenDelEvento ? shownOrder : song.order} onChange={guardarOrden} />
-          </aside>
+          <div className="orden-columna">
+            <aside className="order-panel" aria-label="Editar el orden">
+              <div className="row between orden-panel-cabeza">
+                <h3>Orden</h3>
+                <button className="btn small primary" onClick={() => setEditOrder(false)}>✓ Listo</button>
+              </div>
+              <p className="muted small">{ordenDelEvento ? `Orden solo para “${fromEvent.name}” · ` : ''}Toca una parte para sumarla al final · Arrastra ⠿ para mover · + repite</p>
+              <ArrangementEditor content={song.content} order={ordenDelEvento ? shownOrder : song.order} onChange={guardarOrden} />
+            </aside>
+          </div>
         )}
       </div>
       {noteFor && (

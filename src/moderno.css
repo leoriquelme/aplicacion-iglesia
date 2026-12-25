@@ -207,3 +207,26 @@
 [data-app='adora'] .page-head:has(.btn) { margin-bottom: 0.8rem; }
 .poner-minutos { margin-bottom: 0.4rem; }
 .ultima-vez { display: block; }
+
+/* ── Un solo buscador: la lupa de la barra de arriba y su página ───────── */
+.boton-buscar {
+  flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; padding: 0;
+  border: 0; border-radius: 50%; color: inherit; background: color-mix(in srgb, var(--app-tinta) 16%, transparent); cursor: pointer;
+}
+.boton-buscar + .church-chip { margin-left: 0; }
+.buscar-fila { display: flex; align-items: center; gap: 0.4rem; }
+.buscar-fila .search { flex: 1; min-width: 0; }
+.buscar-fila .btn { flex: none; }
+.buscar-ayuda { margin: 0 0.2rem; }
+.buscar-icono { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem; color: var(--app-letra); background: color-mix(in srgb, var(--app) 14%, transparent); }
+.buscar .cg-item > .avatar { width: 3rem; height: 3rem; }
+.buscar-chip { flex: none; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--app-letra); background: color-mix(in srgb, var(--app) 16%, transparent); }
+.buscar-chip.apagado { color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); }
+.cg.buscar .cg-tags { gap: 0.35rem; }
+.cg.buscar .cg-tag { padding: 0.35rem 0.65rem; font-size: 0.86rem; }
+.app .buscar .cg-lista { padding: 0.3rem 0.5rem; }
+/* Donde no cabe la lupa junto al nombre de la iglesia, el nombre se esconde (sigue en el inicio de la iglesia) */
+@media (max-width: 350px), (min-width: 641px) and (max-width: 760px) { .boton-buscar + .church-chip { display: none; } }
+.app .buscar .buscar-mas { justify-content: center; min-height: 3rem; font-weight: 650; color: var(--app-letra); }
+/* Solo para lectores de pantalla */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
