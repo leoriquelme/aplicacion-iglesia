@@ -1627,7 +1627,9 @@ h1 .beta-pill { font-size: 0.4em; }
 .welcome-icono { display: grid; place-items: center; margin: 0 auto 0.6rem; width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--shadow); }
 .fila-doble { display: inline-grid; white-space: normal; min-width: 0; flex: 1; gap: 0.1rem; text-align: left; }
 .fila-doble small { color: var(--muted); font-size: 0.82rem; font-weight: 400; }
-.equipos-lista details { flex: 1; }
+.equipos-lista details { flex: 1; min-width: 0; }
+.equipos-lista summary .grow { min-width: 0; overflow-wrap: anywhere; }
+.equipos-lista summary .avatares { flex: none; }
 .equipos-lista summary { display: flex; align-items: center; gap: 0.6rem; min-height: 2.4rem; cursor: pointer; }
 .equipos-lista .equipo-nombres { margin: 0.2rem 0 0.5rem; }
 .en-letra { font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
