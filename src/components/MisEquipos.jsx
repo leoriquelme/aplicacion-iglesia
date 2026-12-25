@@ -117,7 +117,7 @@ export default function ResumenEquipos() {
           {equipos.map(([t, ps]) => (
             <li key={t}>
               <details>
-                <summary><span className="grow">{t}</span><Avatares people={ps} max={5} size="sm" /><span className="muted small">{ps.length}</span></summary>
+                <summary><span className="grow">{t}</span><Avatares people={ps} max={5} size="sm" /></summary>
                 <p className="muted small equipo-nombres">{ps.map((p) => p.name).sort((a, b) => a.localeCompare(b, 'es')).join(', ')}</p>
               </details>
             </li>
