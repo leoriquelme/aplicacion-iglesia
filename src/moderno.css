@@ -145,6 +145,69 @@
 .app .cg .cg-tarjeta.presente.ayudando { --primary: #2d58e6; --primary-2: #4a72f4; }
 :root[data-theme='oscuro'] .app .cg .cg-tarjeta.presente.ayudando { --primary: #86a2ff; --primary-2: #a9bdff; }
 
+/* ── Adora, más liviana: luces más suaves, una sola hoja por lista y líneas finas en vez de cajas ─ */
+:root:not([data-theme='oscuro']) [data-app='adora'] { --luz-1: #d5dbfb; --luz-2: #fbe3e0; --luz-3: #fae6bd; }
+
+.fecha-cuadro {
+  flex: none; display: grid; place-content: center; width: 3.1rem; height: 3.3rem; border-radius: 1rem; text-align: center;
+  line-height: 1.1; color: var(--text); background: rgba(23, 24, 31, 0.05);
+}
+.fecha-cuadro > span { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.fecha-cuadro > strong { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+:root[data-theme='oscuro'] .fecha-cuadro { background: rgba(255, 255, 255, 0.08); }
+.app .fecha-cuadro.destacado { background: var(--primary-soft); }
+.app .fecha-cuadro.destacado > * { color: var(--app-letra); }
+
+.evento-cabeza, .evento-fila { display: flex; align-items: center; gap: 0.9rem; color: var(--text); }
+:is(.evento-cabeza, .evento-fila):hover { text-decoration: none; }
+:is(.evento-cabeza, .evento-fila) > .grow { min-width: 0; display: grid; gap: 0.1rem; }
+.evento-cabeza strong { line-height: 1.2; }
+.evento-cabeza > .grow > strong { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.02em; }
+.evento-fila > .grow > strong { font-weight: 650; }
+.evento-equipo { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
+.evento-equipo strong { color: var(--text); }
+.evento-grande .programa { margin-top: 0.9rem; border-top: 1px solid var(--border); }
+.evento-pie { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.7rem; }
+
+.eventos-lista { list-style: none; margin: 0.9rem 0 0; padding: 0.3rem 1.1rem; }
+.eventos-lista > li + li { border-top: 1px solid var(--border); }
+.evento-fila { padding: 0.75rem 0; }
+.evento-cuantos { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+
+.programa { list-style: none; margin: 0; padding: 0; }
+.programa > li { display: flex; align-items: center; gap: 0.8rem; min-height: 3.1rem; padding: 0.5rem 0; }
+.programa > li + li { border-top: 1px solid var(--border); }
+.programa .grow { min-width: 0; display: grid; }
+.programa a { color: var(--text); }
+.programa .es-cancion a { font-weight: 650; }
+.programa-hora { flex: none; width: 1.3rem; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.programa.con-horas .programa-hora { width: 2.8rem; }
+.programa-tono { flex: none; min-width: 2rem; text-align: right; font-weight: 700; color: var(--app-letra); }
+.programa-fin { margin-left: 0.4rem; font-size: 0.9rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+
+/* Editar el servicio: la misma hoja, con lo justo para cambiarla */
+.app .setlist-drag .setlist-item { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0.7rem 0; margin: 0; }
+.app .setlist-drag .setlist-item + .setlist-item { border-top: 1px solid var(--border); }
+.app .setlist-drag .setlist-item a { color: var(--text); }
+.app .setlist-drag .setlist-num { width: 1.4rem; height: auto; margin-top: 0.25rem; background: none; font-size: 0.9rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.app .setlist-drag .setlist-num.hora { width: 2.7rem; }
+.app .campo-min { display: inline-flex; flex-direction: row; flex: none; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.9rem; color: var(--muted); }
+.app .setlist-main .campo-min input { flex: none; min-width: 0; width: 3.3rem; padding-inline: 0.4rem; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.campo-min input::-webkit-inner-spin-button { display: none; }
+/* Los campos van en su propia línea, a todo el ancho de la hoja, para que los nombres se lean enteros */
+.app :is(.setlist-main.parte-edit, .setlist-main:has(> .setlist-controls)) { display: contents; }
+.setlist-main.parte-edit > strong, .setlist-main:has(> .setlist-controls) > a { flex: 1 1 6rem; min-width: 0; }
+.app .setlist-main.parte-edit > input { order: 1; flex: 1 1 60%; min-width: 0; width: auto; }
+.setlist-main.parte-edit > .campo-min { order: 1; }
+.setlist-main > .setlist-controls { order: 1; flex: 1 1 100%; }
+.setlist-item > .setlist-order { order: 2; }
+.app .setlist-controls .campo-quien { flex: 1 1 60%; min-width: 0; width: auto; }
+.partir-de { margin-bottom: 0.6rem; }
+.partir-de p { margin: 0 0 0.6rem; }
+[data-app='adora'] .page-head:has(.btn) { margin-bottom: 0.8rem; }
+.poner-minutos { margin-bottom: 0.4rem; }
+.ultima-vez { display: block; }
+
 /* ── Un solo buscador: la lupa de la barra de arriba y su página ───────── */
 .boton-buscar {
   flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; padding: 0;

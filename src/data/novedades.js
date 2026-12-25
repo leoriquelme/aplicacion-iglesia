@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-24-programa-horas', fecha: '2026-12-24', icono: 'calendar', to: '/eventos', boton: 'Ver eventos',
+    titulo: 'El servicio, con sus horas',
+    texto: 'Al editar un evento puedes poner cuántos minutos dura cada parte y quién dirige cada canción: la app calcula a qué hora toca cada cosa. También puedes partir copiando el servicio anterior.',
+  },
+  {
     id: 'n-2026-12-24-buscador', fecha: '2026-12-24', icono: 'search', to: '/buscar', boton: 'Buscar',
     titulo: 'Un solo buscador para todo',
     texto: 'Toca la lupa de arriba, en cualquier app, y encuentra hermanos, canciones y eventos en el mismo lugar.',
