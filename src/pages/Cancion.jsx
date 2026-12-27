@@ -1,6 +1,7 @@
 import { songKey } from '../lib/importar.js';
 import { sePuedeEditar } from '../lib/limitesEventos.js';
 import { leerEventoNuevo } from '../lib/eventoNuevo.js';
+import { ordenEnEvento } from '../lib/ordenEvento.js';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -66,7 +67,7 @@ export default function Cancion() {
     );
   }
 
-  const shownOrder = fromEvent?.items.find((i) => i.songId === song.id && i.order?.length)?.order || song.order;
+  const shownOrder = ordenEnEvento(fromEvent, song);
   // Abierta desde un evento: el orden que se edita es el de ese evento (no el general de la canción).
   const ordenDelEvento = Boolean(fromEvent && ev !== 'nuevo' && can.events && sePuedeEditar(fromEvent));
   const guardarOrden = (order) => {
