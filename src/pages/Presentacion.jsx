@@ -10,6 +10,8 @@ import { alternarNota, notasPorSeccion } from '../lib/notas.js';
 import { ElegirNota } from '../components/NotasCancion.jsx';
 import Icon from '../components/Icon.jsx';
 import { enVivoActivo, indiceCancion } from '../lib/envivo.js';
+import { leerEventoNuevo } from '../lib/eventoNuevo.js';
+import { ordenEnEvento } from '../lib/ordenEvento.js';
 import { accionPedal, esCampoDeTexto } from '../lib/pedal.js';
 import PedalCaptura, { esTactil, marcarPedalera, usaPedalera } from '../components/PedalCaptura.jsx';
 
@@ -41,6 +43,8 @@ export default function Presentacion() {
   const { songs, events, settings, myNotes = {}, setMyNotes, saveSong, can, mode, live, publishLive, stopLive, myUid } = useStore();
   const rootRef = useRef(null);
 
+  const [eventoNuevo] = useState(leerEventoNuevo); // evento todavía sin crear (?ev=nuevo)
+
   // Arma la lista de canciones a presentar: un evento completo o una sola canción.
   const byId = new Map(songs.map((s) => [s.id, s]));
   let items = [];
@@ -58,8 +62,10 @@ export default function Presentacion() {
   } else {
     const s = byId.get(id);
     if (s) {
-      items = [{ song: s, transpose: Number(params.get('t')) || 0, order: s.order }];
-      // Abierta desde un evento: al salir, la canción sigue sabiendo a qué evento volver.
+      // Abierta desde un evento: se presenta con el orden de ese evento y, al salir, la canción sigue sabiendo a qué evento volver.
+      const ev = params.get('ev');
+      const fromEvent = ev === 'nuevo' ? eventoNuevo : events.find((e) => e.id === ev);
+      items = [{ song: s, transpose: Number(params.get('t')) || 0, order: ordenEnEvento(fromEvent, s) }];
       exitTo = `/canciones/${s.id}${params.get('ev') ? `?${params}` : ''}`;
     }
   }
