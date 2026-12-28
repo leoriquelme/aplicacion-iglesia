@@ -98,7 +98,7 @@ export default function Estacion() {
         <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Busca por nombre o apellido…" aria-label="Buscar persona" autoFocus />
         {document.documentElement.requestFullscreen && <button type="button" className="btn ghost" onClick={pantallaCompleta}>{completa ? 'Salir de pantalla completa' : 'Pantalla completa'}</button>}
         <div className="cg-seg cg-estacion-filtros" role="group" aria-label="Mostrar">
-          {[['todos', 'Todos', base.length], ['ausentes', 'Ausentes', base.length - nPresentes], ['presentes', 'Presentes', nPresentes], ['ayudando', 'Voluntarios', nAyudando]].map(([k, l, n]) => (
+          {[['todos', 'Todos', base.length], ['ausentes', 'Ausentes', base.length - nPresentes], ['presentes', 'Presentes', nPresentes], ['ayudando', 'Equipo', nAyudando]].map(([k, l, n]) => (
             <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l} <span className="cg-filtro-n">{n}</span></button>
           ))}
         </div>
@@ -120,7 +120,7 @@ export default function Estacion() {
         </div>
       )}
       {error && <div className="cg-aviso" role="alert">{error}</div>}
-      {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
+      {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Equipo o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
       {ctx.sinInvitado && <div className="cg-aviso">La visita quedó anotada, pero no con quién vino. Avísale al Administrador: falta actualizar las reglas de la app.</div>}
       <div className="cg-estacion-grid">
         {lista.map((p) => {
@@ -134,11 +134,11 @@ export default function Estacion() {
               <button type="button" className={`cg-tarjeta${presente ? ' presente' : ''}${presente && ayuda ? ' ayudando' : ''}`} aria-pressed={presente} onClick={() => tocar(p)}>
                 <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="xl" />
                 <span className="cg-tarjeta-nombre">{nombreDe(p)}</span>
-                <span className="cg-tarjeta-meta">{presente ? (ayuda ? '✓ Presente · voluntario' : '✓ Presente') : fam ? fam.name : ' '}</span>
+                <span className="cg-tarjeta-meta">{presente ? (ayuda ? '✓ Presente · equipo' : '✓ Presente') : fam ? fam.name : ' '}</span>
                 {con && <span className="cg-tarjeta-con">Vino con {nombreDe(con)}</span>}
                 {fiesta(p).map((f) => <span key={f.tipo} className={`cg-tarjeta-fiesta${f.dias === 0 ? ' hoy' : ''}`}>{f.icono} {f.texto}</span>)}
               </button>
-              {/* Cómo vino hoy: asistencia, voluntario (está sirviendo) o visita. */}
+              {/* Cómo vino hoy: Asiste, Equipo (sirve ese día en cualquier ministerio) o Visita. */}
               {presente && (
                 <div className="cg-seg cg-tipo-estacion" role="group" aria-label={`Cómo vino ${nombreDe(p)}`}>
                   {TIPOS_ASISTENCIA.map(([k, l]) => (
@@ -150,7 +150,7 @@ export default function Estacion() {
             </div>
           );
         })}
-        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : (filtro === 'ausentes' || (escondiendo && nPresentes > 0)) && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como voluntario. Marca presente y toca “Voluntario”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
+        {!lista.length && <div className="card muted cg-vacio">{filtro === 'presentes' && !q ? 'Todavía no hay nadie marcado.' : (filtro === 'ausentes' || (escondiendo && nPresentes > 0)) && !q ? '¡Llegaron todos!' : filtro === 'ayudando' && !q ? 'Nadie marcado como equipo. Si alguien sirve hoy, márcalo presente y toca “Equipo”.' : 'Nadie coincide. Si es su primera vez, toca “Agregar visita”.'}</div>}
       </div>
       <div className="cg-barra-final">
         <button type="button" className="btn cg-agregar-visita" onClick={() => setVisita({ con: null })}>+ Agregar visita</button>
