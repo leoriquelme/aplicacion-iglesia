@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buscarCaratula, esMiniaturaVacia, miniaturaYouTube } from '../lib/caratulas.js';
 import Icon from './Icon.jsx';
+import { SpotifyCompleto, YouTubeCompleto } from './LogosFuente.jsx';
 import YouTubeLogo from './YouTubeLogo.jsx';
 
 // Siempre el mismo color para la misma canción.
@@ -53,16 +54,16 @@ export function MarcaYouTube({ fuente }) {
   return fuente === 'youtube' ? <span className="marca-youtube" title="Imagen de YouTube"><YouTubeLogo size={14} /></span> : null;
 }
 
-/** De dónde vienen las imágenes que se están viendo. */
+/** De dónde vienen las imágenes que se están viendo: solo sus logos, sin frase, porque Spotify y YouTube exigen mostrarlos con su link. */
 export function CreditoCaratulas({ fuentes }) {
   const hay = Object.values(fuentes);
   const spotify = hay.includes('spotify');
   const youtube = hay.includes('youtube');
   if (!spotify && !youtube) return null;
   return (
-    <p className="credito-caratulas muted small">
-      {spotify && <>Carátulas de <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">Spotify</a>. </>}
-      {youtube && <>Las marcadas con <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><YouTubeLogo size={14} /></a> son de YouTube.</>}
+    <p className="credito-caratulas">
+      {spotify && <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Carátulas de Spotify" title="Carátulas de Spotify"><SpotifyCompleto /></a>}
+      {youtube && <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Imágenes de YouTube" title="Imágenes de YouTube"><YouTubeCompleto /></a>}
     </p>
   );
 }

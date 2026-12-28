@@ -15,13 +15,10 @@ export default function YaEnComunidad({ titulo, onUsar }) {
   const navigate = useNavigate();
   const [abierta, setAbierta] = useState(null);
   const buscando = Boolean(loadLibrary) && alcanzaParaBuscar(titulo);
-  const { items, error } = useComunidad(loadLibrary, buscando);
-  if (!buscando) return null;
-  if (error) return <p className="muted small comunidad-aviso">No se pudo buscar en la comunidad. Puedes seguir escribiendo la canción.</p>;
-  if (!items) return <p className="muted small comunidad-aviso">Buscando en la comunidad…</p>;
-
+  const { items } = useComunidad(loadLibrary, buscando);
+  if (!buscando || !items) return null;
   const lista = parecidas(items, titulo);
-  if (!lista.length) return <p className="muted small comunidad-aviso"><Icon name="globe" /> Todavía no está en la comunidad.</p>;
+  if (!lista.length) return null;
 
   const igual = lista.some((x) => empiezaIgual(x.title, titulo));
   const usar = (x) => {

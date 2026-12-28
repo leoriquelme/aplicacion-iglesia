@@ -42,6 +42,12 @@ const PLANTILLA = `[VERSO]
 [CORO]
 [C]Este es el [G]coro`;
 
+/** Borrador con letra de verdad (no solo el título): ese se conserva aunque se llegue buscando otra canción. */
+function borradorEscrito() {
+  const b = leerBorrador();
+  return b && b.content !== PLANTILLA ? b : null;
+}
+
 export default function EditarCancion() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -51,7 +57,7 @@ export default function EditarCancion() {
   const pendingCursor = useRef(null);
   const existing = songs.find((s) => s.id === id);
   const [form, setForm] = useState(
-    () => existing || location.state?.imported || (!id && leerBorrador()) || { title: '', author: '', key: 'G', content: PLANTILLA }
+    () => existing || location.state?.imported || (!id && borradorEscrito()) || { title: location.state?.titulo || (!id && leerBorrador()?.title) || '', author: '', key: 'G', content: PLANTILLA }
   );
   const [error, setError] = useState('');
   const [detectMsg, setDetectMsg] = useState('');

@@ -133,7 +133,7 @@ export default function Buscar() {
       {busca && !total && <div className="card muted">{conIglesia && !listo ? 'Buscando…' : `No encontramos nada con “${q.trim()}”.`}</div>}
       {busca && mode !== 'local' && !grupos.some((g) => g.id === 'cancion') && (
         <Link className="btn buscar-comunidad" to={`/canciones/biblioteca?q=${encodeURIComponent(q.trim())}`}>
-          <Icon name="globe" /> Buscar la canción “{q.trim()}” en la comunidad
+          <Icon name="globe" /> Buscar la canción “{q.trim()}” para agregarla
         </Link>
       )}
     </div>

@@ -22,7 +22,7 @@ export const CONSEJOS = [
     mostrar: (c) => c.mode === 'cloud' && !c.birthDate,
   },
   {
-    id: 'biblioteca', icono: 'globe', to: '/canciones/biblioteca', boton: 'Buscar en la comunidad',
+    id: 'biblioteca', icono: 'globe', to: '/canciones/biblioteca', boton: 'Buscar una canción',
     titulo: '¿Sabías que…?',
     texto: 'Alguien de la comunidad puede haber escrito ya la canción que buscas, con letra y acordes. Búscala antes de escribirla.',
     mostrar: (c) => c.mode !== 'local',
