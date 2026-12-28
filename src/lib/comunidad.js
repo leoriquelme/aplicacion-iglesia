@@ -5,7 +5,7 @@ import { limpio, lineaQueCoincide } from './buscar.js';
 // "La comunidad" son las canciones que cada iglesia compartió por su cuenta (colección library).
 
 /** Lo que acepta quien agrega una letra. Queda guardado tal cual en su registro (registroCanciones). */
-export const DECLARACION = 'Sé que esta letra puede ser de otra persona y me hago responsable de agregarla. Otras iglesias la verán con mi nombre.';
+export const DECLARACION = 'Sé que esta letra puede ser de otra persona y me hago responsable de agregarla. Cualquiera con cuenta en la app podrá verla, con mi nombre.';
 
 const MINIMO = 3; // letras escritas antes de buscar mientras se agrega una canción
 const VIGENCIA = 5 * 60 * 1000;

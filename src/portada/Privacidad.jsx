@@ -32,7 +32,8 @@ export default function Privacidad() {
           <li><strong>El Administrador y los Pastores</strong> ven tu ficha completa y tu asistencia.</li>
           <li><strong>El Dueño de la iglesia en la app y los Pastores</strong> son los únicos que ven las notas pastorales y de salud.</li>
           <li><strong>El equipo de asistencia</strong> ve quién vino a cada servicio.</li>
-          <li>Las otras iglesias no ven tus datos. Sí ven las canciones que tu iglesia comparte (título, autor, acordes y letra), el nombre de la iglesia y el de quien la agregó. De cada letra compartida guardamos un registro con el nombre y correo de quien la agregó o la cambió, la fecha y lo que aceptó; solo lo ven esa persona y quien administra la app.</li>
+          <li>Las otras iglesias no ven tus datos.</li>
+          <li><strong>Las canciones compartidas con la comunidad</strong> (título, autor, acordes y letra) las ve cualquiera con cuenta en la app, aunque no sea de una iglesia, junto con el nombre de tu iglesia y el de quien la agregó. De cada letra compartida guardamos un registro con el nombre y correo de quien la agregó o la cambió, la fecha y lo que aceptó; solo lo ven esa persona y quien administra la app.</li>
         </ul>
 
         <h2>Dónde queda</h2>

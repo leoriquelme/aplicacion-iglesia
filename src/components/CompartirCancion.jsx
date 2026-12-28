@@ -20,7 +20,7 @@ export default function CompartirCancion({ song }) {
   if (shared) {
     return (
       <div className="share-box card">
-        <span><Icon name="globe" /> <strong>Compartida</strong> con otras iglesias{shared.sharedBy ? `, a nombre de ${shared.sharedBy}` : ''}.</span>
+        <span><Icon name="globe" /> <strong>Compartida</strong> con la comunidad{shared.sharedBy ? `, a nombre de ${shared.sharedBy}` : ''}.</span>
         {outdated && (
           <button className="btn small" onClick={() => run(() => updateShare(song), '✓ Copia compartida actualizada.')}>
             ⟳ Actualizar la copia compartida
@@ -37,7 +37,7 @@ export default function CompartirCancion({ song }) {
   return (
     <div className="share-box">
       {!open ? (
-        <button className="btn small ghost" onClick={() => setOpen(true)}><Icon name="globe" /> Compartir con otras iglesias</button>
+        <button className="btn small ghost" onClick={() => setOpen(true)}><Icon name="globe" /> Compartir con la comunidad</button>
       ) : (
         <div className="card">
           <label className="check">
