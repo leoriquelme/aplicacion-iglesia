@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatLong, relativeDay } from '../lib/dates.js';
 import { eventLines } from '../lib/evento.js';
+import { esBanda } from '../lib/participacion.js';
 import { useStore } from '../lib/store.jsx';
 import Avatares from './Avatares.jsx';
 import FechaCuadro from './FechaCuadro.jsx';
@@ -23,7 +24,7 @@ function useMiRol(event) {
 export default function EventCard({ event, songs, conPrograma = true }) {
   const { mode, participations = [] } = useStore();
   const lines = eventLines(event, songs);
-  const vol = participations.filter((p) => p.eventId === event.id);
+  const vol = participations.filter((p) => p.eventId === event.id && esBanda(p.role));
   const miRol = useMiRol(event);
   const rel = relativeDay(event.date);
   return (
@@ -39,7 +40,7 @@ export default function EventCard({ event, songs, conPrograma = true }) {
       {mode === 'cloud' && (
         <div className="evento-equipo">
           <Avatares people={vol} max={6} size="sm" />
-          <span className="muted small">{miRol ? <>Sirves en <strong>{miRol}</strong></> : vol.length ? cuantas(vol.length, 'voluntario', 'voluntarios') : 'Sin voluntarios aún'}</span>
+          <span className="muted small">{miRol ? <>Sirves en <strong>{miRol}</strong></> : vol.length ? `${vol.length} de la banda` : 'Nadie de la banda aún'}</span>
         </div>
       )}
       {conPrograma && (lines.length ? <Programa event={event} lines={lines} max={MAX_LINEAS} /> : <p className="muted small">Todavía no tiene canciones.</p>)}
@@ -61,7 +62,7 @@ export function EventosEnLista({ events, songs }) {
 
 function FilaEvento({ event, songs }) {
   const { participations = [] } = useStore();
-  const vol = participations.filter((p) => p.eventId === event.id);
+  const vol = participations.filter((p) => p.eventId === event.id && esBanda(p.role));
   const miRol = useMiRol(event);
   const n = eventLines(event, songs).filter((l) => l.song).length;
   const detalle = [relativeDay(event.date) || event.time, miRol || (n ? cuantas(n, 'canción', 'canciones') : 'Sin canciones')];
@@ -72,7 +73,7 @@ function FilaEvento({ event, songs }) {
         <strong>{event.name}</strong>
         <span className="muted small">{detalle.filter(Boolean).join(' · ')}</span>
       </span>
-      {vol.length > 0 && <span className="evento-cuantos muted small" title={cuantas(vol.length, 'voluntario', 'voluntarios')}><Icon name="users" /> {vol.length}</span>}
+      {vol.length > 0 && <span className="evento-cuantos muted small" title={`${vol.length} de la banda`}><Icon name="users" /> {vol.length}</span>}
       <span className="fila-flecha" aria-hidden="true">›</span>
     </Link>
   );

@@ -10,6 +10,7 @@ import Ajustes, { EditarVarias } from './Ajustes.jsx';
 import MiPerfil from '../pages/MiPerfil.jsx';
 import InicioHermano from './InicioHermano.jsx';
 import Agenda from './Agenda.jsx';
+import Equipos from './Equipos.jsx';
 import Oracion from './Oracion.jsx';
 import Directorio from './Directorio.jsx';
 import Familia from './Familia.jsx';
@@ -56,6 +57,7 @@ function Paginas() {
         {/* Mi ficha y Mi perfil ahora son una sola pantalla. */}
         <Route path="mificha" element={<Navigate to="/congrega/perfil" replace />} />
         <Route path="agenda" element={<Agenda />} />
+        <Route path="equipos" element={<Equipos />} />
         <Route path="oracion" element={<Oracion />} />
         <Route path="directorio" element={<Directorio />} />
         <Route path="ajustes" element={<Ajustes />} />

@@ -1,6 +1,8 @@
-// Accesos rápidos a Oración y Agenda desde los Inicio de Congrega.
+// Accesos rápidos (Oración, Agenda, Directorio y Equipos) desde los Inicio de Congrega.
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import { esBanda } from '../lib/participacion.js';
+import { todayISO } from '../lib/dates.js';
 import { useCongrega } from './datos.jsx';
 import { usePeticiones } from './Oracion.jsx';
 
@@ -36,6 +38,20 @@ export function AccesoDirectorio() {
     <Link to="/congrega/directorio" className="card bloque-musica">
       <span className="bloque-musica-icono" aria-hidden="true"><Icon name="users" size="1.6rem" /></span>
       <span className="grow"><strong>Directorio de hermanos</strong><span className="muted small">El contacto de quienes lo quisieron compartir</span></span>
+      <span className="fila-flecha" aria-hidden="true">›</span>
+    </Link>
+  );
+}
+
+/** Equipos: avisa aquí si te proponen servir en uno (las propuestas de la banda se ven en Adora). */
+export function AccesoEquipos() {
+  const { propuestas = [], myUid } = useCongrega();
+  const hoy = todayISO();
+  const n = propuestas.filter((p) => p.personKey === myUid && p.estado === 'propuesta' && p.date >= hoy && !esBanda(p.role)).length;
+  return (
+    <Link to="/congrega/equipos" className="card bloque-musica">
+      <span className="bloque-musica-icono" aria-hidden="true"><Icon name="hand" size="1.6rem" /></span>
+      <span className="grow"><strong>Equipos</strong><span className="muted small">{n ? `Te proponen servir en ${n} ${n === 1 ? 'servicio' : 'servicios'}` : 'Quién sirve en cada uno y anotarte para ayudar'}</span></span>
       <span className="fila-flecha" aria-hidden="true">›</span>
     </Link>
   );

@@ -88,7 +88,7 @@ const TABS = [
   { to: '/', label: 'Inicio', icon: 'home', end: true },
   { to: '/canciones', label: 'Canciones', icon: 'music' },
   { to: '/eventos', label: 'Eventos', icon: 'calendar' },
-  { to: '/mi-iglesia', label: 'Equipos', icon: 'users' },
+  { to: '/mi-iglesia', label: 'Banda', icon: 'users' },
   { to: '/ajustes', label: 'Ajustes', icon: 'settings' },
 ];
 // Congrega usa el mismo menú de Adora (arriba en computador, abajo en el teléfono).
@@ -96,6 +96,7 @@ const TABS = [
 const TABS_CONGREGA = [
   { id: 'inicio', to: '/congrega', label: 'Inicio', icon: 'home', end: true },
   { id: 'personas', to: '/congrega/personas', label: 'Personas', icon: 'users' },
+  { id: 'equipos', to: '/congrega/equipos', label: 'Equipos', icon: 'hand' },
   { id: 'hermanos', to: '/congrega/directorio', label: 'Hermanos', icon: 'users' },
   { id: 'agenda', to: '/congrega/agenda', label: 'Agenda', icon: 'calendar' },
   { id: 'oracion', to: '/congrega/oracion', label: 'Oración', icon: 'pray' },
