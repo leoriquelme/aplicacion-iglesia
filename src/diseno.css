@@ -8,7 +8,7 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --bg: #eef1f8;
+  --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #f3f5fb;
   --text: #121a33;
@@ -88,28 +88,10 @@
     0 24px 48px -18px rgba(0, 0, 0, 0.8);
 }
 
-/* ── Fondo: luz del vitral ─────────────────────────────────────────────── */
+/* ── Fondo: blanco y liso (en oscuro, un solo tono) ────────────────────── */
+/* El color va en html, que en Safari del iPhone sí llega hasta el borde de la pantalla. */
 html { background: var(--bg); }
 body { background: transparent; }
-/* En Safari del iPhone la página sigue por debajo de la barra de dirección, pero lo fijo termina antes.
-   Por eso las luces no llevan color de base (lo pone html) y se apagan antes del borde: así no se ve un corte. */
-:root { --fondo-se-apaga: linear-gradient(180deg, #000 60%, transparent 96%); }
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-mask-image: var(--fondo-se-apaga); mask-image: var(--fondo-se-apaga);
-  background:
-    radial-gradient(70% 42% at 0% 0%, rgba(90, 130, 255, 0.3), transparent 72%),
-    radial-gradient(55% 36% at 100% 12%, rgba(247, 190, 80, 0.26), transparent 72%),
-    radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
-    radial-gradient(55% 38% at 0% 72%, rgba(40, 200, 150, 0.14), transparent 72%);
-}
-:root[data-theme='oscuro'] body::before {
-  background:
-    radial-gradient(70% 42% at 0% 0%, rgba(70, 110, 255, 0.34), transparent 72%),
-    radial-gradient(55% 36% at 100% 12%, rgba(240, 160, 48, 0.16), transparent 72%),
-    radial-gradient(60% 40% at 92% 96%, rgba(233, 80, 108, 0.16), transparent 72%),
-    radial-gradient(55% 38% at 0% 72%, rgba(19, 165, 113, 0.14), transparent 72%);
-}
 .app { background: transparent; }
 
 /* ── Tipografía ────────────────────────────────────────────────────────── */
@@ -161,51 +143,18 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
 
 /* ── Color de cada app ─────────────────────────────────────────────────── */
 /* data-app va en .app (la app abierta) y en cada fila del menú de apps.
-   --app: fondo de la barra. --app-2: hacia dónde va el degradado de la barra. --app-tinta: letra encima. --app-letra: el mismo tono, legible sobre fondo claro. */
-[data-app='adora'] { --app: #f0a030; --app-2: #f6bb4f; --app-tinta: #2e1c00; --app-letra: #945200; }
-[data-app='congrega'] { --app: #0a7d54; --app-2: #0b7580; --app-tinta: #ffffff; --app-letra: #0a7550; }
-[data-app='asistencia'] { --app: #c62828; --app-2: #c2256b; --app-tinta: #ffffff; --app-letra: #b92222; }
-[data-app='iglesia'] { --app: #5b4bd6; --app-2: #a13cc0; --app-tinta: #ffffff; --app-letra: #5b4bd6; }
+   --app: fondo de la barra. --app-tinta: letra encima. --app-letra: el mismo tono, legible sobre fondo claro. */
+[data-app='adora'] { --app: #f0a030; --app-tinta: #2e1c00; --app-letra: #945200; }
+[data-app='congrega'] { --app: #0a7d54; --app-tinta: #ffffff; --app-letra: #0a7550; }
+[data-app='asistencia'] { --app: #c62828; --app-tinta: #ffffff; --app-letra: #b92222; }
+[data-app='iglesia'] { --app: #5b4bd6; --app-tinta: #ffffff; --app-letra: #5b4bd6; }
 :root[data-theme='oscuro'] [data-app='adora'] { --app-letra: #f7c55a; }
 :root[data-theme='oscuro'] [data-app='congrega'] { --app-letra: #52d6a2; }
 :root[data-theme='oscuro'] [data-app='asistencia'] { --app-letra: #ff9d94; }
 :root[data-theme='oscuro'] [data-app='iglesia'] { --app-letra: #b3a8ff; }
 
-/* ── Fondo y sombras de la app abierta ─────────────────────────────────── */
-/* Dentro de una app el fondo es casi blanco, con una sola luz de su color arriba, y las tarjetas son
-   blancas con una sombra suave del mismo tono. (La portada y la entrada siguen con body::before.) */
 .app { position: relative; }
-.app::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-mask-image: var(--fondo-se-apaga); mask-image: var(--fondo-se-apaga);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--app) 9%, transparent), transparent 24rem),
-    radial-gradient(60% 24rem at 100% 0%, color-mix(in srgb, var(--app-2) 9%, transparent), transparent);
-}
-:root[data-theme='oscuro'] .app::before {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--app) 24%, transparent), transparent 24rem);
-}
-:root:not([data-theme='oscuro']) .app {
-  --sombra: color-mix(in srgb, var(--app) 30%, rgba(40, 44, 90, 0.5));
-  --glass: linear-gradient(180deg, #ffffff, #fdfdff);
-  --glass-shadow:
-    0 0 0 0.5px var(--glass-line),
-    0 12px 30px -16px color-mix(in srgb, var(--sombra) 50%, transparent);
-  --glass-shadow-up:
-    0 0 0 0.5px var(--glass-line),
-    0 20px 42px -16px color-mix(in srgb, var(--sombra) 62%, transparent);
-  --shadow: var(--glass-shadow);
-  --shadow-float: var(--glass-shadow-up);
-}
 :root[data-theme='oscuro'] .lobby .lobby-iglesia { background: var(--surface); }
-/* Lobby: el color de la barra sigue hacia abajo y la tarjeta de la iglesia queda montada encima */
-.app:has(.lobby-iglesia)::after {
-  content: ''; position: absolute; inset: 0 0 auto; height: 11.5rem; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, var(--app), var(--app-2));
-  border-radius: 0 0 32px 32px;
-}
-
 /* ── Barra de arriba ───────────────────────────────────────────────────── */
 /* Fila de color con las apps y, en el computador, las pestañas de la app debajo.
    El desenfoque va en un ::before: si fuera en la barra misma, la barra de pestañas
@@ -227,7 +176,7 @@ h3 { font-weight: 700; letter-spacing: -0.01em; }
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: 1rem;
   min-height: 3.5rem; padding: 0.45rem 1.5rem;
-  color: var(--app-tinta); background: linear-gradient(90deg, var(--app), var(--app-2)) var(--app);
+  color: var(--app-tinta); background: var(--app);
   transition: background-color 420ms ease, color 200ms ease;
 }
 .topbar-fila :is(a, button):focus-visible { outline-color: var(--app-tinta); }
@@ -339,11 +288,6 @@ main.content { animation: entrar 380ms var(--suave) both; }
 .cg-apps .cg-app[data-app='adora'] { --t: var(--t-adora); }
 .cg-apps .cg-app[data-app='congrega'] { --t: var(--t-congrega); }
 .cg-apps .cg-app[data-app='asistencia'] { --t: var(--t-asis); }
-/* Luz del color de la app que entra por la izquierda del vidrio */
-.cg-apps .cg-app::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--t) 16%, transparent), transparent 55%);
-}
 .cg-apps .cg-app-icono {
   width: 3.6rem; height: 3.6rem; border-radius: 1.05rem; color: #fff;
   box-shadow: 0 0 0 1px rgba(27, 35, 80, 0.06), 0 10px 22px -10px var(--t);
@@ -421,26 +365,21 @@ main.content { animation: entrar 380ms var(--suave) both; }
   .song-row:hover, .song-tile:hover, .bloque-evento:hover, .cg .cg-tarjeta-evento:hover { transform: translateY(-2px); box-shadow: var(--glass-shadow-up); border-color: var(--glass-edge); }
 }
 
-/* Luz de color en la esquina de una tarjeta: --tinte decide el color */
 .dato, .cg-stat, .perfil-resumen, .iglesia-tarjeta, .bloque-evento.proximo, .bloque-iglesia {
-  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte, var(--primary)) 20%, transparent), transparent 62%), var(--glass);
+  background: var(--glass);
   border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
 }
-.datos-grid .dato { box-shadow: var(--glass-shadow); }
-.datos-grid .dato:nth-child(1) { --tinte: var(--primary); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 20%, transparent), transparent 62%), var(--glass); }
-.datos-grid .dato:nth-child(2) { --tinte: var(--verde); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 20%, transparent), transparent 62%), var(--glass); }
-.datos-grid .dato:nth-child(3) { --tinte: var(--t-adora); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 22%, transparent), transparent 62%), var(--glass); }
-.datos-grid .dato:nth-child(4) { --tinte: var(--rosa); background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tinte) 18%, transparent), transparent 62%), var(--glass); }
+.datos-grid .dato:nth-child(n) { background: var(--glass); box-shadow: var(--glass-shadow); }
 .datos-grid .dato strong, .cg-stat b { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .datos-grid .dato:nth-child(1) strong { color: var(--lila-fg); }
 .datos-grid .dato:nth-child(2) strong { color: var(--menta-fg); }
 .datos-grid .dato:nth-child(3) strong { color: var(--durazno-fg); }
 .datos-grid .dato:nth-child(4) strong { color: var(--rosa-fg); }
-.perfil-resumen { --tinte: var(--primary); border-radius: 26px; }
+.perfil-resumen { border-radius: 26px; }
 .perfil-resumen .role-pill { background: var(--primary-soft); color: var(--primary); }
-.iglesia-tarjeta { --tinte: var(--verde); }
+.iglesia-tarjeta { }
 .iglesia-tarjeta .muted { color: var(--muted); }
-.bloque-evento.proximo { --tinte: var(--t-adora); box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-adora) 45%, transparent); }
+.bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-adora) 45%, transparent); }
 :root[data-theme='oscuro'] .bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--t-adora) 55%, transparent); }
 
 /* Íconos cuadrados con degradado y trazo blanco, como en los ajustes del teléfono */
@@ -581,12 +520,12 @@ input[type='range'] { accent-color: var(--primary); }
 .cg .cg-tarjeta .avatar-xl { transition: transform 460ms var(--resorte); }
 .cg .cg-tarjeta.presente {
   border-color: color-mix(in srgb, var(--verde) 40%, transparent);
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--verde) 24%, transparent), transparent 70%), var(--glass);
+  background: color-mix(in srgb, var(--verde) 9%, var(--surface));
   box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--verde) 55%, transparent);
   animation: presente 520ms var(--resorte);
 }
 .cg .cg-tarjeta.presente.ayudando {
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%), var(--glass);
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
   box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--primary) 55%, transparent);
 }
 /* Visto bueno verde arriba a la derecha */
@@ -635,7 +574,6 @@ input[type='range'] { accent-color: var(--primary); }
 
 /* Imprimir: sin luces ni vidrio */
 @media print {
-  body::before, .app::before, .app::after { display: none; }
   html, body { background: #fff; }
   .card, .grupo-filas { background: #fff; box-shadow: none; border-color: #ddd; }
 }
@@ -644,10 +582,6 @@ input[type='range'] { accent-color: var(--primary); }
 :root { --t-iglesia: #5b4bd6; --t-iglesia-2: #8a7cf0; }
 .lobby { gap: 0.55rem; }
 .lobby .lobby-iglesia { display: flex; flex-direction: column; gap: 0.7rem; position: relative; overflow: hidden; isolation: isolate; animation: subir 520ms var(--suave) both; }
-.lobby .lobby-iglesia::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--t-iglesia) 16%, transparent), transparent 60%);
-}
 .lobby-iglesia-fila { display: flex; align-items: center; gap: 0.8rem; }
 .lobby-iglesia-fila .muted { font-size: 0.92rem; }
 .lobby .lobby-nombre { font-size: 1.3rem; line-height: 1.2; margin: 0 0 0.15rem; letter-spacing: -0.02em; }
