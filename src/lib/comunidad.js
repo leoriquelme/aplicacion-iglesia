@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cancionesEjemplo } from '../data/ejemplos.js';
 import { limpio, lineaQueCoincide } from './buscar.js';
 
 // "La comunidad" son las canciones que cada iglesia compartió por su cuenta (colección library).
@@ -65,6 +66,12 @@ export function buscarEnComunidad(items, texto) {
     })
     .filter((x) => x.linea !== '')
     .sort((a, b) => Boolean(a.linea) - Boolean(b.linea) || porTitulo(a, b));
+}
+
+/** Suma los himnos de dominio público que trae la app, salvo los que alguna iglesia ya compartió. */
+export function conHimnos(items) {
+  const himnos = cancionesEjemplo.map((h) => ({ ...h, churchName: 'Himno clásico' }));
+  return [...items, ...himnos.filter((h) => !items.some((x) => mismoTitulo(x.title, h.title)))];
 }
 
 /** La copia que se guarda en mi lista. */

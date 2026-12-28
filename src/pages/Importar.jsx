@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { analyzeSong, buildSong } from '../lib/importar.js';
 import SectionAdjuster from '../components/SectionAdjuster.jsx';
@@ -24,8 +24,9 @@ y la app lo reconoce`;
 
 export default function Importar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { settings, can } = useStore();
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(location.state?.titulo || '');
   const [author, setAuthor] = useState('');
   const [raw, setRaw] = useState('');
   const [state, setState] = useState(null); // secciones detectadas, se pueden ajustar a mano
@@ -89,7 +90,7 @@ export default function Importar() {
 
   return (
     <div className="page wide">
-      <Link to="/canciones/nueva" className="back">← Volver</Link>
+      <Link to="/canciones/biblioteca" className="back">← Volver</Link>
       <h1>Importar canción</h1>
       <div className="card import-link">
         <strong>Link de LaCuerda</strong>

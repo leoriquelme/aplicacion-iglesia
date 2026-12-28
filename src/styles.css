@@ -520,15 +520,6 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 .present-menu-btn, .present-nav button { -webkit-tap-highlight-color: transparent; }
 
 /* Botón + de Canciones */
-.add-menu { position: relative; }
-.add-menu-panel {
-  position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 40; width: 16rem;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(17, 24, 39, 0.15);
-  padding: 0.35rem; display: flex; flex-direction: column;
-}
-.add-menu-panel a { display: flex; flex-direction: column; padding: 0.6rem 0.7rem; border-radius: 8px; color: var(--text); font-weight: 600; }
-.add-menu-panel a:hover { background: var(--primary-soft); text-decoration: none; }
-.add-menu-panel a span { font-weight: 400; font-size: 0.82rem; color: var(--muted); }
 .page-head.center { align-items: center; flex-wrap: nowrap; }
 .btn { -webkit-tap-highlight-color: transparent; }
 
@@ -637,7 +628,6 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 /* Canciones en cuadros */
 .canciones-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; }
 .canciones-head h1 { margin: 0; }
-.canciones-head .add-menu-panel { left: auto; right: 0; }
 .song-count { color: var(--primary); }
 .song-grid {
   list-style: none; padding: 0; margin: 0.6rem 0 0;
@@ -706,7 +696,6 @@ a.dato:hover { text-decoration: none; border-color: var(--primary); }
 .bloque-icono { color: var(--primary); }
 .bloque-icono .icon { width: 1.6rem; height: 1.6rem; }
 .welcome-logo { color: var(--primary); }
-.add-menu-panel a .menu-t { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 1rem; color: var(--text); }
 
 /* Canciones: lista de bloques anchos y bajos */
 .song-blocks { list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
@@ -1985,7 +1974,6 @@ main.content {
 }
 
 /* Comunidad: aviso al agregar una canción que otra iglesia ya compartió */
-.comunidad-aviso { margin: -0.2rem 0 0; }
 .comunidad { padding: 0.8rem 0.9rem; margin: 0 0 0.4rem; }
 .comunidad-titulo { display: flex; align-items: center; gap: 0.4rem; }
 .comunidad-lista { list-style: none; padding: 0; margin: 0.3rem 0 0; }
@@ -1996,3 +1984,9 @@ main.content {
 .comunidad-ver { color: var(--primary); }
 .comunidad-letra { max-height: 16rem; overflow: auto; padding-bottom: 0.6rem; }
 .buscar-comunidad { display: flex; justify-content: center; margin-top: 0.8rem; white-space: normal; }
+.agregar-lista { margin-top: 0.8rem; }
+.agregar-lista .lib-title { display: flex; flex-direction: column; text-decoration: none; }
+.agregar-lista .btn { white-space: nowrap; }
+.agregar-crear { margin-top: 1rem; }
+.agregar-crear h2 { margin: 0; }
+.agregar-crear p { margin: 0.2rem 0 0.7rem; }

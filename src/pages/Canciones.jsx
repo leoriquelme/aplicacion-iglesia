@@ -2,7 +2,6 @@ import { songKey } from '../lib/importar.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
-import AddMenu from '../components/AddMenu.jsx';
 import AgregarEjemplos from '../components/AgregarEjemplos.jsx';
 import { displayKey, normalize } from '../lib/chordpro.js';
 import Tapa, { CreditoCaratulas, MarcaYouTube, useFuentes } from '../components/Tapa.jsx';
@@ -57,7 +56,7 @@ export default function Canciones() {
         <div className="grow">
           <h1><span className="song-count">{songs.length}</span> {songs.length === 1 ? 'canción' : 'canciones'}</h1>
         </div>
-        {can.edit && <AddMenu cloud={mode !== 'local'} />}
+        {can.edit && <Link className="btn primary" to="/canciones/biblioteca">+ Nueva canción</Link>}
         {!can.edit && mode === 'cloud' && <Link className="btn" to="/canciones/biblioteca"><Icon name="globe" /> Comunidad</Link>}
       </div>
       <input
@@ -132,7 +131,7 @@ export default function Canciones() {
       {list.length > 0 && <CreditoCaratulas fuentes={fuentes} />}
       {query && mode !== 'local' && (
         <Link className="btn buscar-comunidad" to={`/canciones/biblioteca?q=${encodeURIComponent(q.trim())}`}>
-          <Icon name="globe" /> Buscar “{q.trim()}” en la comunidad
+          <Icon name="globe" /> {can.edit ? 'Agregar' : 'Buscar'} “{q.trim()}”{can.edit ? '' : ' en la comunidad'}
         </Link>
       )}
     </div>
