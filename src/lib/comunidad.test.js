@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buscarEnComunidad, conHimnos, cargarComunidad, copiaDeComunidad, mismoTitulo, parecidas } from './comunidad.js';
+import { buscarEnComunidad, compartidaAtrasada, conHimnos, cargarComunidad, copiaDeComunidad, mismoTitulo, parecidas } from './comunidad.js';
 
 const items = [
   { id: 'a', title: 'Dios, cuán grande es', author: 'Himno', churchName: 'Iglesia Norte', content: '[G]Señor mi Dios' },
@@ -30,6 +30,13 @@ describe('canciones de la comunidad', () => {
     const r = conHimnos(items);
     expect(buscarEnComunidad(r, 'castillo fuerte')).toHaveLength(1);
     expect(buscarEnComunidad(r, 'santo santo santo').map((x) => x.id)).toEqual(['c']);
+  });
+  it('sabe cuándo la copia compartida quedó atrasada', () => {
+    const s = { title: 'A', content: '[G]a', key: 'G', order: ['CORO'] };
+    expect(compartidaAtrasada({ ...s, author: '' }, s)).toBe(false);
+    expect(compartidaAtrasada(s, { ...s, notes: ['x'] })).toBe(false);
+    expect(compartidaAtrasada(s, { ...s, content: '[G]b' })).toBe(true);
+    expect(compartidaAtrasada(s, { ...s, order: ['VERSO', 'CORO'] })).toBe(true);
   });
   it('reconoce el mismo título', () => {
     expect(mismoTitulo('¡Santo santo SANTO!', 'Santo, Santo, Santo')).toBe(true);

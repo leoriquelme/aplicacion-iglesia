@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
+import { compartidaAtrasada } from '../lib/comunidad.js';
 import Icon from './Icon.jsx';
 
 /** Compartir (o dejar de compartir) una canción en la biblioteca de todas las iglesias. */
@@ -10,7 +11,7 @@ export default function CompartirCancion({ song }) {
   const [msg, setMsg] = useState('');
   if (!shareSong || !can.edit) return null;
   const shared = myShares.find((x) => x.songId === song.id);
-  const outdated = shared && (shared.content !== song.content || shared.title !== song.title || shared.key !== (song.key || ''));
+  const outdated = shared && compartidaAtrasada(shared, song);
 
   const run = async (fn, done) => {
     try { await fn(); setMsg(done); } catch (e) { setMsg(`No se pudo: ${e.message}`); }
@@ -21,7 +22,7 @@ export default function CompartirCancion({ song }) {
       <div className="share-box card">
         <span><Icon name="globe" /> <strong>Compartida</strong> con otras iglesias.</span>
         {outdated && (
-          <button className="btn small" onClick={() => run(() => shareSong(song), '✓ Copia compartida actualizada.')}>
+          <button className="btn small" onClick={() => run(() => shareSong(song, { auto: Boolean(shared.auto) }), '✓ Copia compartida actualizada.')}>
             ⟳ Actualizar la copia compartida
           </button>
         )}

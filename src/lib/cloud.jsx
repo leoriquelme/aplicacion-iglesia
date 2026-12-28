@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
   addDoc, arrayRemove, collection, deleteDoc, getCountFromServer, increment, limit, orderBy, serverTimestamp, deleteField, doc, getDoc, getDocFromServer, getDocs, onSnapshot, query, setDoc, updateDoc, where, writeBatch,
@@ -9,6 +9,7 @@ import { PRUEBA_ID, datosPrueba } from '../data/prueba.js';
 import { auth, db } from './firebase.js';
 import { DataContext, ROLES } from './store.jsx';
 import { normalize } from './chordpro.js';
+import { compartidaAtrasada } from './comunidad.js';
 import { keyOf } from './claves.js';
 import { SUBCOLECCIONES } from './colecciones.js';
 import { datosEnVivo } from './envivo.js';
@@ -401,6 +402,8 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const [members, setMembers] = useState([]);
   const [participations, setParticipations] = useState([]);
   const [myShares, setMyShares] = useState([]);
+  const compartidas = useRef([]); // lo último de myShares y shareSong, para usarlos en saveSong
+  const compartirRef = useRef(null);
   const [favorites, setFavorites] = useState([]);
   const [myNotes, setMyNotesState] = useState({});
   const [error, setError] = useState('');
@@ -490,6 +493,9 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const report = useCallback((e) => setError(`No se pudo guardar: ${e.message}`), []);
 
   const saveSong = useCallback((song) => {
+    // Si ya está compartida, la copia de la comunidad se pone al día sola.
+    const copia = song.id && compartidas.current.find((x) => x.songId === song.id);
+    if (copia && compartidaAtrasada(copia, song)) compartirRef.current(song, { auto: Boolean(copia.auto) }).catch(() => {});
     const ref = song.id ? doc(col('songs'), song.id) : doc(col('songs'));
     setDoc(ref, { ...sinId(song), updatedAt: Date.now(), ...(song.id || song.createdAt ? {} : { createdAt: Date.now() }) }).catch(report);
     return ref.id;
@@ -632,14 +638,18 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   }, [songs, col]);
 
   // ---------- Biblioteca compartida ----------
-  const shareSong = useCallback(async (song) => {
+  // auto: se compartió sola al crearla; no se afirma que alguien confirmó el permiso ni se publica el nombre de la persona.
+  const shareSong = useCallback(async (song, { auto = false } = {}) => {
     await setDoc(doc(db, 'library', `${churchId}__${song.id}`), {
       churchId, churchName: churchDoc?.name || churchName, songId: song.id,
       title: song.title, author: song.author || '', key: song.key || '', content: song.content || '',
       ...(song.order?.length ? { order: song.order } : {}),
-      sharedBy: person?.name || mySession?.name || '', confirmed: true, sharedAt: Date.now(),
+      ...(auto ? { auto: true } : { sharedBy: person?.name || mySession?.name || '', confirmed: true }), sharedAt: Date.now(),
     });
   }, [churchId, churchName, churchDoc?.name, mySession?.name, person?.name]);
+
+  compartidas.current = myShares;
+  compartirRef.current = shareSong;
 
   const unshareSong = useCallback(
     (songId) => deleteDoc(doc(db, 'library', `${churchId}__${songId}`)).catch(report),

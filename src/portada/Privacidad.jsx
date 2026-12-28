@@ -32,7 +32,7 @@ export default function Privacidad() {
           <li><strong>El Administrador y los Pastores</strong> ven tu ficha completa y tu asistencia.</li>
           <li><strong>El Dueño de la iglesia en la app y los Pastores</strong> son los únicos que ven las notas pastorales y de salud.</li>
           <li><strong>El equipo de asistencia</strong> ve quién vino a cada servicio.</li>
-          <li>Las otras iglesias no ven tus datos.</li>
+          <li>Las otras iglesias no ven tus datos. Sí ven las canciones que tu iglesia comparte (título, autor, acordes y letra) y el nombre de la iglesia.</li>
         </ul>
 
         <h2>Dónde queda</h2>

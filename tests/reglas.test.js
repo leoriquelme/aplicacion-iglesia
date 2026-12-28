@@ -381,6 +381,15 @@ describe('cuenta personal', () => {
     await unirse(cuenta('juan'), 'juan', 'ABCDEF');
     await assertFails(lib(cuenta('juan'), 'IGLESIA GRACIA'));
   });
+  it('se comparte sola al crearla (auto) o a mano confirmando el permiso, pero no sin decir cuál', async () => {
+    const lib = (extra) => setDoc(doc(cuenta('ana'), 'library', `${C}__s1`), {
+      churchId: C, churchName: 'IGLESIA GRACIA', songId: 's1', title: 'Santo', content: '[G]Santo', ...extra,
+    });
+    await assertSucceeds(lib({ auto: true }));
+    await assertFails(lib({}));
+    await assertFails(lib({ auto: false }));
+    await assertFails(lib({ auto: 'si' }));
+  });
 });
 
 describe('Super Admin', () => {

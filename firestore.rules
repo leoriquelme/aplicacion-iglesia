@@ -179,13 +179,14 @@ service cloud.firestore {
     }
 
     // ---------- Biblioteca compartida entre iglesias ----------
-    // Cada iglesia comparte voluntariamente sus canciones (confirmando que tiene permiso).
+    // Al crear una canción se comparte sola (auto), salvo que quien la crea lo desmarque. Las antiguas se comparten
+    // a mano, confirmando que hay permiso (confirmed).
     // Cualquiera con cuenta puede buscar y copiar.
     function validShare(pid, d) {
       return canEdit(d.churchId) && vigente(d.churchId)
         && pid == d.churchId + '__' + d.songId
-        && d.confirmed == true
-        && d.keys().hasOnly(['churchId', 'churchName', 'songId', 'title', 'author', 'key', 'content', 'order', 'sharedBy', 'confirmed', 'sharedAt'])
+        && (d.get('confirmed', false) == true || d.get('auto', false) == true)
+        && d.keys().hasOnly(['churchId', 'churchName', 'songId', 'title', 'author', 'key', 'content', 'order', 'sharedBy', 'confirmed', 'auto', 'sharedAt'])
         && validName(d.title) && d.content is string && d.content.size() < 20000
         && d.get('churchName', '') == church(d.churchId).name && shortText(d.get('sharedBy', ''), 60)
         && shortText(d.get('author', ''), 120) && (!('order' in d) || (d.order is list && d.order.size() <= 60));

@@ -52,13 +52,14 @@ export default function EditarCancion() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { songs, settings, saveSong, can } = useStore();
+  const { songs, settings, saveSong, shareSong, isTest, can } = useStore();
   const textRef = useRef(null);
   const pendingCursor = useRef(null);
   const existing = songs.find((s) => s.id === id);
   const [form, setForm] = useState(
     () => existing || location.state?.imported || (!id && borradorEscrito()) || { title: location.state?.titulo || (!id && leerBorrador()?.title) || '', author: '', key: 'G', content: PLANTILLA }
   );
+  const [compartir, setCompartir] = useState(true); // las canciones nuevas se comparten solas, salvo que se desmarque
   const [error, setError] = useState('');
   const [detectMsg, setDetectMsg] = useState('');
   const [verMultimedia, setVerMultimedia] = useState(false);
@@ -82,6 +83,7 @@ export default function EditarCancion() {
     return () => window.removeEventListener('beforeunload', avisar);
   }, [hayCambios]);
 
+  const sePuedeCompartir = !existing && Boolean(shareSong) && !isTest;
   const volverA = existing ? `/canciones/${existing.id}${location.search}` : '/canciones';
   const deshacerTodo = () => {
     setForm(existing);
@@ -156,7 +158,11 @@ export default function EditarCancion() {
       return;
     }
     const newId = saveSong({ ...(existing || {}), ...form, ...(existing ? { order: syncOrder(existing.order, existing.content, form.content) } : {}), title: form.title.trim(), author: form.author.trim() });
-    if (!existing) borrarBorrador();
+    if (!existing) {
+      borrarBorrador();
+      // Si no se puede (sin internet o sin permiso), la canción igual queda guardada y se puede compartir después.
+      if (sePuedeCompartir && compartir) shareSong({ ...form, id: newId, title: form.title.trim(), author: form.author.trim() }, { auto: true }).catch(() => {});
+    }
     navigate(existing ? volverA : `/canciones/${newId}`);
   };
 
@@ -305,6 +311,12 @@ export default function EditarCancion() {
               <li>Cada sección una vez; el orden se elige después.</li>
             </ul>
           </details>
+          {sePuedeCompartir && (
+            <label className="check compartir-nueva">
+              <input type="checkbox" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
+              <span>Compartir con otras iglesias <span className="muted small">(título, autor, acordes y letra)</span></span>
+            </label>
+          )}
           {error && <p className="error">{error}</p>}
           {!existing && (
             <div className="row gap">

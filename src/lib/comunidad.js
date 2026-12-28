@@ -74,6 +74,11 @@ export function conHimnos(items) {
   return [...items, ...himnos.filter((h) => !items.some((x) => mismoTitulo(x.title, h.title)))];
 }
 
+/** ¿La copia compartida quedó distinta de la canción? */
+export const compartidaAtrasada = (copia, song) => copia.title !== song.title || copia.content !== (song.content || '')
+  || (copia.author || '') !== (song.author || '') || (copia.key || '') !== (song.key || '')
+  || (copia.order || []).join('|') !== (song.order || []).join('|');
+
 /** La copia que se guarda en mi lista. */
 export function copiaDeComunidad(x, ahora = Date.now()) {
   return {
