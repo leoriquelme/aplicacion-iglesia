@@ -9,6 +9,7 @@ import { fusionarDatos } from './importarPco.js';
 import { compararPerfiles, ordenarUnion, personaUnida } from './unir.js';
 import { entradaPermisos, permisosDe } from './permisos.js';
 import { registrar, useEquipoEstacion } from './estacion.jsx';
+import { cambioVisible, conOcultos } from './ocultos.js';
 
 const Ctx = createContext(null);
 /** Campos que ya no van en la ficha visible (people/): viven en estadoPersonas/ y clasificacionPersonas/. */
@@ -56,8 +57,9 @@ export function CongregaProvider({ children }) {
     const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...publico } = p;
     const estadoPrivado = estadoPersonas.get(p.key) || { miembro, estado, motivoInactivo, fechaInactivo };
     const clasificacion = clasificacionPersonas.get(p.key) || { tipo };
-    return { ...publico, ...(verPrivado ? estadoPrivado : inactivos?.has(p.key) ? { estado: 'inactivo' } : {}), ...(verClasificacion ? clasificacion : {}) };
-  }), [peoplePublic, estadoPersonas, clasificacionPersonas, inactivos, verPrivado, verClasificacion]);
+    const visible = verPrivado && estadoPrivado.estado === 'inactivo' ? conOcultos(publico, fichas.get(p.key)) : publico;
+    return { ...visible, ...(verPrivado ? estadoPrivado : inactivos?.has(p.key) ? { estado: 'inactivo' } : {}), ...(verClasificacion ? clasificacion : {}) };
+  }), [peoplePublic, estadoPersonas, clasificacionPersonas, inactivos, verPrivado, verClasificacion, fichas]);
   const anotar = useCallback((accion, persona, detalle) => registrar(churchId, myUid, me?.name, accion, persona, detalle), [churchId, myUid, me?.name]);
 
   useEffect(() => {
@@ -98,6 +100,22 @@ export function CongregaProvider({ children }) {
     if (listaCreada && claves.length === inactivos.size && claves.every((k) => inactivos.has(k))) return;
     setDoc(doc(db, 'churches', churchId, 'listaAsistencia', 'inactivos'), { claves, at: Date.now() }).catch(() => {});
   }, [churchId, verPrivado, soloLectura, estadosListos, inactivos, listaCreada, estadoPersonas, peoplePublic]);
+  // La ficha visible la leen todos: de quien está inactivo o falleció se guardan aparte (en la ficha privada) su
+  // cumpleaños, aniversario y equipos, para que nadie vea un saludo que no corresponde. Al reactivarlo, vuelven.
+  useEffect(() => {
+    if (!churchId || !verPrivado || soloLectura || !estadosListos) return;
+    const fuera = new Set(clavesInactivas(estadoPersonas, peoplePublic));
+    const b = writeBatch(db); let n = 0;
+    peoplePublic.forEach((p) => {
+      if (n > 400) return;
+      const c = cambioVisible(p, fichas.get(p.key), fuera.has(p.key));
+      if (!c) return;
+      const borrar = (campos) => Object.fromEntries(campos.map((x) => [x, deleteField()]));
+      if (c.quitar.length || Object.keys(c.poner).length) { b.update(doc(db, 'churches', churchId, 'people', p.key), { ...c.poner, ...borrar(c.quitar) }); n++; }
+      b.set(doc(db, 'churches', churchId, 'fichas', p.key), { ocultos: c.guardar || deleteField() }, { merge: true }); n++;
+    });
+    if (n) b.commit().catch(() => {});
+  }, [churchId, verPrivado, soloLectura, estadosListos, estadoPersonas, peoplePublic, fichas]);
   // Asistencia habitual (incluida la categoría “Activo”): Admin, Pastor y Administrativo de asistencia.
   useEffect(() => {
     if (!churchId || !verClasificacion) { setClasificacionPersonas(new Map()); return undefined; }
@@ -133,12 +151,13 @@ export function CongregaProvider({ children }) {
       if ((f.motivoInactivo || p.motivoInactivo) === 'Fallecido/a' && p.estado !== 'inactivo') {
         b.set(doc(db, 'churches', churchId, 'estadoPersonas', k), { estado: 'inactivo' }, { merge: true }); n++;
       }
-      if (/^\d{4}-\d{2}-\d{2}$/.test(f.fechaNacimiento || '') && !p.birthday) cambio.birthday = f.fechaNacimiento.slice(5);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(f.aniversario || '') && p.aniversarioMD !== f.aniversario.slice(5)) cambio.aniversarioMD = f.aniversario.slice(5);
+      const seMuestra = estadosListos && p.estado !== 'inactivo'; // de los inactivos no se publica
+      if (seMuestra && /^\d{4}-\d{2}-\d{2}$/.test(f.fechaNacimiento || '') && !p.birthday) cambio.birthday = f.fechaNacimiento.slice(5);
+      if (seMuestra && /^\d{4}-\d{2}-\d{2}$/.test(f.aniversario || '') && p.aniversarioMD !== f.aniversario.slice(5)) cambio.aniversarioMD = f.aniversario.slice(5);
       if (Object.keys(cambio).length) { b.update(doc(db, 'churches', churchId, 'people', k), cambio); n++; }
     });
     if (n) b.commit().catch(() => {});
-  }, [isAdmin, verNotas, fichas, notas, people, churchId]);
+  }, [isAdmin, verNotas, fichas, notas, people, churchId, estadosListos]);
   // Listas de personas y correos enviados: Administrador y Pastor (los que ven los correos de las fichas).
   useEffect(() => {
     if (!churchId || !verPrivado) { setListas([]); return undefined; }
