@@ -1,52 +1,37 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Estilo "Luz": va después de diseno.css y solo dentro de una app abierta (.app).
-   - El color de la app baña toda la pantalla como luz; la barra de arriba sigue sólida, del color de la app (diseno.css).
-   - Títulos grandes sobre la luz, sin caja. Tarjetas translúcidas con canto blanco.
+   Estilo minimalista: va después de diseno.css y solo dentro de una app abierta (.app).
+   - Fondo liso con un toque del color de la app. El color fuerte va en la barra de arriba, los botones y los íconos.
+   - Títulos grandes sin caja. Tarjetas blancas opacas, sin borde ni transparencia: el contraste lo da el fondo.
    - Las listas largas van juntas en una sola hoja blanca con líneas finas.
    - Botones, íconos y enlaces toman el color de la app (antes azules en todas).
    ───────────────────────────────────────────────────────────────────────────── */
-
-/* Luces de cada app: --luz-1 arriba, --luz-2 a la izquierda, --luz-3 abajo. */
-[data-app='adora'] { --luz-1: #b9c3f7; --luz-2: #f7c9c4; --luz-3: #f6cf86; }
-[data-app='congrega'] { --luz-1: #b9e0f0; --luz-2: #f3e7bd; --luz-3: #b2e3ca; }
-[data-app='asistencia'] { --luz-1: #f7c0cf; --luz-2: #ddd0f7; --luz-3: #f9c9b4; }
-[data-app='iglesia'] { --luz-1: #c3bffa; --luz-2: #f5cbe1; --luz-3: #c2dafb; }
 
 :root:not([data-theme='oscuro']) .app {
   --text: #17181f; --muted: #5a5d6b;
   --primary: var(--app-letra); --primary-2: var(--app-letra);
   --primary-soft: color-mix(in srgb, var(--app) 14%, transparent);
   --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
-  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.5));
-  --glass-edge: rgba(255, 255, 255, 0.9);
-  --glass-line: rgba(23, 24, 31, 0.06);
-  --glass-shadow: 0 14px 34px -22px rgba(40, 36, 80, 0.4);
-  --glass-shadow-up: 0 20px 44px -20px rgba(40, 36, 80, 0.45);
+  --glass: #ffffff; --glass-edge: transparent; --glass-line: rgba(23, 24, 31, 0.08);
+  --glass-chrome: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 1px 2px rgba(23, 24, 31, 0.05);
+  --glass-shadow-up: 0 16px 34px -20px rgba(23, 24, 31, 0.35);
+  --shadow: var(--glass-shadow); --shadow-float: var(--glass-shadow-up);
+  --campo: #ffffff;
   --radius: 26px;
   color: var(--text);
 }
+/* El fondo va en html, que en Safari del iPhone sí llega hasta el borde de la pantalla */
+:root:not([data-theme='oscuro']):has(.app[data-app='adora']) { --bg: #f8f1e4; }
+:root:not([data-theme='oscuro']):has(.app[data-app='congrega']) { --bg: #eaf3ee; }
+:root:not([data-theme='oscuro']):has(.app[data-app='asistencia']) { --bg: #f8eeee; }
+:root:not([data-theme='oscuro']):has(.app[data-app='iglesia']) { --bg: #f0eef9; }
+/* Dentro de una tarjeta blanca, los campos y botones secundarios van en gris para que se distingan */
+:root:not([data-theme='oscuro']) .app :is(.card, .modal, .song-blocks) { --campo: #f5f5f7; }
 :root[data-theme='oscuro'] .app {
   --primary: var(--app-letra); --primary-2: var(--app-letra);
   --primary-soft: color-mix(in srgb, var(--app-letra) 16%, transparent);
   --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
 }
-
-/* ── Fondo ─────────────────────────────────────────────────────────────── */
-/* El color de base va en html, que sí llega hasta el borde de la pantalla; .app::before solo pone las luces. */
-:root:not([data-theme='oscuro']):has(.app) { background: #f8f8fb; }
-body:has(.app)::before { display: none; }
-:root:not([data-theme='oscuro']) .app::before {
-  background:
-    radial-gradient(75% 38% at 62% 10%, var(--luz-1), transparent),
-    radial-gradient(70% 34% at 0% 42%, var(--luz-2), transparent),
-    radial-gradient(85% 42% at 8% 78%, var(--luz-3), transparent);
-}
-:root[data-theme='oscuro'] .app::before {
-  background:
-    radial-gradient(80% 40% at 62% 6%, color-mix(in srgb, var(--luz-1) 30%, transparent), transparent),
-    radial-gradient(85% 42% at 0% 80%, color-mix(in srgb, var(--luz-3) 20%, transparent), transparent);
-}
-.app:has(.lobby-iglesia)::after { display: none; }
 
 /* ── Títulos ───────────────────────────────────────────────────────────── */
 .saludo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; margin: 0.2rem 0.2rem 0.5rem; color: var(--muted); }
@@ -62,16 +47,18 @@ body:has(.app)::before { display: none; }
 
 /* ── Botones e íconos con el color de la app ───────────────────────────── */
 .app .btn.primary {
-  color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2));
-  box-shadow: 0 10px 22px -12px var(--app);
+  color: var(--app-tinta); background: var(--app); box-shadow: none;
 }
-.app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.85); box-shadow: 0 2px 8px -4px rgba(40, 36, 80, 0.3); }
+.app .btn:not(.primary, .ghost) { background: #ffffff; border-color: transparent; box-shadow: none; }
+.app :is(.card, .modal, .song-blocks) .btn:not(.primary, .ghost) { background: #f1f1f4; }
 :root[data-theme='oscuro'] .app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.1); }
 .app :is(.bloque-icono, .logo-tarjeta, .bloque-musica-icono):not(img) {
-  color: var(--app-tinta); background: linear-gradient(150deg, var(--app-2), var(--app)); border-radius: 50%;
-  box-shadow: 0 8px 18px -10px var(--app);
+  color: var(--app-tinta); background: var(--app); border-radius: 50%; box-shadow: none;
 }
-.app .uso-barra > span { background: linear-gradient(90deg, var(--app), var(--app-2)); }
+.app .uso-barra > span { background: var(--app); }
+
+:root[data-theme='oscuro'] .app .btn.primary { color: var(--app-tinta); }
+.app :is(.filtro-chip, .cg .cg-tag) { box-shadow: none; }
 
 /* ── Barra de abajo ────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
@@ -82,7 +69,7 @@ body:has(.app)::before { display: none; }
 }
 
 /* ── Canciones: una sola hoja, con tapa y tono ─────────────────────────── */
-.app .song-blocks { gap: 0; margin-top: 0.7rem; border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--glass-shadow); }
+.app .song-blocks { gap: 0; margin-top: 0.7rem; border-radius: var(--radius); overflow: hidden; background: var(--surface); border: 1px solid var(--glass-edge); }
 .app .song-block { gap: 0.85rem; min-height: 4.6rem; padding: 0.65rem 0.95rem; background: none; border: 0; border-radius: 0; box-shadow: none; position: relative; }
 .app .song-blocks li + li .song-block::before { content: ''; position: absolute; top: 0; right: 0; left: 4.8rem; border-top: 1px solid var(--border); }
 .app .song-block:active { background: var(--primary-soft); }
@@ -113,8 +100,12 @@ body:has(.app)::before { display: none; }
 .app .song-block .key-pill { min-width: 2.5rem; padding: 0.45rem 0.6rem; border-radius: 0.8rem; text-align: center; font-size: 0.95rem; color: var(--text); background: rgba(23, 24, 31, 0.06); }
 :root[data-theme='oscuro'] .app .song-block .key-pill { background: rgba(255, 255, 255, 0.1); }
 
+:root:not([data-theme='oscuro']) .app .modal { background: #ffffff; }
+:root:not([data-theme='oscuro']) .app .topbar::before { background: #ffffff; }
+:root:not([data-theme='oscuro']) .app .cg-estacion-buscar { background: var(--bg); }
+
 /* ── Tarjetas ──────────────────────────────────────────────────────────── */
-.app .card { border-width: 1.5px; }
+.app .bloque-consejo.es-novedad { background: var(--glass); }
 .app .bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--app) 45%, transparent); }
 .app .cg-apps .cg-app { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -122,7 +113,7 @@ body:has(.app)::before { display: none; }
 :root[data-theme='oscuro'] .app :is(.lobby-opciones-boton, .lobby-perfil, .lobby-etiquetas .cg-chip) { color: var(--app-letra); }
 
 /* Presentar, en la barra de la canción: igual que los demás botones principales */
-.app .barra-btn.barra-presentar { color: var(--app-tinta); background: linear-gradient(100deg, var(--app), var(--app-2)); }
+.app .barra-btn.barra-presentar { color: var(--app-tinta); background: var(--app); }
 
 /* ── Canciones del próximo servicio (Inicio): fila que se desliza de lado ─ */
 .carrusel-evento { margin: -0.5rem 0.2rem 0.6rem; }
@@ -150,9 +141,7 @@ body:has(.app)::before { display: none; }
 .app .cg .cg-tarjeta.presente.ayudando { --primary: #2d58e6; --primary-2: #4a72f4; }
 :root[data-theme='oscuro'] .app .cg .cg-tarjeta.presente.ayudando { --primary: #86a2ff; --primary-2: #a9bdff; }
 
-/* ── Adora, más liviana: luces más suaves, una sola hoja por lista y líneas finas en vez de cajas ─ */
-:root:not([data-theme='oscuro']) [data-app='adora'] { --luz-1: #d5dbfb; --luz-2: #fbe3e0; --luz-3: #fae6bd; }
-
+/* ── Una sola hoja por lista y líneas finas en vez de cajas ────────────── */
 .fecha-cuadro {
   flex: none; display: grid; place-content: center; width: 3.1rem; height: 3.3rem; border-radius: 1rem; text-align: center;
   line-height: 1.1; color: var(--text); background: rgba(23, 24, 31, 0.05);
