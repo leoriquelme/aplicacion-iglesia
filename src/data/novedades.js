@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-28-imprimir-cancion', fecha: '2026-12-28', icono: 'print', to: '/canciones', boton: 'Ver canciones',
+    titulo: 'Imprime una canción',
+    texto: 'Abre una canción, toca Opciones y luego Imprimir: sale una hoja limpia con la letra y los acordes, en el tono que elegiste.',
+  },
+  {
     id: 'n-2026-12-28-compartir-solas', fecha: '2026-12-28', icono: 'globe', to: '/canciones/biblioteca', boton: 'Agregar una canción',
     titulo: 'Comparte tus canciones con la comunidad',
     texto: 'Al agregar una canción aceptas ser responsable de su letra, y queda disponible en la comunidad con tu nombre. Si prefieres, la guardas solo para tu iglesia.',
