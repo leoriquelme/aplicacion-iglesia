@@ -1374,7 +1374,7 @@ img.logo-chip { background: #fff; }
 :root[data-theme='oscuro'] .content .song-tarjetas .sec-chip { background: color-mix(in srgb, var(--sec, var(--border)) 35%, var(--surface)); color: var(--text); }
 :root[data-theme='oscuro'] .sec-abrev { background: var(--bg); }
 
-/* Hoja "Cambiar tonalidad" que sube desde abajo */
+/* Hojas que suben desde abajo */
 .hoja-fondo { align-items: flex-end; padding: 0; }
 .hoja-abajo {
   width: 100%; max-width: 34rem; margin: 0 auto; background: var(--bg); color: var(--text);
@@ -1385,36 +1385,41 @@ img.logo-chip { background: #fff; }
 .hoja-cabeza { display: grid; grid-template-columns: 2.8rem 1fr 2.8rem; align-items: center; margin-bottom: 1rem; }
 .hoja-cabeza h2 { margin: 0; text-align: center; font-size: 1.15rem; }
 .hoja-cerrar { width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 0; background: var(--surface); box-shadow: var(--shadow); font-size: 1.1rem; cursor: pointer; color: var(--text); }
-.hoja-original { color: var(--primary); font-weight: 600; margin: 0 0 0.5rem; }
-.notas-grilla {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; padding: 0.3rem;
-  background: color-mix(in srgb, var(--border) 60%, var(--bg)); border-radius: 14px;
+
+/* Tono en un piano y capo en un mástil: baja y suave, para seguir viendo la canción detrás */
+.tono-fondo { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; background: linear-gradient(transparent 30%, rgba(20, 14, 4, 0.16)); }
+.tono-hoja { --hueso: #fffdf8; --ebano: #6b6152; --madera: #e9dcc5; --cuerda: rgba(92, 68, 34, 0.35); padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(40, 25, 0, 0.14); touch-action: manipulation; }
+.tono-cabeza { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.tono-cabeza h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; }
+.tono-cabeza button { min-height: 2.75rem; border: 0; background: none; font: inherit; font-size: 0.95rem; color: var(--app-letra); cursor: pointer; }
+.tono-cabeza .tono-listo { font-weight: 700; padding: 0 0.2rem 0 0.6rem; }
+.tono-nota { margin: 0 0 0.5rem; }
+.piano { position: relative; display: flex; gap: 2px; height: 5.5rem; }
+.piano-tecla {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.15rem; padding: 0 0 0.3rem;
+  border: 0; border-radius: 3px 3px 9px 9px; background: var(--hueso); color: #4a4438; box-shadow: 0 1px 3px rgba(60, 40, 0, 0.14); font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.1; cursor: pointer;
 }
-.nota-btn {
-  height: 3.4rem; border: 0; border-radius: 10px; background: var(--surface); color: var(--text);
-  font: inherit; font-size: 1.1rem; cursor: pointer;
+.piano-tecla.negra { position: absolute; top: 0; width: 11.5%; height: 3.2rem; transform: translateX(-50%); border-radius: 2px 2px 7px 7px; background: var(--ebano); color: #fff; font-size: 0.8rem; }
+.piano-tecla[aria-pressed='true'] { background: var(--app); color: var(--app-tinta); font-weight: 800; }
+.piano-tecla i { width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--app); }
+.piano-tecla[aria-pressed='true'] i { background: var(--app-tinta); }
+.tono-capo-texto { margin: 0.7rem 0 0.35rem; color: var(--muted); font-size: 0.92rem; }
+.tono-capo-texto b { color: var(--text); }
+.mastil {
+  position: relative; display: grid; grid-template-columns: repeat(8, 1fr); height: 2.75rem; border-radius: 8px; overflow: hidden; cursor: pointer; touch-action: pan-y;
+  background: repeating-linear-gradient(transparent 0 0.38rem, var(--cuerda) 0.38rem calc(0.38rem + 1px)) var(--madera);
 }
-.nota-btn.elegida { background: var(--lila-fg); color: #fff; font-weight: 700; }
-.notas-grilla.fijo .nota-btn { opacity: 0.6; cursor: default; }
-.alteraciones {
-  display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; margin-top: 0.6rem;
-  background: var(--surface); border-radius: 14px; overflow: hidden;
-}
-.alteraciones span { height: 1.6rem; background: var(--border); }
-.alteraciones button { height: 3rem; border: 0; background: transparent; font-size: 1.4rem; color: var(--text); cursor: pointer; }
-.alteraciones button.elegida { background: var(--lila-bg); color: var(--lila-fg); font-weight: 700; }
-.hoja-resultado { margin: 0.7rem 0 0; color: var(--muted); }
-.hoja-resultado strong { color: var(--text); }
-.hoja-sub { margin: 1.3rem 0 0.5rem; font-size: 1.05rem; font-weight: 600; }
-.cejilla { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
-.cejilla > button {
-  width: 3rem; height: 3rem; border-radius: 12px; border: 0; background: var(--surface); font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--text);
-}
-.cejilla > button:disabled { opacity: 0.35; }
-.cejilla-num { font-size: 1.6rem; font-weight: 700; min-width: 4.2rem; text-align: center; }
-.cejilla-num small { font-size: 0.6em; font-weight: 500; color: var(--muted); vertical-align: super; }
-.hoja-guardar { width: 100%; margin-top: 1.4rem; }
-.hoja-guardar:disabled { background: var(--border); color: var(--muted); border-color: transparent; }
+.traste { display: grid; place-items: center; border-right: 1px solid var(--cuerda); }
+.traste:first-child { border-right: 4px solid var(--hueso-traste, var(--ebano)); }
+.traste:last-of-type { border-right: 0; }
+.traste i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--hueso-traste, var(--ebano)); opacity: 0.5; }
+.mastil-capo { position: absolute; top: 2px; bottom: 2px; width: 0.8rem; transform: translateX(-50%); border-radius: 6px; background: var(--app); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); transition: left 0.15s; }
+.mastil-formas { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: 0.15rem; }
+.mastil-formas button { min-width: 0; min-height: 2.75rem; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 0.92rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.mastil-formas small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 500; }
+.mastil-formas [aria-pressed='true'] { background: color-mix(in srgb, var(--app) 24%, transparent); }
+:root[data-theme='oscuro'] .tono-hoja { --hueso: #d9d3c6; --ebano: #453f36; --madera: #5a4a34; --cuerda: rgba(255, 240, 210, 0.3); --hueso-traste: #d9d3c6; }
+@media (prefers-reduced-motion: reduce) { .mastil-capo { transition: none; } }
 .orden-fila .order-rail-list { width: auto; }
 .orden-fila { gap: 0.35rem; } .orden-fila .order-rail-list { gap: 0.45rem; } .orden-fila .rail-item button { min-width: 2.75rem; height: 2.75rem; }
 
