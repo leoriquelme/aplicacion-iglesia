@@ -82,8 +82,8 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
 /** Pestañas de Congrega según los permisos. La asistencia ahora vive en su propia app (pestanasAsistencia). */
 export function pestanasCongrega(p) {
   const t = ['inicio']; // quien no ve personas tiene el Inicio del hermano
-  if (p.verPersonas) t.push('personas');
-  else t.push('hermanos', 'oracion', 'perfil'); // la agenda se abre desde el Inicio
+  if (p.verPersonas) t.push('personas', 'equipos');
+  else t.push('hermanos', 'oracion', 'perfil'); // la agenda y los equipos se abren desde el Inicio
   t.push('ajustes');
   return t;
 }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import Avatares from './Avatares.jsx';
 import { useStore } from '../lib/store.jsx';
-import { GRUPOS } from '../lib/participacion.js';
+import { GRUPOS, esDeAmbito, personasPorEquipo } from '../lib/participacion.js';
 
 const MAX = 12;
 
@@ -94,23 +94,22 @@ export function EquiposPerfil() {
   );
 }
 
-/** En Mi iglesia: resumen de mis equipos y de quiénes sirven en cada uno. */
-export default function ResumenEquipos() {
-  const { me, people = [] } = useStore();
+/** Mis equipos y quiénes sirven en cada uno. `ambito`: 'banda' (Adora) o 'equipos' (los demás, en Mi iglesia). */
+export default function ResumenEquipos({ ambito, people, perfil }) {
+  const { me } = useStore();
   if (!me) return null;
-  const mine = me.teams || [];
-  const porEquipo = new Map();
-  for (const p of people) for (const t of p.teams || []) porEquipo.set(t, [...(porEquipo.get(t) || []), p]);
-  const equipos = [...porEquipo.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'es'));
+  const banda = ambito === 'banda';
+  const mine = (me.teams || []).filter((t) => esDeAmbito(t, ambito));
+  const equipos = personasPorEquipo(people, ambito);
   return (
     <section className="card resumen-equipos">
       <div className="row between wrap">
-        <h2 style={{ margin: 0 }}>Quién sirve en cada uno</h2>
-        <Link className="btn small ghost" to="/ajustes">Elegir mis equipos</Link>
+        <h2 style={{ margin: 0 }}>{banda ? 'Quién toca y canta' : 'Quién sirve en cada uno'}</h2>
+        <Link className="btn small ghost" to={perfil}>Elegir los míos</Link>
       </div>
       <p className="small">
-        <span className="muted">Mis equipos: </span>
-        {mine.length ? mine.join(' · ') : <span className="muted">ninguno</span>}
+        <span className="muted">{banda ? 'Yo: ' : 'Mis equipos: '}</span>
+        {mine.length ? mine.join(' · ') : <span className="muted">{banda ? 'todavía no elijo instrumento o voz' : 'ninguno'}</span>}
       </p>
       {equipos.length > 0 && (
         <ul className="equipos-lista">

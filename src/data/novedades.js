@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-28-equipos-mi-iglesia', fecha: '2026-12-28', icono: 'users', to: '/congrega/equipos', boton: 'Ver los equipos',
+    titulo: 'Los equipos ahora están en Mi iglesia',
+    texto: 'En Adora queda solo la banda: quienes tocan y cantan. Sonido, proyección, bienvenida y los demás equipos están en Mi iglesia, y ahí mismo te anotas para servir.',
+  },
+  {
     id: 'n-2026-12-28-imprimir-cancion', fecha: '2026-12-28', icono: 'print', to: '/canciones', boton: 'Ver canciones',
     titulo: 'Imprime una canción',
     texto: 'Abre una canción, toca Opciones y luego Imprimir: sale una hoja limpia con la letra y los acordes, en el tono que elegiste.',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorDe, degradeDe, grupoDe, historial, iniciales, inscritosPorGrupo, participationId, personasParaProponer } from './participacion.js';
+import { colorDe, degradeDe, esBanda, grupoDe, gruposDe, historial, iniciales, inscritosPorGrupo, participationId, personasParaProponer, personasPorEquipo } from './participacion.js';
 
 const now = new Date(2026, 10, 19, 12, 0);
 const events = [
@@ -16,6 +16,20 @@ describe('participación', () => {
     expect(g.map((x) => [x.id, x.personas.map((y) => y.personKey)])).toEqual([
       ['instrumentos', ['luis']], ['voces', ['ana']], ['multimedia', []], ['otros', []],
     ]);
+  });
+  it('la banda son instrumentos y voces, también escritos a mano', () => {
+    for (const r of ['Bajo', 'Coro', 'Violonchelo', 'Equipo de Alabanza', 'Adoración', 'Percusión']) expect(esBanda(r), r).toBe(true);
+    for (const r of ['Sonido', 'Proyección', 'Multimedia', 'Bienvenida', 'Varones', 'Diácono', 'Trabajo social', '']) expect(esBanda(r), r).toBe(false);
+  });
+  it('cada equipo y cada inscrito sale en una sola app', () => {
+    const lista = [p('a', 'ana', 'Coro'), p('a', 'luis', 'Alabanza'), p('a', 'eva', 'Sonido'), p('a', 'rosa', 'Niños')];
+    const de = (ambito) => inscritosPorGrupo(lista, 'a', ambito).flatMap((g) => g.personas.map((x) => x.personKey));
+    expect(de('banda')).toEqual(['ana', 'luis']);
+    expect(de('equipos')).toEqual(['eva', 'rosa']);
+    expect([...gruposDe('banda'), ...gruposDe('equipos')].map((g) => g.id)).toEqual(['instrumentos', 'voces', 'multimedia']);
+    const people = [{ key: 'ana', teams: ['Coro', 'Niños'] }, { key: 'eva', teams: ['Sonido', 'Niños'] }, { key: 'leo' }];
+    expect(personasPorEquipo(people, 'banda').map(([t, ps]) => [t, ps.length])).toEqual([['Coro', 1]]);
+    expect(personasPorEquipo(people, 'equipos').map(([t, ps]) => [t, ps.length])).toEqual([['Niños', 2], ['Sonido', 1]]);
   });
   it('cuenta solo los últimos 3 meses y eventos ya realizados', () => {
     const h = historial([

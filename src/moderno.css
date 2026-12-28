@@ -236,3 +236,8 @@
 .app .present-menu-panel { background: #181818; }
 .app .present-menu-panel select { border-color: #4a4a4a; }
 .app .present .seg-toggle .on { color: #10131f; }
+
+/* Mi iglesia → Equipos: los demás servicios, para abrirlos y anotarse. */
+.equipos-servicio { width: 100%; padding: 0.75rem 1rem; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.cg .participacion, .cg .cg-stack > .bloque-titulo { margin-top: 0; margin-bottom: 0; }
+.participacion .otros-equipos { margin: 0.8rem 0 0; }

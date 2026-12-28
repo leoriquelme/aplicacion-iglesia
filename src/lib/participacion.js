@@ -28,12 +28,37 @@ export function grupoDe(role) {
   return GRUPOS.find((g) => g.roles.includes(role))?.id || 'otros';
 }
 
+/**
+ * La banda (instrumentos y voces) se ve en Adora; los demás equipos, en Mi iglesia.
+ * También cuentan los nombres escritos a mano o importados que son de música (Alabanza, Violonchelo…).
+ */
+const GRUPOS_BANDA = ['instrumentos', 'voces'];
+const DE_MUSICA = /\b(alabanza|adoracion|banda|musica|musicos?|coros?|coristas?|voz|voces|cantantes?|instrumentos?|cuerdas|guitarras?|bajo|bajista|bateria|baterista|teclados?|tecladista|piano|pianista|percusion|cajon|violin(es)?|viola|violonc?helo|chelo|cello|contrabajo|flauta|saxo|saxofon|trompeta|trombon|clarinete|ukelele|charango|acordeon|armonica|arpa|organo)\b/;
+export function esBanda(role = '') {
+  const grupo = grupoDe(role);
+  if (grupo !== 'otros') return GRUPOS_BANDA.includes(grupo);
+  return DE_MUSICA.test(role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+}
+
+/** Lo que muestra cada app: 'banda' (Adora) o 'equipos' (Mi iglesia). */
+export const esDeAmbito = (role, ambito) => esBanda(role) === (ambito === 'banda');
+
+/** Los grupos que se ofrecen en cada app. */
+export const gruposDe = (ambito) => GRUPOS.filter((g) => g.roles.length && GRUPOS_BANDA.includes(g.id) === (ambito === 'banda'));
+
+/** Quiénes sirven en cada equipo: [[equipo, [personas]]], el más numeroso primero. */
+export function personasPorEquipo(people, ambito) {
+  const m = new Map();
+  for (const p of people) for (const t of p.teams || []) if (esDeAmbito(t, ambito)) m.set(t, [...(m.get(t) || []), p]);
+  return [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'es'));
+}
+
 /** Id del registro: uno por persona y evento, así nadie queda con dos roles en el mismo servicio. */
 export const participationId = (eventId, personKey) => `${eventId}__${personKey}`;
 
-/** Inscritos de un evento, agrupados como GRUPOS. */
-export function inscritosPorGrupo(participations, eventId) {
-  const mine = participations.filter((p) => p.eventId === eventId);
+/** Inscritos de un evento, agrupados como GRUPOS. Con `ambito`, solo los de esa app. */
+export function inscritosPorGrupo(participations, eventId, ambito) {
+  const mine = participations.filter((p) => p.eventId === eventId && (!ambito || esDeAmbito(p.role, ambito)));
   return GRUPOS.map((g) => ({
     ...g,
     personas: mine

@@ -9,7 +9,7 @@ import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import { tipoSiAporta } from './eventos.js';
 import { nombreDe, useCongrega } from './datos.jsx';
-import { AccesoDirectorio, AccesoOracion } from './Accesos.jsx';
+import { AccesoDirectorio, AccesoEquipos, AccesoOracion } from './Accesos.jsx';
 
 const MAX_EVENTOS = 4;
 
@@ -47,6 +47,7 @@ export default function InicioHermano() {
       </section>
 
       <AccesoOracion />
+      <AccesoEquipos />
       <AccesoDirectorio />
 
       <Cumpleanos />
