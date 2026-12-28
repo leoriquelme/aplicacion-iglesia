@@ -546,9 +546,11 @@ input[type='range'] { accent-color: var(--primary); }
 .cg .cg-tarjeta.presente .cg-tarjeta-meta { color: var(--ok); }
 .cg .cg-tarjeta.presente.ayudando .cg-tarjeta-meta { color: var(--primary); }
 .cg .cg-tarjeta-nombre { font-weight: 750; letter-spacing: -0.01em; }
-/* Asistencia / Voluntario / Visita bajo cada tarjeta: que quepan las tres palabras */
-.cg .cg-tipo-estacion { display: flex; width: 100%; }
-.cg .cg-tipo-estacion button { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.1rem; min-height: 2.3rem; font-size: 0.78rem; letter-spacing: -0.015em; }
+/* Asistencia / Voluntario / Visita bajo cada tarjeta: cada botón ocupa según el largo de su palabra
+   (iguales, las largas se salían de la pastilla) y la letra se ajusta al ancho de la tarjeta.
+   Si aun así no caben, la última baja a otra línea. */
+.cg .cg-tipo-estacion { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 0; padding: 2px; width: 100%; }
+.cg .cg-tipo-estacion button { flex: 1 1 auto; padding: 0.3rem 2px; min-height: 2.3rem; font-size: clamp(0.6875rem, 7.1cqi, 0.8125rem); letter-spacing: -0.015em; white-space: nowrap; text-align: center; }
 .cg .cg-tipo-estacion button[aria-pressed='true'] { color: var(--text); }
 .cg .cg-barra-final .btn { min-height: 3.4rem; font-size: 1.08rem; box-shadow: var(--glass-shadow-up); }
 .cg .cg-barra-final .cg-agregar-visita { background: var(--glass-chrome); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
