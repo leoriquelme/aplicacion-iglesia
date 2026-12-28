@@ -637,6 +637,15 @@ describe('Congrega: familias, fichas privadas y asistencia', () => {
     await assertSucceeds(getDocs(collection(ana(), 'churches', C, 'cuentas')));
     await assertFails(c(cuenta('pedro'), 'pedro'));
   });
+  it('gráficos: un hermano o el Director musical no leen nada de lo que los alimenta; el Pastor sí', async () => {
+    const COLECCIONES = ['asistencia', 'fichas', 'estadoPersonas', 'clasificacionPersonas'];
+    const leer = (n) => getDocs(collection(cuenta('juan'), 'churches', C, n));
+    for (const n of COLECCIONES) await assertFails(leer(n));
+    await assertSucceeds(updateDoc(doc(ana(), 'churches', C, 'members', 'juan'), { role: 'director' }));
+    for (const n of COLECCIONES) await assertFails(leer(n));
+    await assertSucceeds(updateDoc(doc(ana(), 'churches', C, 'members', 'juan'), { role: 'colaborador', perfiles: ['pastor'] }));
+    for (const n of COLECCIONES) await assertSucceeds(leer(n));
+  });
   it('familias: los miembros leen, solo el Administrador escribe', async () => {
     await assertSucceeds(setDoc(doc(ana(), 'churches', C, 'families', 'f1'), { name: 'Rojas Muñoz' }));
     await assertSucceeds(getDoc(doc(cuenta('juan'), 'churches', C, 'families', 'f1')));

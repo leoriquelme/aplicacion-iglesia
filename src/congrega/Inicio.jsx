@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
 import { todayISO } from '../lib/dates.js';
-import { RANGOS, TIPOS, activo, esMiembro, nombreDe, nombreTipo, useCongrega } from './datos.jsx';
+import { activo, esMiembro, nombreDe, useCongrega } from './datos.jsx';
 import { sugerencias, teExtranamos } from './sugerencias.js';
 import { linkWhatsApp, saludoExtranamos } from '../lib/saludos.js';
 import { EnlazarCuentas } from './UnirPerfiles.jsx';
-import { AccesoAgenda, AccesoOracion } from './Accesos.jsx';
-import { TIPOS_EVENTO, etiquetaTipo, resumenPorTipo, tipoEvento } from './eventos.js';
+import { AccesoAgenda, AccesoGraficos, AccesoOracion } from './Accesos.jsx';
+import { ListaQuienes, VerQuienes } from './Quienes.jsx';
+import { etiquetaTipo, resumenPorTipo, tipoEvento } from './eventos.js';
 
 const corto = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }).replace('.', '');
 
@@ -30,49 +31,6 @@ const cuando = (d) => (d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : d === -1 ? 'Ayer'
 // Ventanas del Inicio: cumpleaños desde ayer hasta 7 días más; aniversarios desde ayer hasta 15 días más.
 export const VENTANA_CUMPLE = 7;
 export const VENTANA_ANIVERSARIO = 15;
-
-// Filtro del gráfico de asistencia. Niños: rango Bebé o Niño (o marcado como niño si no tiene rango).
-export const EDADES_NINOS = ['Bebé', 'Niño'];
-export const esNino = (p) => EDADES_NINOS.includes(p?.rangoEdad) || (!p?.rangoEdad && p?.esNino === true);
-export const FILTROS_EDAD = [['todos', 'Todos'], ['adultos', 'Adultos'], ['ninos', 'Niños']];
-export const pasaFiltro = (p, f) => f === 'todos' || (f === 'ninos' ? esNino(p) : !esNino(p));
-
-/** Botón circular para ver (y editar) a las personas detrás de un gráfico. */
-function VerQuienes({ titulo, grupos, onAbrir }) {
-  const n = new Set(grupos.flatMap((g) => g.ps.map((p) => p.key))).size;
-  return (
-    <button type="button" className="cg-ver-quienes" onClick={() => onAbrir({ titulo, grupos })} aria-label={`Ver a las ${n} personas de ${titulo}`} title="Ver y editar a estas personas">
-      <span aria-hidden="true">👥</span>
-    </button>
-  );
-}
-
-function ListaQuienes({ abierto, onCerrar }) {
-  if (!abierto) return null;
-  const grupos = abierto.grupos.filter((g) => g.ps.length);
-  return (
-    <div className="modal-fondo" role="dialog" aria-modal="true" aria-label={abierto.titulo} onClick={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div className="modal cg-stack cg-quienes">
-        <div className="cg-row cg-entre"><h2>{abierto.titulo}</h2><button type="button" className="btn small ghost" onClick={onCerrar} aria-label="Cerrar">✕</button></div>
-        {!grupos.length && <div className="muted cg-vacio">No hay personas aquí.</div>}
-        {grupos.map((g) => (
-          <details key={g.label} open={grupos.length === 1}>
-            <summary><strong>{g.label}</strong> <span className="muted">· {g.ps.length}</span></summary>
-            <div className="cg-lista">
-              {[...g.ps].sort((a, b) => nombreDe(a).localeCompare(nombreDe(b))).map((p) => (
-                <div key={p.key} className="cg-item">
-                  <Avatar name={nombreDe(p)} personKey={p.key} photo={p.photo || ''} size="md" />
-                  <Link className="cg-quien" to={`/congrega/personas/${p.key}`}><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{[nombreTipo(p.tipo), p.rangoEdad].filter(Boolean).join(' · ')}</span></Link>
-                  <Link className="btn small" to={`/congrega/personas/${p.key}?editar=1`}>Editar</Link>
-                </div>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 const DESCARTADAS = 'congrega.sugerenciasDescartadas';
 const leerDescartadas = () => { try { return new Set(JSON.parse(localStorage.getItem(DESCARTADAS) || '[]')); } catch { return new Set(); } };
@@ -183,56 +141,6 @@ function SugerirDatosMiembros({ people, fichas, churchId, myUid }) {
   );
 }
 
-function Panel({ titulo, sub, grupos, ver, onAbrir, ancho, children, extra }) {
-  return (
-    <section className={`card cg-panel${ancho ? ' ancho' : ''}`}>
-      <div className="cg-panel-head"><h3>{titulo}</h3>{ver && grupos && <VerQuienes titulo={titulo} grupos={grupos} onAbrir={onAbrir} />}{extra}</div>
-      {sub && <p className="muted">{sub}</p>}
-      {children}
-    </section>
-  );
-}
-
-function Barras({ items, vacio = 'Sin datos todavía.' }) {
-  if (!items.length) return <div className="muted cg-vacio">{vacio}</div>;
-  const max = Math.max(1, ...items.map((i) => i.v));
-  return (
-    <div className="cg-barras">
-      {items.map((it) => (
-        <div key={it.label} className="cg-barra" title={`${it.label}: ${it.v}`}>
-          <span>{it.label}</span>
-          <div className="cg-track"><div style={{ width: `${Math.max(2, Math.round((it.v / max) * 100))}%` }} /></div>
-          <b>{it.v}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Linea({ puntos }) {
-  const W = 640; const H = 260; const L = 44; const R = 20; const T = 30; const B = 40;
-  const max = Math.max(5, ...puntos.map((p) => p.v));
-  const tope = Math.ceil(max / 10) * 10;
-  const x = (i) => L + (puntos.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (puntos.length - 1));
-  const y = (v) => T + (H - T - B) * (1 - v / tope);
-  const d = puntos.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
-  const paso = Math.ceil(puntos.length / 4);
-  return (
-    <svg className="cg-linea" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Asistencia por evento">
-      {[0, tope / 2, tope].map((g) => <g key={g}><line x1={L} x2={W - R} y1={y(g)} y2={y(g)} /><text x={L - 6} y={y(g) + 7} textAnchor="end">{g}</text></g>)}
-      {puntos.length > 1 && <path className="area" d={`${d} L${x(puntos.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`} />}
-      <path className="trazo" d={d} />
-      {puntos.map((p, i) => (
-        <g key={p.id}>
-          <circle className="punto" cx={x(i)} cy={y(p.v)} r={i === puntos.length - 1 ? 8 : 5.5}><title>{`${p.label}: ${p.v}`}</title></circle>
-          {(puntos.length - 1 - i) % paso === 0 && <text x={x(i)} y={H - 8} textAnchor={i === puntos.length - 1 ? 'end' : 'middle'}>{p.corto}</text>}
-        </g>
-      ))}
-      {puntos.length > 0 && <text className="valor" x={x(puntos.length - 1)} y={y(puntos[puntos.length - 1].v) - 16} textAnchor="end">{puntos[puntos.length - 1].v}</text>}
-    </svg>
-  );
-}
-
 function Recordatorio({ r, titulo, sub, onClick }) {
   return (
     <button type="button" className="cg-rec" onClick={onClick}>
@@ -243,11 +151,8 @@ function Recordatorio({ r, titulo, sub, onClick }) {
 }
 
 export default function Inicio() {
-  const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, aplicarCambio, admin, church, inactivos } = useCongrega();
+  const { people, events = [], asistencia, fichas, familias, churchId, myUid, verPrivado: isAdmin, verClasificacion, verAsistencia: marca, pastor, asisAdmin, verGraficos, aplicarCambio, admin, church, inactivos } = useCongrega();
   const [quienes, setQuienes] = useState(null);
-  const [filtroEdad, setFiltroEdad] = useState('todos');
-  // null = aún no elige: se parte en el Servicio de Adoración (culto), la reunión principal.
-  const [filtroElegido, setFiltroTipo] = useState(null);
   // El círculo para ver y editar a las personas de cada gráfico: Administrativo de asistencia, Pastor y Administrador.
   const ver = pastor || asisAdmin;
   const porKey = new Map(people.map((p) => [p.key, p]));
@@ -261,7 +166,6 @@ export default function Inicio() {
   // Se compara con el anterior del mismo tipo: una reunión de oración no se mide contra un domingo.
   const ult = evs[0]; const ant = ult && evs.slice(1).find((e) => tipoEvento(e) === tipoEvento(ult));
   const nUlt = ult ? conteo.get(ult.id) : 0;
-  const recientes = evs.slice(0, 4);
   const mes = hoy.slice(0, 7);
   const visitasMes = people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes).length;
   const proxEventos = events.filter((e) => e.date && e.date >= hoy).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
@@ -272,38 +176,15 @@ export default function Inicio() {
   const parejas = new Map();
   anivRaw.forEach((a) => { const k = `${a.p.familiaId || a.p.key}|${a.next.getTime()}`; if (!parejas.has(k)) parejas.set(k, { ...a, nombres: [] }); parejas.get(k).nombres.push(a.p.nombre || a.p.name); });
 
-  // Cada barra guarda a sus personas (ps), para el círculo "ver a estas personas".
-  const barra = (label, ps) => ({ label, v: ps.length, ps });
-  const ministerios = new Map(); activos.forEach((p) => (p.teams || []).forEach((m) => { if (!ministerios.has(m)) ministerios.set(m, []); ministerios.get(m).push(p); }));
-  const rangos = RANGOS.map((r) => barra(r, activos.filter((p) => p.rangoEdad === r))).filter((x) => x.v);
-  const comunas = new Map(); if (isAdmin) activos.forEach((p) => { const c = fichas.get(p.key)?.comuna; if (c) { if (!comunas.has(c)) comunas.set(c, []); comunas.get(c).push(p); } });
-  const tipos = TIPOS.map((t) => barra(nombreTipo(t), activos.filter((p) => p.tipo === t))).concat([barra('Sin clasificar', activos.filter((p) => !p.tipo))]).filter((x) => x.v);
-  const listaMinisterios = [...ministerios].map(([l, ps]) => barra(l, ps)).sort((a, b) => b.v - a.v).slice(0, 10);
-  const listaComunas = [...comunas].map(([l, ps]) => barra(l, ps)).sort((a, b) => b.v - a.v).slice(0, 8);
-  // Quiénes vinieron a cada evento (con el filtro Todos / Adultos / Niños).
-  const vinieronA = (id, f = 'todos') => [...asistencia.values()].filter((a) => a.eventId === id).map((a) => porKey.get(a.personKey)).filter((p) => p && pasaFiltro(p, f));
-  // Filtro por tipo de evento (Servicio de Adoración, Servicio de Oración, Jóvenes…) y resumen por tipo.
+  const vinieronA = (id) => [...asistencia.values()].filter((a) => a.eventId === id).map((a) => porKey.get(a.personKey)).filter(Boolean);
+  // El promedio del mes es del Servicio de Adoración (culto), la reunión principal; si no hay, de todos los eventos.
   const porTipo = resumenPorTipo(evs, conteo);
-  const filtroTipo = filtroElegido ?? (porTipo.some((r) => r.k === 'culto') ? 'culto' : 'todos');
+  const filtroTipo = porTipo.some((r) => r.k === 'culto') ? 'culto' : 'todos';
   const evsTipo = filtroTipo === 'todos' ? evs : evs.filter((e) => tipoEvento(e) === filtroTipo);
-  const grafico = evsTipo.slice(0, 12).reverse().map((e) => ({ e, ps: vinieronA(e.id, filtroEdad) }));
-  const barrasTipo = porTipo.map((r) => ({ label: r.label, v: r.promedio, k: r.k, r }));
-
-  const [anio, mesNum, diaNum] = hoy.split('-').map(Number);
-  const limiteSeguimiento = new Date(anio, mesNum - 1, diaNum - 21);
   const padFecha = (n) => String(n).padStart(2, '0');
-  const desdeSeguimiento = `${limiteSeguimiento.getFullYear()}-${padFecha(limiteSeguimiento.getMonth() + 1)}-${padFecha(limiteSeguimiento.getDate())}`;
-  const asistioReciente = new Set();
-  asistencia.forEach((a) => { if (a.date && a.date >= desdeSeguimiento && a.date <= hoy) asistioReciente.add(a.personKey); });
-  const seguimiento = activos.filter((p) => (esMiembro(p) || p.tipo === 'Activo' || p.tipo === 'Regular') && !asistioReciente.has(p.key));
-  let constancia = null;
-  if (marca && recientes.length) {
-    const veces = new Map(); asistencia.forEach((a) => { if (recientes.some((e) => e.id === a.eventId)) veces.set(a.personKey, (veces.get(a.personKey) || 0) + 1); });
-    constancia = Array.from({ length: recientes.length + 1 }, (_, i) => barra(i === 0 ? 'Ninguna' : `${i} ${i === 1 ? 'vez' : 'veces'}`, activos.filter((p) => (veces.get(p.key) || 0) === i)));
-  }
   const ir = (k) => navigate(`/congrega/personas/${k}`);
   const delta = ult && ant ? nUlt - conteo.get(ant.id) : null;
-  // Promedio mensual (mismo filtro de tipo que el gráfico). Si este mes aún no tiene registros, muestra el mes pasado.
+  // Promedio mensual (del tipo de reunión principal). Si este mes aún no tiene registros, muestra el mes pasado.
   const promMes = (ym) => { const xs = evsTipo.filter((e) => e.date.slice(0, 7) === ym); return xs.length ? { n: xs.length, v: Math.round(xs.reduce((t, e) => t + conteo.get(e.id), 0) / xs.length) } : null; };
   const mesAntes = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${padFecha(m - 1)}`; };
   const nombreMes = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString('es-CL', { month: 'long' });
@@ -314,7 +195,7 @@ export default function Inicio() {
   return (
     <div className="cg-stack">
       <div className="page-head"><div><h1>Mi iglesia</h1><p className="muted">Personas y asistencia de la iglesia</p></div></div>
-      <div className="cg-accesos"><AccesoOracion /><AccesoAgenda /></div>
+      <div className="cg-accesos">{verGraficos && <AccesoGraficos />}<AccesoOracion /><AccesoAgenda /></div>
       <div className="datos-grid">
         <div className="card dato cg-dato-ver">{ver && ult && <VerQuienes titulo={`Asistencia ${corto(ult.date)}`} grupos={[{ label: ult.name || 'Evento', ps: vinieronA(ult.id) }]} onAbrir={setQuienes} />}<strong>{ult ? nUlt : '—'}</strong><span>{ult ? `Asistencia ${corto(ult.date)} · ${etiquetaTipo(tipoEvento(ult))}` : marca ? 'Sin asistencia registrada' : 'Asistencia (solo quienes la marcan)'}</span>
           {delta != null && <span className={`cg-delta ${delta >= 0 ? 'sube' : 'baja'}`}>{delta > 0 ? `▲ ${delta} más` : delta < 0 ? `▼ ${-delta} menos` : 'Igual'} que la vez anterior</span>}</div>
@@ -347,50 +228,6 @@ export default function Inicio() {
             </button>
           )) : <div className="muted cg-vacio">No hay eventos próximos.</div>}
         </section>
-        {/* Reportes: solo Pastor y Administrador */}
-        {pastor && (
-          <>
-            {marca && (
-              <Panel ancho titulo="Asistencia por evento" sub={`Últimos ${Math.min(12, evsTipo.length)} eventos con registro${filtroTipo !== 'todos' ? ` · ${etiquetaTipo(filtroTipo)}` : ''}${filtroEdad === 'ninos' ? ' · niños: rango Bebé o Niño' : ''}`}
-                ver={ver} onAbrir={setQuienes} grupos={grafico.map(({ e, ps }) => ({ label: `${e.name || 'Evento'} · ${corto(e.date)}`, ps })).reverse()}
-                extra={(
-                  <>
-                    {porTipo.length > 1 && (
-                      <select className="cg-filtro-tipo" value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)} aria-label="Filtrar por tipo de evento">
-                        <option value="todos">Todos los eventos</option>
-                        {TIPOS_EVENTO.filter((t) => porTipo.some((r) => r.k === t.k)).map((t) => <option key={t.k} value={t.k}>{t.l}</option>)}
-                      </select>
-                    )}
-                    <div className="cg-seg cg-filtro-edad" role="group" aria-label="Filtrar por edad">
-                      {FILTROS_EDAD.map(([k, l]) => <button key={k} type="button" aria-pressed={filtroEdad === k} onClick={() => setFiltroEdad(k)}>{l}</button>)}
-                    </div>
-                  </>
-                )}>
-                {evsTipo.length ? <Linea puntos={grafico.map(({ e, ps }) => ({ id: e.id, v: ps.length, label: `${e.name || 'Evento'} ${e.date}`, corto: corto(e.date) }))} /> : <div className="muted cg-vacio">Aún no hay asistencia registrada.</div>}
-              </Panel>
-            )}
-            {marca && porTipo.length > 0 && (
-              <Panel titulo="Asistencia por tipo de evento" sub="Promedio de asistentes por evento, con todo el historial registrado">
-                <Barras items={barrasTipo} />
-                <div className="cg-stack">
-                  {porTipo.map((r) => <div key={r.k} className="muted small">{r.label}: {r.eventos} {r.eventos === 1 ? 'evento' : 'eventos'} · máximo {r.max}</div>)}
-                </div>
-              </Panel>
-            )}
-            {constancia && <Panel titulo="Constancia" sub={`Personas activas según cuántas veces vinieron en los últimos ${recientes.length} eventos`} ver={ver} onAbrir={setQuienes} grupos={constancia}><Barras items={constancia} /></Panel>}
-            <Panel titulo="Edades" sub="Personas activas por rango de edad" ver={ver} onAbrir={setQuienes} grupos={rangos}><Barras items={rangos} /></Panel>
-            <Panel titulo="Ministerios y equipos" sub="Personas que sirven en cada uno" ver={ver} onAbrir={setQuienes} grupos={listaMinisterios}>
-              <Barras items={listaMinisterios} vacio="Nadie tiene ministerios asignados." /></Panel>
-            <Panel titulo="Asistencia habitual" sub="Cómo está clasificada cada persona activa" ver={ver} onAbrir={setQuienes} grupos={tipos}><Barras items={tipos} /></Panel>
-            {isAdmin && <Panel titulo="Dónde viven" sub="Personas activas por comuna" ver={ver} onAbrir={setQuienes} grupos={listaComunas}>
-              <Barras items={listaComunas} vacio="Falta la comuna en las fichas." /></Panel>}
-            {marca && (
-              <Panel titulo="Para hacer seguimiento" sub="Personas sin asistencia en las últimas 3 semanas" ver={ver} onAbrir={setQuienes} grupos={[{ label: 'Sin asistencia en 3 semanas', ps: seguimiento }]}>
-                {seguimiento.length ? seguimiento.slice(0, 8).map((p) => <button type="button" key={p.key} className="cg-rec" onClick={() => ir(p.key)}><span className="cg-quien"><span className="cg-nombre">{nombreDe(p)}</span><span className="cg-meta">{nombreTipo(p.tipo) || (esMiembro(p) ? 'Miembro' : '')}</span></span></button>) : <div className="muted cg-vacio">Todos registran asistencia en las últimas 3 semanas.</div>}
-              </Panel>
-            )}
-          </>
-        )}
       </div>
       <ListaQuienes abierto={quienes} onCerrar={() => setQuienes(null)} />
     </div>

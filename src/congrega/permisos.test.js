@@ -5,13 +5,13 @@ describe('permisos por perfil', () => {
   it('Administrador: todo', () => {
     const p = permisosDe({ role: 'admin', esDueno: true });
     expect(p).toMatchObject({ dueno: true, admin: true, pastor: true, asisAdmin: true, marca: true, soloHoy: false, verPrivado: true });
-    expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'equipos', 'ajustes']);
+    expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'equipos', 'graficos', 'ajustes']);
     expect(pestanasAsistencia(p)).toEqual(['hoy', 'turnos', 'eventos']);
   });
   it('Pastor: fichas privadas y reportes, sin marcar ni ajustes', () => {
     const p = permisosDe({ role: 'colaborador', perfiles: ['pastor'] });
     expect(p).toMatchObject({ admin: false, pastor: true, marca: false, verPrivado: true, verAsistencia: true });
-    expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'equipos', 'ajustes']);
+    expect(pestanasCongrega(p)).toEqual(['inicio', 'personas', 'equipos', 'graficos', 'ajustes']);
     expect(pestanasAsistencia(p)).toEqual([]);
   });
   it('Director musical: Congrega como hermano (no ve la lista de personas)', () => {

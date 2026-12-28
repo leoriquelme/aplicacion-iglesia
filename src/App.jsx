@@ -97,6 +97,7 @@ const TABS_CONGREGA = [
   { id: 'inicio', to: '/congrega', label: 'Inicio', icon: 'home', end: true },
   { id: 'personas', to: '/congrega/personas', label: 'Personas', icon: 'users' },
   { id: 'equipos', to: '/congrega/equipos', label: 'Equipos', icon: 'hand' },
+  { id: 'graficos', to: '/congrega/graficos', label: 'Gráficos', icon: 'chart' },
   { id: 'hermanos', to: '/congrega/directorio', label: 'Hermanos', icon: 'users' },
   { id: 'agenda', to: '/congrega/agenda', label: 'Agenda', icon: 'calendar' },
   { id: 'oracion', to: '/congrega/oracion', label: 'Oración', icon: 'pray' },
