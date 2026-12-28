@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { APP_NOMBRE } from '../lib/marca.js';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { enviarSugerencia } from '../lib/cloud.jsx';
 import Icon from '../components/Icon.jsx';
@@ -8,7 +8,7 @@ import Icon from '../components/Icon.jsx';
 /** Sugerir mejoras: le llegan solo al encargado del Cancionero (Super Admin), no a la iglesia. */
 export default function Sugerencias() {
   const { mode, me, church } = useStore();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(useLocation().state?.texto || '');
   const [msg, setMsg] = useState('');
   const [sending, setSending] = useState(false);
 

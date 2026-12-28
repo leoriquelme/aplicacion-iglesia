@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-28-compartir-solas', fecha: '2026-12-28', icono: 'globe', to: '/canciones/biblioteca', boton: 'Agregar una canción',
+    titulo: 'Tus canciones pueden servir a otras iglesias',
+    texto: 'Al agregar una canción aceptas ser responsable de su letra, y queda disponible para otras iglesias con tu nombre. Si prefieres, la guardas solo para la tuya.',
+  },
+  {
     id: 'n-2026-12-28-agregar-buscando', fecha: '2026-12-28', icono: 'search', to: '/canciones/biblioteca', boton: 'Agregar una canción',
     titulo: 'Agregar una canción parte buscándola',
     texto: 'Escribe el título: si ya la tienes, es un himno conocido u otra iglesia la compartió, la usas con un toque. Si no aparece, la agregas ahí mismo.',

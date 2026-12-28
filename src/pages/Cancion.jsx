@@ -227,6 +227,11 @@ export default function Cancion() {
         />
       )}
 
+      {(song.agregadaPor || song.copiedFrom?.church) && (
+        <p className="muted small agregada-por">
+          {song.agregadaPor ? `Agregada por ${song.agregadaPor}` : `De ${song.copiedFrom.church}${song.copiedFrom.por ? `, agregada por ${song.copiedFrom.por}` : ''}`}
+        </p>
+      )}
       <CompartirCancion song={song} />
 
       {can.delete && <ConfirmarEliminar text="Eliminar canción" question={`¿Eliminar "${song.title}"?`}

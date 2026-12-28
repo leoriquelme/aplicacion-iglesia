@@ -25,6 +25,7 @@ rules_version = '2';
 // owners/{uid} { churches: [ids] }   ← iglesias creadas por cada cuenta (máximo 3)
 // superadmins/{uid}                  ← lo crea Leonardo a mano en la consola
 // library/{iglesia__cancion}         ← biblioteca compartida entre iglesias
+// registroCanciones/{id}            ← quién agregó o cambió cada letra compartida, cuándo y qué declaró; no se puede cambiar
 // stats/oracion { count }
 //
 // Congrega (personas y asistencia), en la misma iglesia:
@@ -179,21 +180,53 @@ service cloud.firestore {
     }
 
     // ---------- Biblioteca compartida entre iglesias ----------
-    // Cada iglesia comparte voluntariamente sus canciones (confirmando que tiene permiso).
+    // Al crear una canción se comparte si quien la agrega acepta la declaración.
     // Cualquiera con cuenta puede buscar y copiar.
+    // Todo lo que entra lleva su registro: quién fue, cuándo, con qué letra y qué declaración aceptó.
+    function registroPath(r) { return /databases/$(database)/documents/registroCanciones/$(r); }
+    // El registro lo acaba de escribir (o ya lo había escrito) la misma persona, para esta canción y con esta letra.
+    function conRegistroMio(d) {
+      let r = getAfter(registroPath(d.registro)).data;
+      return d.registro is string && existsAfter(registroPath(d.registro))
+        && r.uid == request.auth.uid && r.churchId == d.churchId && r.songId == d.songId && r.letra == d.content;
+    }
     function validShare(pid, d) {
       return canEdit(d.churchId) && vigente(d.churchId)
         && pid == d.churchId + '__' + d.songId
-        && d.confirmed == true
-        && d.keys().hasOnly(['churchId', 'churchName', 'songId', 'title', 'author', 'key', 'content', 'order', 'sharedBy', 'confirmed', 'sharedAt'])
+        && d.keys().hasOnly(['churchId', 'churchName', 'songId', 'title', 'author', 'key', 'content', 'order', 'sharedBy', 'confirmed', 'registro', 'sharedAt'])
         && validName(d.title) && d.content is string && d.content.size() < 20000
         && d.get('churchName', '') == church(d.churchId).name && shortText(d.get('sharedBy', ''), 60)
         && shortText(d.get('author', ''), 120) && (!('order' in d) || (d.order is list && d.order.size() <= 60));
     }
     match /library/{pid} {
       allow read: if account();
-      allow create, update: if validShare(pid, request.resource.data);
+      allow create: if validShare(pid, request.resource.data) && conRegistroMio(request.resource.data)
+        && getAfter(registroPath(request.resource.data.registro)).data.accion == 'agrega'
+        && getAfter(registroPath(request.resource.data.registro)).data.nombre == request.resource.data.sharedBy;
+      // Al corregirla no cambia quién la agregó; si cambia la letra, queda registrado quién la cambió.
+      allow update: if validShare(pid, request.resource.data)
+        && request.resource.data.get('sharedBy', '') == resource.data.get('sharedBy', '')
+        && request.resource.data.get('confirmed', false) == resource.data.get('confirmed', false)
+        && ((request.resource.data.content == resource.data.content
+            && request.resource.data.get('registro', '') == resource.data.get('registro', ''))
+          || conRegistroMio(request.resource.data));
       allow delete: if canEdit(resource.data.churchId) || isSuper();
+    }
+    // Registro de quién agregó o cambió cada letra compartida. Nadie lo puede cambiar ni borrar desde la app.
+    // Lo leen el Super Admin y la propia persona.
+    match /registroCanciones/{id} {
+      allow read: if isSuper() || (account() && resource.data.uid == request.auth.uid);
+      allow create: if account() && canEdit(request.resource.data.churchId)
+        && request.resource.data.keys().hasOnly(['uid', 'nombre', 'email', 'churchId', 'songId', 'title', 'letra', 'accion', 'texto', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && validName(request.resource.data.nombre) && validName(request.resource.data.title)
+        && request.resource.data.songId is string && request.resource.data.songId.size() <= 100
+        && request.resource.data.letra is string && request.resource.data.letra.size() < 20000
+        && request.resource.data.accion in ['agrega', 'cambia'] && shortText(request.resource.data.texto, 400)
+        && (request.resource.data.accion == 'cambia' || request.resource.data.texto.size() >= 40)
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
 
     // Música de la iglesia por link público (sin cuenta): musicaPublica/{iglesia}.

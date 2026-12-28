@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { KEYS, customBases, parseMeta, parseSong, syncOrder } from '../lib/chordpro.js';
@@ -6,6 +7,7 @@ import SectionButtons from '../components/SectionButtons.jsx';
 import { autodetect } from '../lib/importar.js';
 import SongView from '../components/SongView.jsx';
 import Icon from '../components/Icon.jsx';
+import { DECLARACION } from '../lib/comunidad.js';
 import YaEnComunidad from '../components/YaEnComunidad.jsx';
 import ConfirmX from '../components/ConfirmX.jsx';
 import { esLinkSpotify } from '../lib/spotify.js';
@@ -52,13 +54,15 @@ export default function EditarCancion() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { songs, settings, saveSong, can } = useStore();
+  const { songs, settings, saveSong, shareSong, isTest, me, can } = useStore();
   const textRef = useRef(null);
   const pendingCursor = useRef(null);
   const existing = songs.find((s) => s.id === id);
   const [form, setForm] = useState(
     () => existing || location.state?.imported || (!id && borradorEscrito()) || { title: location.state?.titulo || (!id && leerBorrador()?.title) || '', author: '', key: 'G', content: PLANTILLA }
   );
+  const [acepta, setAcepta] = useState(false); // la declaración de quien agrega la letra; sin ella no se comparte
+  const [preguntarCompartir, setPreguntarCompartir] = useState(false);
   const [error, setError] = useState('');
   const [detectMsg, setDetectMsg] = useState('');
   const [verMultimedia, setVerMultimedia] = useState(false);
@@ -82,6 +86,7 @@ export default function EditarCancion() {
     return () => window.removeEventListener('beforeunload', avisar);
   }, [hayCambios]);
 
+  const sePuedeCompartir = !existing && Boolean(shareSong) && !isTest;
   const volverA = existing ? `/canciones/${existing.id}${location.search}` : '/canciones';
   const deshacerTodo = () => {
     setForm(existing);
@@ -147,6 +152,11 @@ export default function EditarCancion() {
 
   const submit = (e) => {
     e.preventDefault();
+    guardar(acepta);
+  };
+
+  const guardar = (compartir, sinCompartir = false) => {
+    setPreguntarCompartir(false);
     if (!form.title.trim()) {
       setError('La canción necesita un título.');
       return;
@@ -155,8 +165,16 @@ export default function EditarCancion() {
       setError('Elige un compás de la lista (por ejemplo 4/4 o 6/8).');
       return;
     }
-    const newId = saveSong({ ...(existing || {}), ...form, ...(existing ? { order: syncOrder(existing.order, existing.content, form.content) } : {}), title: form.title.trim(), author: form.author.trim() });
-    if (!existing) borrarBorrador();
+    if (sePuedeCompartir && !compartir && !sinCompartir) {
+      setPreguntarCompartir(true);
+      return;
+    }
+    const newId = saveSong({ ...(existing || {}), ...form, ...(existing || !me?.name ? {} : { agregadaPor: me.name }), ...(existing ? { order: syncOrder(existing.order, existing.content, form.content) } : {}), title: form.title.trim(), author: form.author.trim() });
+    if (!existing) {
+      borrarBorrador();
+      // Si no se puede (sin internet o sin permiso), la canción igual queda guardada y se puede compartir después.
+      if (sePuedeCompartir && compartir) shareSong({ ...form, id: newId, title: form.title.trim(), author: form.author.trim() }).catch(() => {});
+    }
     navigate(existing ? volverA : `/canciones/${newId}`);
   };
 
@@ -305,9 +323,16 @@ export default function EditarCancion() {
               <li>Cada sección una vez; el orden se elige después.</li>
             </ul>
           </details>
+          {sePuedeCompartir && (
+            <label className="check declaracion">
+              <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+              <span className="small">{DECLARACION}</span>
+            </label>
+          )}
           {error && <p className="error">{error}</p>}
           {!existing && (
             <div className="row gap">
+              <button className="btn primary">Crear</button>
               <Link className="btn" to="/canciones" onClick={borrarBorrador}>Cancelar</Link>
             </div>
           )}
@@ -330,7 +355,20 @@ export default function EditarCancion() {
           <SongView content={form.content} songKey={form.key} settings={settings} fontSize={18} />
         </div>
       </form>
-      {preguntarSalir && (
+      {preguntarCompartir && createPortal(
+        <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="Compartir la canción" onClick={() => setPreguntarCompartir(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Antes de crearla</h2>
+            <p>{DECLARACION}</p>
+            <div className="modal-botones">
+              <button type="button" className="btn primary" onClick={() => guardar(true)}>Acepto y crear</button>
+              <button type="button" className="btn" onClick={() => guardar(false, true)}>Solo para mi iglesia</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+      {preguntarSalir && createPortal(
         <div className="modal-fondo" role="dialog" aria-modal="true" aria-label="¿Descartar cambios?" onClick={() => setPreguntarSalir(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>¿Descartar cambios?</h2>
@@ -340,7 +378,8 @@ export default function EditarCancion() {
               <button type="button" className="btn danger" onClick={() => navigate(volverA)}>Descartar cambios</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

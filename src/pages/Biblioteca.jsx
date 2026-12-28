@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
+import { retirarDeComunidad, soySuperAdmin } from '../lib/cloud.jsx';
 import { displayKey } from '../lib/chordpro.js';
 import { songKey } from '../lib/importar.js';
 import { buscarEnComunidad, conHimnos, copiaDeComunidad, mismoTitulo, useComunidad } from '../lib/comunidad.js';
 import SongView from '../components/SongView.jsx';
+import ConfirmX from '../components/ConfirmX.jsx';
 import Icon from '../components/Icon.jsx';
 
 const DE_A = 20;
@@ -18,11 +20,14 @@ export default function Biblioteca() {
   const [q, setQ] = useState(params.get('q') || '');
   const [open, setOpen] = useState(null);
   const [tope, setTope] = useState(DE_A);
+  const [esSuper, setEsSuper] = useState(false);
+  const [retiradas, setRetiradas] = useState([]);
+  useEffect(() => { if (loadLibrary) soySuperAdmin().then((r) => setEsSuper(r.es)).catch(() => {}); }, [loadLibrary]);
   const texto = q.trim();
   const cargando = Boolean(loadLibrary) && !items && !error;
 
   const mias = texto ? buscarEnComunidad(songs, q) : [];
-  const otras = buscarEnComunidad(conHimnos(items || []), q).filter((x) => !songs.some((s) => mismoTitulo(s.title, x.title)));
+  const otras = buscarEnComunidad(conHimnos(items || []), q).filter((x) => !retiradas.includes(x.id) && !songs.some((s) => mismoTitulo(s.title, x.title)));
   const nada = texto && !cargando && !mias.length && !otras.length;
 
   const buscar = (v) => {
@@ -59,7 +64,7 @@ export default function Biblioteca() {
                 <button type="button" className="lib-title" aria-expanded={viendo} onClick={() => setOpen(viendo ? null : x.id)}>
                   <strong>{x.title}</strong>
                   {x.linea && <span className="muted small en-letra">“{x.linea}”</span>}
-                  <span className="muted small">{[x.author, x.churchName].filter(Boolean).join(' · ')}</span>
+                  <span className="muted small">{[x.author, x.churchName, x.sharedBy && `agregada por ${x.sharedBy}`].filter(Boolean).join(' · ')}</span>
                   <span className="comunidad-ver small">{viendo ? 'Ocultar letra' : 'Ver letra'}</span>
                 </button>
                 {tono(x)}
@@ -68,6 +73,12 @@ export default function Biblioteca() {
               {viendo && (
                 <div className="card lib-preview">
                   <SongView content={x.content} songKey={songKey(x)} order={x.order} settings={settings} fontSize={16} />
+                  {x.churchId && (
+                    <div className="row gap wrap avisar-letra">
+                      <Link className="small muted" to="/sugerencias" state={{ texto: `Hay un problema con la letra de “${x.title}”, de ${x.churchName}: ` }}>Avisar de un problema con esta letra</Link>
+                      {esSuper && <ConfirmX label="Retirar de la comunidad" className="btn small danger" text="Retirar" armedText="¿Retirarla? Toca otra vez" onConfirm={() => retirarDeComunidad(x.id).then(() => setRetiradas((v) => [...v, x.id]))} />}
+                    </div>
+                  )}
                 </div>
               )}
             </li>

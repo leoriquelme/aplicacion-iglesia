@@ -1990,3 +1990,7 @@ main.content {
 .agregar-crear { margin-top: 1rem; }
 .agregar-crear h2 { margin: 0; }
 .agregar-crear p { margin: 0.2rem 0 0.7rem; }
+label.check.declaracion { align-items: flex-start; }
+label.check.declaracion input { margin-top: 0.2rem; flex-shrink: 0; }
+.agregada-por { margin: 0.8rem 0.2rem 0; }
+.avisar-letra { margin-top: 0.8rem; align-items: center; }
