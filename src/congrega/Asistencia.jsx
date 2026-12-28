@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { fechaCorta, todayISO, formatLong, sortEvents } from '../lib/dates.js';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
-import { TIPOS_ASISTENCIA } from './unir.js';
 import { coincide, marcadoDe } from './marcado.js';
+import Marcas from './Marcas.jsx';
 import VisitaNueva from './VisitaNueva.jsx';
 import { Avatar } from '../components/Avatares.jsx';
 import { AbrirEvento, EditarEvento } from './AbrirEvento.jsx';
@@ -28,7 +28,7 @@ export function Contador({ m }) {
   const n = m.presentes.size;
   return (
     <div className="cg-contador" aria-live="polite">{n}
-      <small>{n === 1 ? 'presente' : 'presentes'}{m.cuenta.colaborador ? ` · ${m.cuenta.colaborador} del equipo` : ''}{m.cuenta.visita ? ` · ${plural(m.cuenta.visita, 'visita', 'visitas')}` : ''}</small>
+      <small>{n === 1 ? 'presente' : 'presentes'}{desglose(m.cuenta) && ` · ${desglose(m.cuenta)}`}</small>
     </div>
   );
 }
@@ -51,8 +51,8 @@ function resumenUltimasJornadas(events, asistencia, hoy) {
   });
 }
 
-/** "Asisten 25 · Equipo 3 · Visitas 1", sin los que están en cero. */
-export const desglose = (s) => [['Asisten', s.regular], ['Equipo', s.colaborador], ['Visitas', s.visita]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(' · ');
+/** "3 del equipo · 1 visita", sin los que están en cero. El total va aparte. */
+export const desglose = (s) => [s.colaborador && `${s.colaborador} del equipo`, s.visita && plural(s.visita, 'visita', 'visitas')].filter(Boolean).join(' · ');
 
 function ResumenJornada() {
   const { events = [], asistencia } = useCongrega();
@@ -154,7 +154,6 @@ export function RevisarAsistencia() {
   const [filtro, setFiltro] = useState('todos');
   const [visita, setVisita] = useState(null);
   const [abierta, setAbierta] = useState('');
-  const [tipoAbierto, setTipoAbierto] = useState('');
   const [error, setError] = useState('');
 
   if (!marca) return <Navigate to="/congrega" replace />;
@@ -230,23 +229,13 @@ export function RevisarAsistencia() {
                         {m.vinoCon(p) && <span>Vino con {nombreDe(m.vinoCon(p))}</span>}
                       </span>
                     </button>
-                    {a && (
-                      <button type="button" className={`cg-chip-tipo ${m.tipoDe(p)}`} aria-expanded={tipoAbierto === p.key} aria-label={`Cómo vino ${nombreDe(p)}: ${TIPOS_ASISTENCIA.find(([k]) => k === m.tipoDe(p))?.[1]}. Cambiar`}
-                        onClick={() => setTipoAbierto(tipoAbierto === p.key ? '' : p.key)}>
-                        {TIPOS_ASISTENCIA.find(([k]) => k === m.tipoDe(p))?.[1]} {tipoAbierto === p.key ? '▴' : '▾'}
-                      </button>
-                    )}
+                    {a && <Marcas p={p} m={m} sinTipo={sinTipo} />}
                     <button type="button" className="cg-check" aria-pressed={Boolean(a)} aria-label={`${a ? 'Quitar' : 'Marcar'} asistencia de ${nombreDe(p)}`} onClick={() => {
                       // Al marcar a alguien con familia se marca a toda la familia; el panel queda abierto para desmarcar a quien no vino.
                       if (!a && parientes.length) { m.marcarVarios([p.key, ...parientes.map((x) => x.key)]); setAbierta(p.key); } else m.toggle(p);
                     }}>
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
-                    {a && tipoAbierto === p.key && (
-                      <div className="cg-seg cg-tipo" role="group" aria-label={`Cómo vino ${nombreDe(p)}`}>
-                        {TIPOS_ASISTENCIA.map(([k, l]) => <button key={k} type="button" aria-pressed={m.tipoDe(p) === k} disabled={sinTipo} onClick={() => { m.cambiarTipo(p, k); setTipoAbierto(''); }}>{l}</button>)}
-                      </div>
-                    )}
                     {abierto && <Familia p={p} m={m} onFicha={() => navigate(`/congrega/personas/${p.key}`)} />}
                   </div>
                 );
@@ -293,11 +282,11 @@ function EliminarServicio({ ev, n }) {
 export function Familia({ p, m, onFicha, conTipo = false, sinTipo = false }) {
   const parientes = m.familiaDe(p);
   const faltan = [p, ...parientes].filter((x) => !m.presentes.has(x.key));
-  // En la Estación (conTipo) aparece también quien tocó, y cada presente elige Asiste, Equipo o Visita.
+  // En la Estación (conTipo) aparece también quien tocó, y cada presente puede llevar la marca Equipo o Visita.
   const filas = conTipo ? [p, ...parientes] : parientes;
   return (
     <div className="cg-familia">
-      <span className="muted small">{faltan.length ? 'Familia:' : (conTipo ? 'Se marcó a toda la familia. Elige cómo vino cada uno, o toca el ✓ de quien no vino.' : 'Se marcó a toda la familia. Toca a quien no vino para quitarlo.')}</span>
+      <span className="muted small">{faltan.length ? 'Familia:' : (conTipo ? 'Se marcó a toda la familia. Marca si alguien es del equipo o visita, o toca el ✓ de quien no vino.' : 'Se marcó a toda la familia. Toca a quien no vino para quitarlo.')}</span>
       {filas.map((x) => (
         <div key={x.key} className="cg-familiar-caja">
           <div className={`cg-familiar${m.presentes.has(x.key) ? ' presente' : ''}`}>
@@ -307,13 +296,7 @@ export function Familia({ p, m, onFicha, conTipo = false, sinTipo = false }) {
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
-          {conTipo && m.presentes.has(x.key) && (
-            <div className="cg-seg cg-tipo-estacion" role="group" aria-label={`Cómo vino ${nombreDe(x)}`}>
-              {TIPOS_ASISTENCIA.map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={m.tipoDe(x) === k} disabled={sinTipo} onClick={() => m.tipoDe(x) !== k && m.cambiarTipo(x, k)}>{l}</button>
-              ))}
-            </div>
-          )}
+          {conTipo && m.presentes.has(x.key) && <Marcas p={x} m={m} sinTipo={sinTipo} className="ancha" />}
         </div>
       ))}
       <div className="cg-row">

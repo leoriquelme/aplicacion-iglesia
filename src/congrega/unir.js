@@ -42,7 +42,8 @@ export function personaUnida(queda, otra) {
   return out;
 }
 
-export const TIPOS_ASISTENCIA = [['regular', 'Asiste'], ['colaborador', 'Equipo'], ['visita', 'Visita']];
+/** Las marcas que se pueden poner a quien está presente; sin ninguna se guarda como 'regular'. */
+export const MARCAS_ASISTENCIA = [['colaborador', 'Equipo'], ['visita', 'Visita']];
 export const VISITAS_ANTES_DE_REGULAR = 3;
 
 /**

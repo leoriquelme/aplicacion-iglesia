@@ -24,6 +24,15 @@ describe('marcar asistencia', () => {
     await m.traer('b', 'a'); await m.traer('a', 'v');
     expect(llamadas).toEqual([['b', true, 'regular', 7, 'a'], ['a', true, 'visita', undefined, 'v']]);
   });
+  it('Equipo y Visita se encienden y apagan; sin marca queda como regular', async () => {
+    const llamadas = [];
+    const asistencia = new Map([['e__a', { eventId: 'e', personKey: 'a', at: 5, tipo: 'regular' }], ['e__v', { eventId: 'e', personKey: 'v', at: 6 }]]);
+    const m = marcadoDe({ people, asistencia, marcar: async (ev, ...x) => { llamadas.push(x); } }, { id: 'e', date: '2026-11-22' });
+    await m.alternarMarca(people[0], 'colaborador'); // la enciende
+    await m.alternarMarca(people[3], 'visita'); // venía encendida sola (3 primeras veces): la apaga
+    await m.alternarMarca(people[3], 'colaborador'); // cambia una por la otra
+    expect(llamadas).toEqual([['a', true, 'colaborador', 5], ['v', true, 'regular', 6], ['v', true, 'colaborador', 6]]);
+  });
   it('con quién vino: vale la última vez que se anotó', () => {
     const asistencia = new Map([
       ['1', { personKey: 'v', date: '2026-11-15', invitadoPor: 'b' }], ['2', { personKey: 'v', date: '2026-11-22', invitadoPor: 'a' }],
