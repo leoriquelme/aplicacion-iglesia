@@ -104,12 +104,12 @@ export default function ResumenEquipos({ ambito, people, perfil }) {
   return (
     <section className="card resumen-equipos">
       <div className="row between wrap">
-        <h2 style={{ margin: 0 }}>{banda ? 'Quién toca y canta' : 'Quién sirve en cada uno'}</h2>
+        <h2 style={{ margin: 0 }}>{banda ? 'Quién sirve en la banda' : 'Quién sirve en cada uno'}</h2>
         <Link className="btn small ghost" to={perfil}>Elegir los míos</Link>
       </div>
       <p className="small">
         <span className="muted">{banda ? 'Yo: ' : 'Mis equipos: '}</span>
-        {mine.length ? mine.join(' · ') : <span className="muted">{banda ? 'todavía no elijo instrumento o voz' : 'ninguno'}</span>}
+        {mine.length ? mine.join(' · ') : <span className="muted">{banda ? 'todavía no elijo dónde sirvo' : 'ninguno'}</span>}
       </p>
       {equipos.length > 0 && (
         <ul className="equipos-lista">

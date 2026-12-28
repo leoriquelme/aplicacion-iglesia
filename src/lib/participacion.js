@@ -29,15 +29,15 @@ export function grupoDe(role) {
 }
 
 /**
- * La banda (instrumentos y voces) se ve en Adora; los demás equipos, en Mi iglesia.
- * También cuentan los nombres escritos a mano o importados que son de música (Alabanza, Violonchelo…).
+ * La banda (instrumentos, voces y multimedia, elegido por Leonardo) se ve en Adora; los demás equipos, en Mi iglesia.
+ * También cuentan los nombres escritos a mano o importados que son de eso (Alabanza, Violonchelo, Audio…).
  */
-const GRUPOS_BANDA = ['instrumentos', 'voces'];
-const DE_MUSICA = /\b(alabanza|adoracion|banda|musica|musicos?|coros?|coristas?|voz|voces|cantantes?|instrumentos?|cuerdas|guitarras?|bajo|bajista|bateria|baterista|teclados?|tecladista|piano|pianista|percusion|cajon|violin(es)?|viola|violonc?helo|chelo|cello|contrabajo|flauta|saxo|saxofon|trompeta|trombon|clarinete|ukelele|charango|acordeon|armonica|arpa|organo)\b/;
+const GRUPOS_BANDA = ['instrumentos', 'voces', 'multimedia'];
+const DE_BANDA = /\b(alabanza|adoracion|banda|musica|musicos?|coros?|coristas?|voz|voces|cantantes?|instrumentos?|cuerdas|guitarras?|bajo|bajista|bateria|baterista|teclados?|tecladista|piano|pianista|percusion|cajon|violin(es)?|viola|violonc?helo|chelo|cello|contrabajo|flauta|saxo|saxofon|trompeta|trombon|clarinete|ukelele|charango|acordeon|armonica|arpa|organo|multimedia|audio|sonido|sonidista|proyeccion|transmision|streaming|video|camaras?|fotografia|luces|iluminacion)\b/;
 export function esBanda(role = '') {
   const grupo = grupoDe(role);
   if (grupo !== 'otros') return GRUPOS_BANDA.includes(grupo);
-  return DE_MUSICA.test(role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  return DE_BANDA.test(role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
 }
 
 /** Lo que muestra cada app: 'banda' (Adora) o 'equipos' (Mi iglesia). */

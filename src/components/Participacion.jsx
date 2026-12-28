@@ -3,18 +3,20 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { eventDateTime } from '../lib/stats.js';
-import { esDeAmbito, gruposDe, inscritosPorGrupo, participationId, personasParaProponer } from '../lib/participacion.js';
+import { esDeAmbito, gruposDe, inscritosPorGrupo, participationId, personasParaProponer, personasPorEquipo } from '../lib/participacion.js';
 import ConfirmX from './ConfirmX.jsx';
 import Avatares, { Avatar } from './Avatares.jsx';
 import Icon from './Icon.jsx';
 
 /**
  * Zona de inscripción de un evento: cada hermano elige UN rol para servir
- * y con un clic queda asignado. `ambito`: en Adora solo la 'banda' (instrumentos y voces);
+ * y con un clic queda asignado. `ambito`: en Adora solo la 'banda' (instrumentos, voces y multimedia);
  * en Mi iglesia, los demás 'equipos'. Lo propio (mi rol, una propuesta para mí) se ve en las dos.
  */
 export default function Participacion({ event, ambito = 'banda', titulo = 'Banda', detalle }) {
   const { me, can, people = [], participations = [], propuestas = [], joinEvent, leaveEvent, proponer, rechazarPropuesta } = useStore();
+  // En Mi iglesia no hay una lista fija: se ofrecen los equipos que ya tiene la iglesia.
+  const deLaIglesia = ambito === 'banda' ? [] : personasPorEquipo(people, ambito).map(([t]) => t);
   const [choosing, setChoosing] = useState(false);
   const [proponiendo, setProponiendo] = useState(false);
   if (!joinEvent) return null; // modo local: no hay personas
@@ -77,11 +79,11 @@ export default function Participacion({ event, ambito = 'banda', titulo = 'Banda
       )}
 
       {choosing && !past && (
-        <ElegirRol ambito={ambito} titulo="¿Cómo vas a servir?" teams={teams} selected={mine?.role} onPick={pick} onClose={() => setChoosing(false)} />
+        <ElegirRol ambito={ambito} deLaIglesia={deLaIglesia} titulo="¿Cómo vas a servir?" teams={teams} selected={mine?.role} onPick={pick} onClose={() => setChoosing(false)} />
       )}
 
       {proponiendo && !past && (
-        <Proponer ambito={ambito} people={people} participations={participations} ocupados={ocupados} onClose={() => setProponiendo(false)}
+        <Proponer ambito={ambito} deLaIglesia={deLaIglesia} people={people} participations={participations} ocupados={ocupados} onClose={() => setProponiendo(false)}
           onPropose={(role, person) => { proponer(event, role, person, me?.name); setProponiendo(false); }} />
       )}
 
@@ -147,7 +149,8 @@ export function TuPropuesta({ p, evento, onAcepto, onNoPuedo }) {
 }
 
 /** Ventana para elegir un rol entre los de esa app y los equipos de la persona. */
-function ElegirRol({ ambito, titulo, subtitulo, teams = [], selected, onPick, onClose, onBack }) {
+function ElegirRol({ ambito, deLaIglesia = [], titulo, subtitulo, teams = [], selected, onPick, onClose, onBack }) {
+  const otros = deLaIglesia.filter((t) => !teams.includes(t));
   return createPortal(
     <div className="modal-fondo" role="dialog" aria-modal="true" aria-label={titulo} onClick={onClose}>
       <div className="modal modal-roles role-picker" onClick={(e) => e.stopPropagation()}>
@@ -167,6 +170,17 @@ function ElegirRol({ ambito, titulo, subtitulo, teams = [], selected, onPick, on
             </div>
           </div>
         )}
+        {otros.length > 0 && (
+          <div className="role-group g-otros">
+            <h3>Equipos de la iglesia</h3>
+            <div className="row gap wrap">
+              {otros.map((r) => (
+                <button key={r} className={`btn small role-btn ${selected === r ? 'selected' : ''}`} onClick={() => onPick(r)}>{r}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {ambito !== 'banda' && !teams.length && !otros.length && <p className="muted">La iglesia todavía no tiene equipos aparte de la banda. Cada persona agrega los suyos en Mi perfil → Mis equipos.</p>}
         {gruposDe(ambito).map((g) => (
           <div key={g.id} className={`role-group g-${g.id}`}>
             <h3>{g.nombre}</h3>
@@ -184,14 +198,14 @@ function ElegirRol({ ambito, titulo, subtitulo, teams = [], selected, onPick, on
 }
 
 /** El líder elige a una persona y el rol que le propone. */
-function Proponer({ ambito, people, participations, ocupados, onPropose, onClose }) {
+function Proponer({ ambito, deLaIglesia, people, participations, ocupados, onPropose, onClose }) {
   const [persona, setPersona] = useState(null);
   const [buscar, setBuscar] = useState('');
   const { sugeridos, resto } = personasParaProponer(people, participations, ocupados, buscar);
   const hayLibres = people.some((p) => !ocupados.includes(p.key));
   if (persona) {
     return (
-      <ElegirRol ambito={ambito} titulo={`Proponer a ${persona.name.split(' ')[0]}`} subtitulo="Le llegará la propuesta y podrá aceptar o decir que no puede."
+      <ElegirRol ambito={ambito} deLaIglesia={deLaIglesia} titulo={`Proponer a ${persona.name.split(' ')[0]}`} subtitulo="Le llegará la propuesta y podrá aceptar o decir que no puede."
         teams={(persona.teams || []).filter((t) => esDeAmbito(t, ambito))} onPick={(r) => onPropose(r, persona)} onClose={onClose} onBack={() => setPersona(null)} />
     );
   }

@@ -1,5 +1,5 @@
-// Equipos de la iglesia que no son la banda (sonido, bienvenida, niños…): quién sirve en cada uno
-// y anotarse en los próximos servicios. La banda (instrumentos y voces) está en Adora.
+// Equipos de la iglesia que no son la banda (bienvenida, niños, diáconos…): quién sirve en cada uno
+// y anotarse en los próximos servicios. La banda (instrumentos, voces, sonido y proyección) está en Adora.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { esBanda, inscritosPorGrupo } from '../lib/participacion.js';

@@ -8,8 +8,8 @@ import Icon from '../components/Icon.jsx';
 import { Fila, FilaAbre, Grupo } from '../components/Comunicacion.jsx';
 
 /**
- * Pestaña "Banda" de Adora: quién toca y canta, lo que más se canta e historial.
- * Los demás equipos (sonido, bienvenida, niños…) están en Mi iglesia → Equipos.
+ * Pestaña "Banda" de Adora: quién toca, canta o ve sonido y proyección, lo que más se canta e historial.
+ * Los demás equipos (bienvenida, niños, diáconos…) están en Mi iglesia → Equipos.
  * Lo de pertenecer a la iglesia (hermanos, invitar, cambiar o salir) está en el lobby "Iglesia".
  */
 export default function MiIglesia() {
