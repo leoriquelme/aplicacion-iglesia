@@ -60,7 +60,7 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-dato > div { overflow-wrap: anywhere; white-space: pre-wrap; }
 .cg-dots { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .cg-dot { width: 1.7rem; height: 1.7rem; border-radius: 6px; background: var(--chorus-bg); color: var(--muted); display: grid; place-items: center; font-size: 0.7rem; font-variant-numeric: tabular-nums; }
-.cg-dot.on { background: var(--cg-ok); color: #fff; }
+.cg-dot.on { background: #0e7550; color: #fff; }
 
 /* Inicio */
 .cg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.8rem; }
@@ -273,7 +273,8 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 
 
 /* Componentes de Congrega comparten el sistema pastel de Adora. */
-.cg { --cg-ok: var(--ok); --cg-warn: #a87948; }
+.cg { --cg-ok: var(--ok); --cg-warn: #8a5a24; }
+:root[data-theme='oscuro'] .cg { --cg-warn: #dcae7c; }
 .cg .cg-check[aria-pressed="true"] { background: var(--cg-ok); }
 .cg .cg-rec {
   border-radius: 12px;

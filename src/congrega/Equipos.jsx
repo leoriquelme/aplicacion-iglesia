@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { esBanda, inscritosPorGrupo } from '../lib/participacion.js';
 import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
+import { proximosDeAdora } from '../lib/limitesEventos.js';
 import Avatares from '../components/Avatares.jsx';
 import FechaCuadro from '../components/FechaCuadro.jsx';
 import HistorialParticipacion from '../components/HistorialParticipacion.jsx';
@@ -20,7 +21,7 @@ export default function Equipos() {
   const hoy = todayISO();
   const activos = people.filter(activo);
   const banda = activos.filter((p) => (p.teams || []).some(esBanda));
-  const proximos = sortEvents(events.filter((e) => e.date >= hoy)).slice(0, MAX_EVENTOS);
+  const proximos = sortEvents(proximosDeAdora(events, hoy)).slice(0, MAX_EVENTOS);
   const [elegido, setElegido] = useState(null);
   const abierto = elegido || proximos[0]?.id; // parte abierto el que viene
   return (

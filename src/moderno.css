@@ -49,9 +49,11 @@
 .app .btn.primary {
   color: var(--app-tinta); background: var(--app); box-shadow: none;
 }
-.app .btn:not(.primary, .ghost) { background: #ffffff; border-color: transparent; box-shadow: none; }
-.app :is(.card, .modal, .song-blocks) .btn:not(.primary, .ghost) { background: #f1f1f4; }
-:root[data-theme='oscuro'] .app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.1); }
+.app .btn:not(.primary, .ghost, .danger-solid, .armed) { background: #ffffff; border-color: transparent; box-shadow: none; }
+.app :is(.card, .modal, .song-blocks) .btn:not(.primary, .ghost, .danger-solid, .armed) { background: #f1f1f4; }
+:root[data-theme='oscuro'] .app .btn:not(.primary, .ghost, .danger-solid, .armed) { background: rgba(255, 255, 255, 0.1); }
+/* Confirmar un borrado: rojo lleno, para que no se confunda con los demás */
+.app .btn:is(.danger-solid, .armed) { background: #c2334e; border-color: #c2334e; color: #fff; box-shadow: none; }
 .app :is(.bloque-icono, .logo-tarjeta, .bloque-musica-icono):not(img) {
   color: var(--app-tinta); background: var(--app); border-radius: 50%; box-shadow: none;
 }
@@ -241,3 +243,10 @@
 .equipos-servicio { width: 100%; padding: 0.75rem 1rem; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .cg .participacion, .cg .cg-stack > .bloque-titulo { margin-top: 0; margin-bottom: 0; }
 .participacion .otros-equipos { margin: 0.8rem 0 0; }
+
+/* Una pantalla que falló o no alcanzó a bajar */
+.error-pantalla { max-width: 28rem; margin: 3rem auto; padding: 0 1.2rem; text-align: center; }
+.error-pantalla h1 { font-size: 1.4rem; }
+.error-pantalla-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.2rem; }
+/* Los roles de la banda se leen también en modo oscuro */
+:root[data-theme='oscuro'] .role-tag { color: color-mix(in srgb, var(--g) 45%, #fff); }

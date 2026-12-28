@@ -42,6 +42,18 @@ describe('gráficos del pastor', () => {
     expect(g.dejaron.map((x) => [x.p.key, x.faltas])).toEqual([['dejo', 3]]);
     expect(g.menos.map((x) => [x.p.key, x.antes, x.ahora])).toEqual([['menos', 6, 2]]);
   });
+  it('con pocas reuniones avisa que falta para saber, en vez de decir que nadie dejó de venir', () => {
+    const con = (n) => calcularGraficos(armar({ ana: '1'.repeat(n) }));
+    expect(con(4)).toMatchObject({ pocasParaDejaron: true, pocasParaMenos: true });
+    expect(con(5)).toMatchObject({ pocasParaDejaron: false, pocasParaMenos: true });
+    expect(con(8)).toMatchObject({ pocasParaDejaron: false, pocasParaMenos: false });
+  });
+  it('muestra todos los equipos, primero los que tienen menos gente', () => {
+    const d = armar({ a: '11', b: '11' }, { a: { teams: Array.from({ length: 12 }, (_, i) => `T${i}`) }, b: { teams: ['T0'] } });
+    const { equipos } = calcularGraficos(d);
+    expect(equipos).toHaveLength(12);
+    expect(equipos.at(-1)).toMatchObject({ label: 'T0', v: 2 });
+  });
   it('familias: cuenta desde la última vez que vino alguien de la casa', () => {
     const d = armar({ a: '1111', b: '1000', c: '1000', d: '0000' }, { a: { familiaId: 'f1' }, b: { familiaId: 'f1' }, c: { familiaId: 'f2' }, d: { familiaId: 'f3' } });
     const g = calcularGraficos({ ...d, familias: new Map([['f1', { name: 'Uno' }], ['f2', { name: 'Dos' }], ['f3', { name: 'Tres' }]]) });

@@ -61,6 +61,8 @@ export function sugerencias({ people, fichas = new Map(), asistencia, events, ho
 }
 
 export const FALTAS_SEGUIDAS = 3;
+/** Con menos cultos que estos no se puede saber quién dejó de venir. */
+export const MIN_CULTOS = FALTAS_SEGUIDAS + 2;
 
 /**
  * "Te extrañamos" (solo para pastores): quien venía seguido y faltó a los últimos 3 cultos dominicales
@@ -71,7 +73,7 @@ export function teExtranamos({ people, asistencia, events, hoy, tipoDe = () => '
   const conRegistro = new Set([...asistencia.values()].map((a) => a.eventId));
   const cultos = events.filter((e) => e.date && e.date <= hoy && conRegistro.has(e.id) && tipoDe(e) === 'culto')
     .sort((a, b) => b.date.localeCompare(a.date));
-  if (cultos.length < FALTAS_SEGUIDAS + 2) return [];
+  if (cultos.length < MIN_CULTOS) return [];
   const vino = new Map();
   asistencia.forEach((a) => { if (!vino.has(a.personKey)) vino.set(a.personKey, new Set()); vino.get(a.personKey).add(a.eventId); });
   const fecha = new Map(events.map((e) => [e.id, e.date]));

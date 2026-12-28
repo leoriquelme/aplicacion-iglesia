@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '../components/Avatares.jsx';
 import { todayISO } from '../lib/dates.js';
+import { proximosDeAdora } from '../lib/limitesEventos.js';
 import { activo, esMiembro, nombreDe, useCongrega } from './datos.jsx';
 import { sugerencias, teExtranamos } from './sugerencias.js';
 import { linkWhatsApp, saludoExtranamos } from '../lib/saludos.js';
@@ -168,7 +169,7 @@ export default function Inicio() {
   const nUlt = ult ? conteo.get(ult.id) : 0;
   const mes = hoy.slice(0, 7);
   const visitasMes = people.filter((p) => p.tipo === 'Visita' && (p.primeraVisita || '').slice(0, 7) === mes).length;
-  const proxEventos = events.filter((e) => e.date && e.date >= hoy).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+  const proxEventos = proximosDeAdora(events, hoy).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
 
   // Cumpleaños: la fecha completa (ficha privada) o el "MM-DD" visible que cada uno pone en Adora.
   const cumple = proximas(activos.map((p) => ({ p, fecha: fichas.get(p.key)?.fechaNacimiento || p.birthday })), VENTANA_CUMPLE, new Date(), 1);

@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import { formatLong, todayISO } from '../lib/dates.js';
 import { nombreDe, useCongrega } from './datos.jsx';
 import { etiquetaTipo } from './eventos.js';
-import { PERIODOS, SECCIONES, calcularGraficos, diaMes } from './graficos.js';
+import { MIN_DEJARON, MIN_MENOS, PERIODOS, SECCIONES, calcularGraficos, diaMes } from './graficos.js';
 import { ListaQuienes, VerQuienes } from './Quienes.jsx';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -113,12 +113,12 @@ function tarjetasDe(g, { meses, familias }) {
     },
     {
       id: 'dejaron', seccion: 'cuidado', titulo: '¿Quién dejó de venir?', numero: g.dejaron.length,
-      lectura: g.dejaron.length ? 'Venían seguido y faltaron a las últimas tres reuniones o más. Un llamado a tiempo ayuda.' : 'Nadie que viniera seguido lleva tres faltas. ¡Buena noticia!',
+      lectura: g.pocasParaDejaron ? `Todavía no se puede saber: hacen falta al menos ${MIN_DEJARON} reuniones con asistencia.` : g.dejaron.length ? 'Venían seguido y faltaron a las últimas tres reuniones o más. Un llamado a tiempo ayuda.' : 'Nadie que viniera seguido lleva tres faltas. ¡Buena noticia!',
       nombres: [{ items: g.dejaron.map((x) => ({ key: x.p.key, p: x.p, nombre: nombreDe(x.p), detalle: `Faltó a ${x.faltas}${x.ultima ? `. Última vez, ${diaMes(x.ultima)}` : ''}` })) }],
     },
     {
       id: 'menos', seccion: 'cuidado', titulo: '¿Quién viene menos que antes?', numero: g.menos.length,
-      lectura: g.menos.length ? 'Todavía vienen, pero la mitad que antes o menos. Es la señal más temprana.' : 'Nadie bajó a la mitad su asistencia.',
+      lectura: g.pocasParaMenos ? `Todavía no se puede saber: hacen falta al menos ${MIN_MENOS} reuniones con asistencia.` : g.menos.length ? 'Todavía vienen, pero la mitad que antes o menos. Es la señal más temprana.' : 'Nadie bajó a la mitad su asistencia.',
       nombres: [{ items: g.menos.map((x) => ({ key: x.p.key, p: x.p, nombre: nombreDe(x.p), detalle: `Antes ${x.antes} de ${x.de}, ahora ${x.ahora} de ${x.de}` })) }],
     },
     {
@@ -153,7 +153,7 @@ function tarjetasDe(g, { meses, familias }) {
       cuerpo: hay(g.servicio) ? <Barras items={g.servicio} /> : null,
     },
     {
-      id: 'equipos', seccion: 'comunidad', titulo: '¿Qué equipos necesitan gente?', grupos: g.equipos, lectura: 'Personas en cada equipo o ministerio, de más a menos.',
+      id: 'equipos', seccion: 'comunidad', titulo: '¿Qué equipos necesitan gente?', grupos: g.equipos, lectura: 'Personas en cada equipo o ministerio, primero los que tienen menos.',
       cuerpo: g.equipos.length ? <Barras items={g.equipos} /> : null,
     },
     {
@@ -227,7 +227,7 @@ function Resumen({ g }) {
       <div className="card dato"><strong>{r.reuniones ? r.promedio : '—'}</strong><span>Vienen en promedio</span>
         {r.delta != null && <span className={`cg-delta ${r.delta >= 0 ? 'sube' : 'baja'}`}>{r.delta > 0 ? `▲ ${r.delta} más` : r.delta < 0 ? `▼ ${-r.delta} menos` : 'Igual'} que antes</span>}</div>
       <div className="card dato"><strong>{r.distintas || '—'}</strong><span>Personas distintas vinieron</span></div>
-      <div className="card dato"><strong>{g.dejaron.length + g.menos.length}</strong><span>Personas para llamar o visitar</span></div>
+      <div className="card dato"><strong>{g.pocasParaDejaron ? '—' : g.dejaron.length + g.menos.length}</strong><span>Personas para llamar o visitar</span></div>
       <div className="card dato"><strong>{nuevas}</strong><span>Visitas nuevas{nuevas ? `, ${g.embudo[1].v} ${g.embudo[1].v === 1 ? 'volvió' : 'volvieron'}` : ''}</span></div>
     </div>
   );

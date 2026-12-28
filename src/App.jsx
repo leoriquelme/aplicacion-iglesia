@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { APP_ETAPA, APP_NOMBRE } from './lib/marca.js';
+import ErrorPantalla from './components/ErrorPantalla.jsx';
 import LogoApp from './components/LogoApp.jsx';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { appElegida } from './congrega/apps.js';
@@ -219,6 +220,7 @@ export default function App() {
         </div>
       )}
       <main key={presenting ? 'presenting' : pathname} className={presenting ? '' : 'content'}>
+        <ErrorPantalla>
         <Suspense fallback={<div className="cargando-pagina">Cargando…</div>}>
         <Routes>
           <Route path="/" element={personal ? <InicioPersonal /> : <Inicio />} />
@@ -255,6 +257,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </ErrorPantalla>
       </main>
     </div>
   );

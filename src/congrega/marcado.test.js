@@ -24,6 +24,12 @@ describe('marcar asistencia', () => {
     await m.traer('b', 'a'); await m.traer('a', 'v');
     expect(llamadas).toEqual([['b', true, 'regular', 7, 'a'], ['a', true, 'visita', undefined, 'v']]);
   });
+  it('sin señal marca a toda la familia, aunque ningún guardado haya respondido todavía', () => {
+    const llamadas = [];
+    const m = marcadoDe({ people, asistencia: new Map(), marcar: (ev, k) => { llamadas.push(k); return new Promise(() => {}); } }, { id: 'e', date: '2026-11-22' });
+    m.marcarVarios(['a', 'b', 'v']);
+    expect(llamadas).toEqual(['a', 'b', 'v']);
+  });
   it('Equipo y Visita se encienden y apagan; sin marca queda como regular', async () => {
     const llamadas = [];
     const asistencia = new Map([['e__a', { eventId: 'e', personKey: 'a', at: 5, tipo: 'regular' }], ['e__v', { eventId: 'e', personKey: 'v', at: 6 }]]);

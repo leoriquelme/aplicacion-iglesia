@@ -2,6 +2,7 @@
 // Mi iglesia muestra solo a quienes participan; las visitas quedan aparte hasta que alguien las suma.
 // "Sacar" nunca borra: marca a la persona como inactiva ("No volvió a asistir") para que la asistencia
 // pasada siga contando en los gráficos y se pueda recuperar con un toque.
+import { sinEspera } from '../lib/sinEspera.js';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
@@ -76,7 +77,7 @@ function Contenido() {
   const aplicar = async (lista, cambio, texto, limpiar) => {
     setTrabajando(true); setAviso('');
     try {
-      for (const p of lista) await aplicarCambio(p, cambio);
+      await sinEspera(Promise.all(lista.map((p) => aplicarCambio(p, cambio))), () => setAviso('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'));
       setAviso(`Listo: ${texto} ${lista.length} ${lista.length === 1 ? 'persona' : 'personas'}.`);
       limpiar(new Set());
     } catch { setAviso('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'); }

@@ -25,9 +25,8 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
   const cambiarTipo = (p, tipo) => marcar(ev, p.key, true, tipo, presentes.get(p.key)?.at).catch(falla);
   /** Enciende Equipo o Visita; si ya estaba encendida, la apaga y la persona queda solo como asistente. */
   const alternarMarca = (p, tipo) => cambiarTipo(p, tipoDe(p) === tipo ? 'regular' : tipo);
-  const marcarVarios = async (keys) => {
-    for (const k of keys) { const p = persona(k); if (p && !presentes.has(k)) await marcar(ev, k, true, tipoDe(p)).catch(falla); }
-  };
+  // Todos a la vez: sin señal cada guardado queda esperando, y de a uno solo se marcaría el primero.
+  const marcarVarios = (keys) => Promise.all(keys.map((k) => { const p = persona(k); return p && !presentes.has(k) ? marcar(ev, k, true, tipoDe(p)).catch(falla) : undefined; }));
   /** Marca presente a alguien que ya está en la lista y anota con quién vino ('' lo quita). Avisa el error quien llama. */
   const traer = (key, invitadoPor) => {
     const a = presentes.get(key);
@@ -41,7 +40,7 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
   const familiaDe = (p) => (p.familiaId ? people.filter((m) => m.familiaId === p.familiaId && m.key !== p.key && activo(m)) : []);
   const cuenta = { regular: 0, visita: 0, colaborador: 0 };
   presentes.forEach((a, k) => { const p = persona(k); if (p) cuenta[tipoDe(p)]++; });
-  return { presentes, persona, tipoDe, toggle, alternarMarca, marcarVarios, familiaDe, traer, vinoCon, visitasDe, cuenta };
+  return { presentes, persona, tipoDe, toggle, alternarMarca, marcarVarios, familiaDe, traer, vinoCon, visitasDe, cuenta, falla };
 }
 
 /** Con quién vino cada persona, la última vez que se anotó: Map(personKey → key de quien la trajo). */

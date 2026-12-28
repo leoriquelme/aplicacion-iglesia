@@ -9,6 +9,18 @@ const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 
 export const esFuturo = (e, hoy = todayISO()) => Boolean(e.date) && e.date >= hoy;
 
+/** ¿Ya empezó? (su fecha y hora ya pasaron; sin hora, cuenta desde el día siguiente) */
+export function yaEmpezo(e, ahora = new Date()) {
+  const hoy = iso(ahora);
+  if (!e?.date || e.date > hoy) return false;
+  if (e.date < hoy) return true;
+  const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+  return Boolean(e.time) && e.time.padStart(5, '0') <= hora;
+}
+
+/** Próximos de Adora: los que se borraron de Adora pero guardan asistencia no cuentan. */
+export const proximosDeAdora = (events, hoy = todayISO()) => events.filter((e) => !e.soloAsistencia && esFuturo(e, hoy));
+
 /** Fecha límite (ISO) para mostrar eventos pasados: hoy menos 3 meses. */
 export function limitePasados(ahora = new Date()) {
   return iso(new Date(ahora.getFullYear(), ahora.getMonth() - MESES_PASADOS, ahora.getDate()));
@@ -32,4 +44,4 @@ export function sePuedeEditar(e, ahora = new Date()) {
 
 /** ¿Se puede agregar otro evento próximo? (excluye el que se está editando) */
 export const cabeOtroFuturo = (events, exceptId, hoy = todayISO()) =>
-  events.filter((e) => e.id !== exceptId && esFuturo(e, hoy)).length < MAX_FUTUROS;
+  proximosDeAdora(events, hoy).filter((e) => e.id !== exceptId).length < MAX_FUTUROS;

@@ -14,6 +14,8 @@ import { keyOf } from './claves.js';
 import { SUBCOLECCIONES } from './colecciones.js';
 import { datosEnVivo } from './envivo.js';
 import { cumpleDeNacimiento } from './cumpleanos.js';
+import { yaEmpezo } from './limitesEventos.js';
+import { todayISO } from './dates.js';
 import { vistaPorId } from '../congrega/permisos.js';
 import { estadoPlan, planDe } from './planes.js';
 import { servicioDe, servicioPorMover } from './servicio.js';
@@ -261,6 +263,19 @@ export async function crearIglesia({ church, city = '', name, cuantas = 0 }) {
   return { churchId, churchName };
 }
 
+/**
+ * ¿Se tomó asistencia en este evento? El Director musical no puede leer la asistencia (y sin señal no se puede contar):
+ * en ese caso, si el evento ya empezó se da por hecho que sí. Uno que viene nunca la tiene.
+ */
+async function tieneAsistencia(churchId, ev) {
+  if (!ev.date || ev.date > todayISO()) return false;
+  try {
+    const cuenta = getCountFromServer(query(collection(db, 'churches', churchId, 'asistencia'), where('eventId', '==', ev.id)));
+    const n = await Promise.race([cuenta, new Promise((_, no) => { setTimeout(() => no(new Error('sin respuesta')), 2500); })]);
+    return n.data().count > 0;
+  } catch { return yaEmpezo(ev); }
+}
+
 /** Salir de una iglesia (deja de ser miembro). */
 export async function salirDeIglesia(churchId) {
   const uid = auth.currentUser.uid;
@@ -268,6 +283,12 @@ export async function salirDeIglesia(churchId) {
   const hoy = new Date().toISOString().slice(0, 10);
   const mias = await getDocs(query(collection(db, 'churches', churchId, 'participations'), where('personKey', '==', uid))).catch(() => null);
   await Promise.all((mias?.docs || []).filter((d) => (d.data().date || '') >= hoy).map((d) => deleteDoc(d.ref).catch(() => {})));
+  // También mi contacto en el Directorio y mi lugar en el equipo de asistencia. Mi ficha la guarda la iglesia: la borra el Administrador.
+  const turnos = await getDocs(query(collection(db, 'churches', churchId, 'turnosEstacion'), where('uid', '==', uid))).catch(() => null);
+  await Promise.all([
+    ...(turnos?.docs || []).filter((d) => (d.data().date || '') >= hoy).map((d) => d.ref),
+    ...['directorio', 'equipoEstacion'].map((c) => doc(db, 'churches', churchId, c, uid)),
+  ].map((r) => deleteDoc(r).catch(() => {})));
   await deleteDoc(memberRef(churchId, uid));
   await olvidarIglesia(churchId);
 }
@@ -519,10 +540,18 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
     return ref.id;
   }, [col, report]);
 
-  const deleteEvent = useCallback(async (id) => {
-    await deleteDoc(doc(col('events'), id));
+  /**
+   * Borra un evento. Si ya se tomó asistencia, sale de Adora pero queda guardado en Asistencia (soloAsistencia):
+   * sin el evento, esa asistencia quedaría perdida y los gráficos perderían la reunión.
+   * `conAsistencia: false` lo borra igual (Asistencia → Eliminar este servicio, que ya borró la asistencia).
+   */
+  const deleteEvent = useCallback(async (id, { conAsistencia = true } = {}) => {
+    const ev = events.find((e) => e.id === id);
+    const r = doc(col('events'), id);
+    if (conAsistencia && ev && !ev.soloAsistencia && await tieneAsistencia(churchId, ev)) await updateDoc(r, { soloAsistencia: true, items: [] });
+    else await deleteDoc(r);
     participations.filter((p) => p.eventId === id).forEach((p) => deleteDoc(doc(col('participations'), p.id)).catch(() => {}));
-  }, [col, report, participations]);
+  }, [col, events, churchId, participations]);
 
   /** Inscribirse (o cambiar de rol) en un evento. Uno solo por persona y evento. */
   const joinEvent = useCallback((event, role, person) => {

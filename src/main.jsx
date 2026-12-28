@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import { LocalStoreProvider, SettingsProvider } from './lib/store.jsx';
 import { cloudEnabled } from './lib/firebase.js';
 import App from './App.jsx';
+import ErrorPantalla from './components/ErrorPantalla.jsx';
 import './styles.css';
 import './diseno.css';
 import './moderno.css';
@@ -31,6 +32,7 @@ guardarInvitacionDelLink();
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <SettingsProvider>
+      <ErrorPantalla>
       <HashRouter>
         {cloudEnabled ? (
           <CloudRoot />
@@ -40,6 +42,7 @@ createRoot(document.getElementById('root')).render(
           </LocalStoreProvider>
         )}
       </HashRouter>
+      </ErrorPantalla>
     </SettingsProvider>
   </StrictMode>
 );
