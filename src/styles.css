@@ -531,7 +531,11 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 .event-tools { margin: -0.4rem 0 1rem; }
 
 /* Hoja para imprimir / PDF */
-.hoja { background: #fff; color: #111; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.75rem; }
+.hoja {
+  /* El papel es blanco aunque la app esté en modo oscuro. */
+  --text: #111; --muted: #555; --border: #ddd; --surface: #fff; --chord: #1f3fae; color-scheme: light;
+  background: #fff; color: #111; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.75rem;
+}
 .hoja-head { text-align: center; border-bottom: 2px solid #111; padding-bottom: 0.8rem; margin-bottom: 1rem; }
 .hoja-head h1 { margin: 0.2rem 0; }
 .hoja-iglesia { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.85rem; color: #555; }
@@ -543,8 +547,17 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 .hoja-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem 1.5rem; }
 .hoja-grupos h3 { font-size: 0.9rem; margin: 0 0 0.3rem; }
 .hoja-grupos ul { margin: 0; padding-left: 1.1rem; line-height: 1.6; }
+/* Hoja de una canción: letra y acordes, sin tarjetas ni colores de fondo */
+.content .hoja .song.hoja-cancion .block[id], :root[data-theme='oscuro'] .content .hoja .hoja-cancion .block {
+  background: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0 0 1.1em;
+}
+.content .hoja .hoja-cancion .block .sec-chip, :root[data-theme='oscuro'] .content .hoja .hoja-cancion .sec-chip { color: #111; font-size: 0.8em; }
+.hoja .nota-chip.director { background: none; color: #555; border-color: #bbb; }
+@media print { .hoja-cancion { font-size: 12pt !important; } }
+@media print, (min-width: 760px) { .hoja-cancion.dos-columnas { columns: 2; column-gap: 2em; } }
 @media print {
   @page { size: A4; margin: 14mm; }
+  :root { color-scheme: light !important; }
   body, :root { background: #fff !important; }
   .topbar, .tabs, .no-print { display: none !important; }
   .content { padding: 0 !important; }
@@ -1406,7 +1419,10 @@ img.logo-chip { background: #fff; }
 .orden-fila { gap: 0.35rem; } .orden-fila .order-rail-list { gap: 0.45rem; } .orden-fila .rail-item button { min-width: 2.75rem; height: 2.75rem; }
 
 /* ===== 21-nov: Presentar destacado, secuencia y avance automático ===== */
-label.barra-btn { margin: 0; display: inline-grid; font-weight: 700; }
+.barra-opciones { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 1rem 0 0.8rem; }
+.cancion-opciones .fila-con-select { position: relative; }
+.cancion-opciones .share-box { margin-top: 0.9rem; }
+.cancion-opciones .danger-zone { margin-top: 0.9rem; padding-top: 0.5rem; }
 .barra-presentar { background: var(--primary); color: #fff; padding: 0 1rem 0 0.8rem; display: inline-flex; gap: 0.4rem; align-items: center; }
 .barra-presentar:hover { background: color-mix(in srgb, var(--primary) 85%, #000); color: #fff; }
 .present-envivo { margin-left: auto; align-self: center; }

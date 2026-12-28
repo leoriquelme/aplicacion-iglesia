@@ -105,25 +105,7 @@ export default function Cancion() {
         <div className="barra-grupo">
           {puedeElegir && <button type="button" className="barra-btn" onClick={alternar}>{acordes ? 'Ocultar acordes' : 'Ver acordes'}</button>}
           {!soloLetra && <Link className="barra-btn barra-presentar" to={`/presentar/cancion/${song.id}?t=${steps}${delEvento}`} title="Presentar"><Icon name="play" /> Presentar</Link>}
-          {setMyNotes && (
-            <button type="button" className={`barra-btn ${editNotes ? 'on' : ''}`} onClick={() => setEditNotes(!editNotes)} aria-pressed={editNotes} aria-label="Notas" title="Notas">
-              <Icon name="note" />
-            </button>
-          )}
-          {can.events && upcoming.length > 0 && (
-            <label className="barra-btn" title="Agregar a un evento">
-              <Icon name="calendar" />
-              <select className="barra-select" value="" onChange={(e) => addToEvent(e.target.value)} aria-label="Agregar a un evento">
-                <option value="">+ Agregar a un evento…</option>
-                {upcoming.map((e) => (
-                  <option key={e.id} value={e.id}>{e.name} · {formatLong(e.date)}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          {can.edit && (
-            <Link className="barra-btn" to={`/canciones/${song.id}/editar${fromEvent ? `?t=${steps}${delEvento}` : ''}`} aria-label="Editar canción" title="Editar"><Icon name="edit" /></Link>
-          )}
+          <button type="button" className="barra-btn barra-opciones" onClick={() => setHoja('opciones')} aria-haspopup="dialog"><Icon name="sliders" /> Opciones</button>
         </div>
       </div>
 
@@ -193,7 +175,12 @@ export default function Cancion() {
       {/* Editando el orden: la letra a la izquierda y el orden en una columna a la derecha (en celular, arriba). */}
       <div className={editOrder ? 'song-layout orden-editando' : undefined}>
         <div className="song-layout-letra">
-          {editNotes && <p className="muted small notas-ayuda">Toca “+ Nota” en una parte.</p>}
+          {editNotes && (
+            <div className="row gap between notas-ayuda">
+              <span className="muted small">Toca “+ Nota” en una parte.</span>
+              <button type="button" className="btn small primary" onClick={() => setEditNotes(false)}>✓ Listo</button>
+            </div>
+          )}
           <SongView content={song.content} songKey={tono} steps={steps - capo} order={shownOrder} settings={{ ...settings, showChords: acordes }}
             className="song-tarjetas"
             notes={notasPorSeccion(directorNotes, misNotas)}
@@ -232,10 +219,43 @@ export default function Cancion() {
           {song.agregadaPor ? `Agregada por ${song.agregadaPor}` : `De ${song.copiedFrom.church}${song.copiedFrom.por ? `, agregada por ${song.copiedFrom.por}` : ''}`}
         </p>
       )}
-      <CompartirCancion song={song} />
 
-      {can.delete && <ConfirmarEliminar text="Eliminar canción" question={`¿Eliminar "${song.title}"?`}
-        onConfirm={() => deleteSong(song.id)} onDone={() => navigate(volverA)} />}
+      {hoja === 'opciones' && createPortal(
+        <div className="modal-fondo hoja-fondo" role="dialog" aria-modal="true" aria-label="Opciones de la canción" onClick={() => setHoja(null)}>
+          <div className="hoja-abajo cancion-opciones" onClick={(e) => e.stopPropagation()}>
+            <div className="hoja-cabeza">
+              <button type="button" className="hoja-cerrar" onClick={() => setHoja(null)} aria-label="Cerrar">✕</button>
+              <h2>Opciones</h2>
+            </div>
+            <div className="grupo-filas">
+              <Link className="fila" to={`/imprimir/cancion/${song.id}?t=${steps}${delEvento}`}><span className="fila-label"><Icon name="print" /> Imprimir o guardar PDF</span></Link>
+              {setMyNotes && (
+                <button type="button" className="fila" onClick={() => { setEditNotes(!editNotes); setHoja(null); }}>
+                  <span className="fila-label"><Icon name="note" /> {editNotes ? 'Terminar de poner notas' : 'Poner notas'}</span>
+                </button>
+              )}
+              {can.events && upcoming.length > 0 && (
+                <label className="fila fila-con-select">
+                  <span className="fila-label"><Icon name="calendar" /> Agregar a un evento</span>
+                  <select className="barra-select" value="" onChange={(e) => { addToEvent(e.target.value); setHoja(null); }} aria-label="Agregar a un evento">
+                    <option value="">Elige el evento…</option>
+                    {upcoming.map((e) => (
+                      <option key={e.id} value={e.id}>{e.name} · {formatLong(e.date)}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {can.edit && (
+                <Link className="fila" to={`/canciones/${song.id}/editar${fromEvent ? `?t=${steps}${delEvento}` : ''}`}><span className="fila-label"><Icon name="edit" /> Editar canción</span></Link>
+              )}
+            </div>
+            <CompartirCancion song={song} />
+            {can.delete && <ConfirmarEliminar text="Eliminar canción" question={`¿Eliminar "${song.title}"?`}
+              onConfirm={() => deleteSong(song.id)} onDone={() => navigate(volverA)} />}
+          </div>
+        </div>,
+        document.body,
+      )}
 
       {hoja === 'tono' && (
         <CambiarTonalidad
