@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
-import { compartidaAtrasada } from '../lib/comunidad.js';
+import { DECLARACION, compartidaAtrasada } from '../lib/comunidad.js';
 import Icon from './Icon.jsx';
 
 /** Compartir (o dejar de compartir) una canción en la biblioteca de todas las iglesias. */
 export default function CompartirCancion({ song }) {
-  const { can, myShares, shareSong, unshareSong } = useStore();
+  const { can, myShares, shareSong, updateShare, unshareSong } = useStore();
   const [open, setOpen] = useState(false);
   const [ok, setOk] = useState(false);
   const [msg, setMsg] = useState('');
@@ -20,9 +20,9 @@ export default function CompartirCancion({ song }) {
   if (shared) {
     return (
       <div className="share-box card">
-        <span><Icon name="globe" /> <strong>Compartida</strong> con otras iglesias.</span>
+        <span><Icon name="globe" /> <strong>Compartida</strong> con otras iglesias{shared.sharedBy ? `, a nombre de ${shared.sharedBy}` : ''}.</span>
         {outdated && (
-          <button className="btn small" onClick={() => run(() => shareSong(song, { auto: Boolean(shared.auto) }), '✓ Copia compartida actualizada.')}>
+          <button className="btn small" onClick={() => run(() => updateShare(song), '✓ Copia compartida actualizada.')}>
             ⟳ Actualizar la copia compartida
           </button>
         )}
@@ -42,7 +42,7 @@ export default function CompartirCancion({ song }) {
         <div className="card">
           <label className="check">
             <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-            Es de dominio público o tenemos permiso del autor.
+            {DECLARACION}
           </label>
           <div className="row gap">
             <button

@@ -372,23 +372,64 @@ describe('cuenta personal', () => {
     await assertSucceeds(getDocs(collection(cuenta('juan'), 'library')));
     await assertFails(getDocs(collection(anonimo('x'), 'library')));
   });
+  // Como lo hace la app: la canción y su registro juntos.
+  const TEXTO = 'Sé que esta letra puede ser de otra persona y me hago responsable de agregarla.';
+  const compartir = (uid, { lib = {}, reg = {}, r = `r-${uid}`, conReg = true } = {}) => {
+    const db = cuenta(uid);
+    const b = writeBatch(db);
+    if (conReg) {
+      b.set(doc(db, 'registroCanciones', r), {
+        uid, nombre: 'Ana', email: `${uid}@gmail.com`, churchId: C, songId: 's1', title: 'Santo', letra: '[G]Santo',
+        accion: 'agrega', texto: TEXTO, at: serverTimestamp(), ...reg,
+      });
+    }
+    b.set(doc(db, 'library', `${C}__s1`), {
+      churchId: C, churchName: 'IGLESIA GRACIA', songId: 's1', title: 'Santo', content: '[G]Santo', sharedBy: 'Ana', registro: r, ...lib,
+    });
+    return b.commit();
+  };
   it('solo quien edita en la iglesia comparte, con el nombre real de la iglesia', async () => {
-    const lib = (db, churchName) => setDoc(doc(db, 'library', `${C}__s1`), {
-      churchId: C, churchName, songId: 's1', title: 'Santo', content: '[G]Santo', confirmed: true,
-    });
-    await assertSucceeds(lib(cuenta('ana'), 'IGLESIA GRACIA'));
-    await assertFails(lib(cuenta('ana'), 'OTRA'));
+    await assertFails(compartir('ana', { lib: { churchName: 'OTRA' } }));
+    await assertSucceeds(compartir('ana'));
     await unirse(cuenta('juan'), 'juan', 'ABCDEF');
-    await assertFails(lib(cuenta('juan'), 'IGLESIA GRACIA'));
+    await assertFails(compartir('juan'));
   });
-  it('se comparte sola al crearla (auto) o a mano confirmando el permiso, pero no sin decir cuál', async () => {
-    const lib = (extra) => setDoc(doc(cuenta('ana'), 'library', `${C}__s1`), {
-      churchId: C, churchName: 'IGLESIA GRACIA', songId: 's1', title: 'Santo', content: '[G]Santo', ...extra,
-    });
-    await assertSucceeds(lib({ auto: true }));
-    await assertFails(lib({}));
-    await assertFails(lib({ auto: false }));
-    await assertFails(lib({ auto: 'si' }));
+  it('no se comparte sin registro, a nombre de otro ni con otra letra que la registrada', async () => {
+    await assertFails(compartir('ana', { conReg: false }));
+    await assertFails(compartir('ana', { reg: { uid: 'juan' } }));
+    await assertFails(compartir('ana', { reg: { email: 'otro@gmail.com' } }));
+    await assertFails(compartir('ana', { reg: { texto: '' } }));
+    await assertFails(compartir('ana', { reg: { at: Timestamp.fromMillis(1000) } }));
+    await assertFails(compartir('ana', { reg: { letra: 'otra' } }));
+    await assertFails(compartir('ana', { lib: { sharedBy: 'Juan' } }));
+  });
+  it('el registro no se cambia ni se borra; lo leen la persona y el Super Admin', async () => {
+    await compartir('ana');
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    const reg = (uid) => doc(cuenta(uid), 'registroCanciones', 'r-ana');
+    for (const uid of ['ana', 'leo']) {
+      await assertFails(updateDoc(reg(uid), { nombre: 'Otro' }));
+      await assertFails(deleteDoc(reg(uid)));
+      await assertSucceeds(getDoc(reg(uid)));
+    }
+    await assertFails(getDoc(reg('juan')));
+  });
+  it('al corregir la letra queda quién la cambió y no cambia quién la agregó', async () => {
+    await compartir('ana');
+    await unirse(cuenta('juan'), 'juan', 'ABCDEF');
+    await updateDoc(doc(cuenta('ana'), 'churches', C, 'members', 'juan'), { role: 'director' });
+    const letra = { content: '[G]Santo es', author: 'Heber' };
+    await assertSucceeds(updateDoc(doc(cuenta('juan'), 'library', `${C}__s1`), { author: 'Heber' }));
+    await assertFails(updateDoc(doc(cuenta('juan'), 'library', `${C}__s1`), letra));
+    await assertFails(compartir('juan', { lib: { ...letra, sharedBy: 'Juan' }, reg: { letra: letra.content, accion: 'cambia', texto: '', nombre: 'Juan' } }));
+    await assertSucceeds(compartir('juan', { lib: letra, reg: { letra: letra.content, accion: 'cambia', texto: '', nombre: 'Juan' } }));
+  });
+  it('las compartidas antes (sin registro) se pueden corregir y quitar', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'library', `${C}__s1`), {
+      churchId: C, churchName: 'IGLESIA GRACIA', songId: 's1', title: 'Santo', content: '[G]Santo', sharedBy: 'Ana', confirmed: true,
+    }));
+    await assertSucceeds(updateDoc(doc(cuenta('ana'), 'library', `${C}__s1`), { key: 'G' }));
+    await assertSucceeds(deleteDoc(doc(cuenta('ana'), 'library', `${C}__s1`)));
   });
 });
 

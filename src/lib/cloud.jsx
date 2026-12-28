@@ -9,7 +9,7 @@ import { PRUEBA_ID, datosPrueba } from '../data/prueba.js';
 import { auth, db } from './firebase.js';
 import { DataContext, ROLES } from './store.jsx';
 import { normalize } from './chordpro.js';
-import { compartidaAtrasada } from './comunidad.js';
+import { DECLARACION, compartidaAtrasada } from './comunidad.js';
 import { keyOf } from './claves.js';
 import { SUBCOLECCIONES } from './colecciones.js';
 import { datosEnVivo } from './envivo.js';
@@ -324,6 +324,9 @@ export async function actividadIglesia(churchId) {
   return { miembros, canciones, eventos, inscripciones, ultimaVez };
 }
 
+/** Super Admin: retirar de la comunidad una canción con problemas. Las copias que cada iglesia ya hizo no se tocan. */
+export const retirarDeComunidad = (id) => deleteDoc(doc(db, 'library', id));
+
 /** Totales que no son de una iglesia (biblioteca compartida). */
 export async function actividadGeneral() {
   const compartidas = await getCountFromServer(collection(db, 'library')).then((r) => r.data().count).catch(() => null);
@@ -402,7 +405,7 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const [members, setMembers] = useState([]);
   const [participations, setParticipations] = useState([]);
   const [myShares, setMyShares] = useState([]);
-  const compartidas = useRef([]); // lo último de myShares y shareSong, para usarlos en saveSong
+  const compartidas = useRef([]); // lo último de myShares y updateShare, para usarlos en saveSong
   const compartirRef = useRef(null);
   const [favorites, setFavorites] = useState([]);
   const [myNotes, setMyNotesState] = useState({});
@@ -495,7 +498,7 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   const saveSong = useCallback((song) => {
     // Si ya está compartida, la copia de la comunidad se pone al día sola.
     const copia = song.id && compartidas.current.find((x) => x.songId === song.id);
-    if (copia && compartidaAtrasada(copia, song)) compartirRef.current(song, { auto: Boolean(copia.auto) }).catch(() => {});
+    if (copia && compartidaAtrasada(copia, song)) compartirRef.current(song).catch(() => {});
     const ref = song.id ? doc(col('songs'), song.id) : doc(col('songs'));
     setDoc(ref, { ...sinId(song), updatedAt: Date.now(), ...(song.id || song.createdAt ? {} : { createdAt: Date.now() }) }).catch(report);
     return ref.id;
@@ -638,18 +641,32 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
   }, [songs, col]);
 
   // ---------- Biblioteca compartida ----------
-  // auto: se compartió sola al crearla; no se afirma que alguien confirmó el permiso ni se publica el nombre de la persona.
-  const shareSong = useCallback(async (song, { auto = false } = {}) => {
-    await setDoc(doc(db, 'library', `${churchId}__${song.id}`), {
+  // Junto con la canción se escribe un registro que nadie puede cambiar: quién fue, cuándo, con qué letra y qué declaración aceptó.
+  const miNombre = (person?.name || mySession?.name || '').slice(0, 60);
+  const guardarCompartida = useCallback((song, copia) => {
+    const registro = doc(collection(db, 'registroCanciones'));
+    const nuevaLetra = !copia || copia.content !== (song.content || '');
+    const b = writeBatch(db);
+    if (nuevaLetra) {
+      b.set(registro, {
+        uid: user.uid, nombre: miNombre, email: user.email || '', churchId, songId: song.id, title: song.title, letra: song.content || '',
+        accion: copia ? 'cambia' : 'agrega', texto: copia ? '' : DECLARACION, at: serverTimestamp(),
+      });
+    }
+    b.set(doc(db, 'library', `${churchId}__${song.id}`), {
       churchId, churchName: churchDoc?.name || churchName, songId: song.id,
       title: song.title, author: song.author || '', key: song.key || '', content: song.content || '',
       ...(song.order?.length ? { order: song.order } : {}),
-      ...(auto ? { auto: true } : { sharedBy: person?.name || mySession?.name || '', confirmed: true }), sharedAt: Date.now(),
+      sharedBy: copia ? copia.sharedBy || '' : miNombre, ...(copia?.confirmed ? { confirmed: true } : {}),
+      ...(nuevaLetra ? { registro: registro.id } : copia.registro ? { registro: copia.registro } : {}), sharedAt: Date.now(),
     });
-  }, [churchId, churchName, churchDoc?.name, mySession?.name, person?.name]);
-
+    return b.commit();
+  }, [churchId, churchName, churchDoc?.name, miNombre, user.uid, user.email]);
+  /** Compartir una canción. Solo se llama después de que la persona aceptó la DECLARACION. */
+  const shareSong = useCallback((song) => guardarCompartida(song, null), [guardarCompartida]);
+  const updateShare = useCallback((song) => guardarCompartida(song, compartidas.current.find((x) => x.songId === song.id)), [guardarCompartida]);
   compartidas.current = myShares;
-  compartirRef.current = shareSong;
+  compartirRef.current = updateShare;
 
   const unshareSong = useCallback(
     (songId) => deleteDoc(doc(db, 'library', `${churchId}__${songId}`)).catch(report),
@@ -772,11 +789,11 @@ export function CloudStoreProvider({ churchId, churchName, children }) {
 
   const value = useMemo(() => ({
     mode: 'cloud', churchId, church, me, role, can, people, songs, events, eventsReady, participations: confirmadas, propuestas, proponer, rechazarPropuesta, error,
-    clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary,
+    clearError: () => setError(''), saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, updateShare, unshareSong, loadLibrary,
     favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, myUid: user.uid,
     perfilesPorUid,
     misPerfiles: vistaComo ? vistaComo.perfiles : mySession?.perfiles || [], vistaComo, setVistaComo, esDuenoReal,
-  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, church.servicio?.dia, church.servicio?.hora, church.servicio?.elegido, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|'), perfilesPorUid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [vistaComo, setVistaComo, esDuenoReal, churchId, church.name, church.logo, church.createdAt, church.servicio?.dia, church.servicio?.hora, church.servicio?.elegido, me?.name, me?.key, me?.photo, setMyPhoto, removePhoto, setChurchLogo, guardarServicio, expired, role, can, people, songs, events, eventsReady, confirmadas, propuestas, proponer, rechazarPropuesta, error, saveSong, deleteSong, saveEvent, deleteEvent, joinEvent, leaveEvent, setPersonRole, removePerson, uploadLocal, addExamples, myShares, shareSong, updateShare, unshareSong, loadLibrary, favorites, toggleFavorite, prayers, pray, updateMyName, setMyTeams, person?.teams?.join('|'), isTest, fillTestData, resetTestChurch, getAccessCode, setAccessCode, plan, soloLectura, myNotes, setMyNotes, live, publishLive, stopLive, user.uid, (mySession?.perfiles || []).join('|'), perfilesPorUid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

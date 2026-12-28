@@ -45,7 +45,7 @@ describe('canciones de la comunidad', () => {
   it('la copia guarda de qué iglesia viene y no arrastra otros datos', () => {
     expect(copiaDeComunidad({ ...items[1], sharedBy: 'Ana', order: ['CORO'] }, 5)).toEqual({
       title: 'Cuán grande es Él', author: 'Carl Boberg', key: '', content: '[C]Al contem[G]plar los cielos',
-      order: ['CORO'], copiedFrom: { church: 'Iglesia Sur', at: 5 },
+      order: ['CORO'], copiedFrom: { church: 'Iglesia Sur', por: 'Ana', at: 5 },
     });
   });
   it('baja la lista una vez por 5 minutos y reintenta si falló', async () => {

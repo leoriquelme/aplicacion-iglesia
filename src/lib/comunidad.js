@@ -4,6 +4,9 @@ import { limpio, lineaQueCoincide } from './buscar.js';
 
 // "La comunidad" son las canciones que cada iglesia compartió por su cuenta (colección library).
 
+/** Lo que acepta quien agrega una letra. Queda guardado tal cual en su registro (registroCanciones). */
+export const DECLARACION = 'Sé que esta letra puede ser de otra persona y me hago responsable de agregarla. Otras iglesias la verán con mi nombre.';
+
 const MINIMO = 3; // letras escritas antes de buscar mientras se agrega una canción
 const VIGENCIA = 5 * 60 * 1000;
 const guardadas = new WeakMap(); // función que las baja (una por iglesia) → { at, promesa }
@@ -84,6 +87,6 @@ export function copiaDeComunidad(x, ahora = Date.now()) {
   return {
     title: x.title, author: x.author || '', key: x.key || '', content: x.content || '',
     ...(x.order?.length ? { order: x.order } : {}),
-    copiedFrom: { church: x.churchName, at: ahora },
+    copiedFrom: { church: x.churchName, ...(x.sharedBy ? { por: x.sharedBy } : {}), at: ahora },
   };
 }
