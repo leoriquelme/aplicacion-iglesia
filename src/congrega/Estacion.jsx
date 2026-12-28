@@ -10,7 +10,7 @@ import { celebraciones, coincide, marcadoDe } from './marcado.js';
 import { Contador, Familia, useEvento } from './Asistencia.jsx';
 import VisitaNueva, { nombreConFamilia } from './VisitaNueva.jsx';
 import { Avatar } from '../components/Avatares.jsx';
-import { TIPOS_ASISTENCIA } from './unir.js';
+import Marcas from './Marcas.jsx';
 
 // "Ocultar a los que ya marqué": se recuerda en este equipo.
 const OCULTAR = 'cg-estacion-ocultar-presentes';
@@ -138,14 +138,7 @@ export default function Estacion() {
                 {con && <span className="cg-tarjeta-con">Vino con {nombreDe(con)}</span>}
                 {fiesta(p).map((f) => <span key={f.tipo} className={`cg-tarjeta-fiesta${f.dias === 0 ? ' hoy' : ''}`}>{f.icono} {f.texto}</span>)}
               </button>
-              {/* Cómo vino hoy: Asiste, Equipo (sirve ese día en cualquier ministerio) o Visita. */}
-              {presente && (
-                <div className="cg-seg cg-tipo-estacion" role="group" aria-label={`Cómo vino ${nombreDe(p)}`}>
-                  {TIPOS_ASISTENCIA.map(([k, l]) => (
-                    <button key={k} type="button" aria-pressed={tipo === k} disabled={sinTipo} onClick={() => tipo !== k && m.cambiarTipo(p, k)}>{l}</button>
-                  ))}
-                </div>
-              )}
+              {presente && <Marcas p={p} m={m} sinTipo={sinTipo} className="ancha" />}
               {presente && tipo !== 'visita' && <button type="button" className="cg-trajo" aria-label={`Agregar una visita que trajo ${nombreDe(p)}`} onClick={() => setVisita({ con: p })}>+ Trajo visita</button>}
             </div>
           );

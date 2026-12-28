@@ -23,6 +23,8 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
   const falla = () => onError('No se pudo guardar. Revisa la conexión.');
   const toggle = (p) => marcar(ev, p.key, !presentes.has(p.key), tipoDe(p)).catch(falla);
   const cambiarTipo = (p, tipo) => marcar(ev, p.key, true, tipo, presentes.get(p.key)?.at).catch(falla);
+  /** Enciende Equipo o Visita; si ya estaba encendida, la apaga y la persona queda solo como asistente. */
+  const alternarMarca = (p, tipo) => cambiarTipo(p, tipoDe(p) === tipo ? 'regular' : tipo);
   const marcarVarios = async (keys) => {
     for (const k of keys) { const p = persona(k); if (p && !presentes.has(k)) await marcar(ev, k, true, tipoDe(p)).catch(falla); }
   };
@@ -39,7 +41,7 @@ export function marcadoDe(ctx, ev, onError = () => {}) {
   const familiaDe = (p) => (p.familiaId ? people.filter((m) => m.familiaId === p.familiaId && m.key !== p.key && activo(m)) : []);
   const cuenta = { regular: 0, visita: 0, colaborador: 0 };
   presentes.forEach((a, k) => { const p = persona(k); if (p) cuenta[tipoDe(p)]++; });
-  return { presentes, persona, tipoDe, toggle, cambiarTipo, marcarVarios, familiaDe, traer, vinoCon, visitasDe, cuenta };
+  return { presentes, persona, tipoDe, toggle, alternarMarca, marcarVarios, familiaDe, traer, vinoCon, visitasDe, cuenta };
 }
 
 /** Con quién vino cada persona, la última vez que se anotó: Map(personKey → key de quien la trajo). */

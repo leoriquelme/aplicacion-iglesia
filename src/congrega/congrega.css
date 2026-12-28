@@ -116,11 +116,6 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg .datos-grid { margin: 0; }
 .cg .dato .cg-delta { font-size: 0.85rem; font-weight: 600; }
 
-/* Tipo de asistencia (regular / visita / colaborador) en la fila de quien llegó */
-.cg-item:has(.cg-tipo) { flex-wrap: wrap; }
-.cg-item .cg-tipo { order: 5; flex: 1 1 100%; display: flex; }
-.cg-item .cg-tipo button { flex: 1; min-height: 2.2rem; padding: 0.3rem 0.4rem; font-size: 0.85rem; }
-.cg-item .cg-tipo button[aria-pressed='true'] { background: var(--cg-ok); color: #fff; }
 
 /* Foto de perfil */
 .cg-perfil { display: flex; align-items: center; gap: 1rem; }
@@ -164,8 +159,6 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-tarjeta-caja { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
 .cg-tarjeta-caja > .cg-tarjeta { flex: 1; }
 .cg-tarjeta.ayudando { border-color: var(--primary); }
-.cg-tipo-estacion { display: flex; width: 100%; }
-.cg-tipo-estacion button { flex: 1; min-width: 0; padding-inline: 0.2rem; font-size: 0.85rem; }
 .cg-tarjeta.presente { border-color: var(--cg-ok); background: var(--cg-ok-soft); }
 .cg-tarjeta-nombre { font-weight: 700; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .cg-tarjeta-meta { font-size: 0.85rem; color: var(--muted); }
@@ -198,11 +191,13 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg .cg-estacion-ocultar .muted { font-weight: 400; margin-left: auto; }
 .cg-filtro-n { opacity: 0.65; font-weight: 600; margin-left: 0.25rem; }
 
-/* Tipo de asistencia: un botón pequeño que despliega Regular / Visita / Colaborador */
-.cg-chip-tipo { flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.cg-chip-tipo.visita { color: var(--primary); border-color: var(--primary); }
-.cg-chip-tipo.colaborador { color: var(--cg-ok); border-color: var(--cg-ok); }
-.cg-chip-tipo[aria-expanded='true'] { background: var(--surface-2); }
+/* Marcas de quien está presente: Equipo o Visita, se encienden y apagan con un toque */
+.cg-marcas { flex: none; display: flex; gap: 0.35rem; }
+.cg-marcas button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 999px; min-height: 2.3rem; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.cg-marcas button.colaborador[aria-pressed='true'] { background: var(--marca-equipo); border-color: var(--marca-equipo); color: var(--marca-equipo-letra); }
+.cg-marcas button.visita[aria-pressed='true'] { background: var(--durazno-bg); border-color: var(--durazno-fg); color: var(--durazno-fg); }
+.cg-marcas.ancha { width: 100%; }
+.cg-marcas.ancha button { flex: 1 1 0; min-width: 0; padding-inline: 0.2rem; }
 
 /* Estación: cumpleaños y aniversarios de la semana */
 .cg-fiestas { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; }
@@ -239,11 +234,11 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .cg-integrante { flex-wrap: wrap; }
 .cg-integrante .cg-quien { flex: 1 1 10rem; min-width: 0; text-decoration: none; color: inherit; }
 .cg-integrante-acciones { display: flex; gap: 0.5rem; align-items: center; margin-left: auto; }
-/* Tipo de asistencia: en pantallas angostas, debajo del nombre para no apretarlo */
-.cg-item:has(.cg-chip-tipo) { flex-wrap: wrap; }
-.cg-item:has(.cg-chip-tipo) .cg-quien { flex: 1 1 8rem; min-width: 0; }
+/* Marcas: en pantallas angostas, debajo del nombre para no apretarlo */
+.cg-item:has(.cg-marcas) { flex-wrap: wrap; }
+.cg-item:has(.cg-marcas) .cg-quien { flex: 1 1 8rem; min-width: 0; }
 @media (max-width: 520px) {
-  .cg-item .cg-chip-tipo { order: 4; margin-left: 4.3rem; margin-top: -0.3rem; }
+  .cg-item > .cg-marcas { order: 4; margin-left: 4.3rem; margin-top: -0.3rem; }
 }
 
 /* Unir perfiles: buscador y vista previa */
