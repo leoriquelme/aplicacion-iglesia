@@ -137,7 +137,7 @@
 :root[data-theme='oscuro'] .credito-caratulas .hueco { fill: #000; }
 .multimedia-caratula { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 
-/* Tomar asistencia: "Voluntario" sigue azul en todas las apps (en Asistencia, el color de la app es rojo y parecía un error) */
+/* Tomar asistencia: "Equipo" sigue azul en todas las apps (en Asistencia, el color de la app es rojo y parecía un error) */
 .app .cg .cg-tarjeta.presente.ayudando { --primary: #2d58e6; --primary-2: #4a72f4; }
 :root[data-theme='oscuro'] .app .cg .cg-tarjeta.presente.ayudando { --primary: #86a2ff; --primary-2: #a9bdff; }
 

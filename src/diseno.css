@@ -546,7 +546,7 @@ input[type='range'] { accent-color: var(--primary); }
 .cg .cg-tarjeta.presente .cg-tarjeta-meta { color: var(--ok); }
 .cg .cg-tarjeta.presente.ayudando .cg-tarjeta-meta { color: var(--primary); }
 .cg .cg-tarjeta-nombre { font-weight: 750; letter-spacing: -0.01em; }
-/* Asistencia / Voluntario / Visita bajo cada tarjeta: cada botón ocupa según el largo de su palabra
+/* Asiste / Equipo / Visita bajo cada tarjeta: cada botón ocupa según el largo de su palabra
    (iguales, las largas se salían de la pastilla) y la letra se ajusta al ancho de la tarjeta.
    Si aun así no caben, la última baja a otra línea. */
 .cg .cg-tipo-estacion { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 0; padding: 2px; width: 100%; }

@@ -28,7 +28,7 @@ export function Contador({ m }) {
   const n = m.presentes.size;
   return (
     <div className="cg-contador" aria-live="polite">{n}
-      <small>{n === 1 ? 'presente' : 'presentes'}{m.cuenta.colaborador ? ` · ${plural(m.cuenta.colaborador, 'voluntario', 'voluntarios')}` : ''}{m.cuenta.visita ? ` · ${plural(m.cuenta.visita, 'visita', 'visitas')}` : ''}</small>
+      <small>{n === 1 ? 'presente' : 'presentes'}{m.cuenta.colaborador ? ` · ${m.cuenta.colaborador} del equipo` : ''}{m.cuenta.visita ? ` · ${plural(m.cuenta.visita, 'visita', 'visitas')}` : ''}</small>
     </div>
   );
 }
@@ -51,8 +51,8 @@ function resumenUltimasJornadas(events, asistencia, hoy) {
   });
 }
 
-/** "Asistencia 25 · Voluntarios 3 · Visitas 1", sin los que están en cero. */
-export const desglose = (s) => [['Asistencia', s.regular], ['Voluntarios', s.colaborador], ['Visitas', s.visita]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(' · ');
+/** "Asisten 25 · Equipo 3 · Visitas 1", sin los que están en cero. */
+export const desglose = (s) => [['Asisten', s.regular], ['Equipo', s.colaborador], ['Visitas', s.visita]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(' · ');
 
 function ResumenJornada() {
   const { events = [], asistencia } = useCongrega();
@@ -200,7 +200,7 @@ export function RevisarAsistencia() {
             </div>
           </div>
           {error && <div className="cg-aviso" role="alert">{error}</div>}
-          {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Voluntario o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
+          {sinTipo && <div className="cg-aviso">La asistencia se guarda, pero no si vino como Equipo o Visita. Recarga la app; si sigue igual, avísale al Administrador.</div>}
           {ctx.sinInvitado && <div className="cg-aviso">La visita quedó anotada, pero no con quién vino. Avísale al Administrador: falta actualizar las reglas de la app.</div>}
           {visita ? (
             <VisitaNueva className="card" titulo="Visita nueva" ev={ev} m={m} anfitrion={visita.con}
@@ -293,7 +293,7 @@ function EliminarServicio({ ev, n }) {
 export function Familia({ p, m, onFicha, conTipo = false, sinTipo = false }) {
   const parientes = m.familiaDe(p);
   const faltan = [p, ...parientes].filter((x) => !m.presentes.has(x.key));
-  // En la Estación (conTipo) aparece también quien tocó, y cada presente elige Asistencia, Voluntario o Visita.
+  // En la Estación (conTipo) aparece también quien tocó, y cada presente elige Asiste, Equipo o Visita.
   const filas = conTipo ? [p, ...parientes] : parientes;
   return (
     <div className="cg-familia">
