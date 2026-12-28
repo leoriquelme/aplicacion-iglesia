@@ -2,7 +2,7 @@
 // y agregan familias, fichas privadas (Administrador y Pastor), notas sensibles aparte y asistencia.
 // Qué ve cada uno lo decide permisos.js (y lo hacen cumplir las reglas de Firebase).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, onSnapshot, query, setDoc, where, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, onSnapshot, query, setDoc, where, writeBatch } from 'firebase/firestore';
 import { db } from '../lib/firebase.js';
 import { useStore } from '../lib/store.jsx';
 import { fusionarDatos } from './importarPco.js';
@@ -10,6 +10,7 @@ import { compararPerfiles, ordenarUnion, personaUnida } from './unir.js';
 import { entradaPermisos, permisosDe } from './permisos.js';
 import { registrar, useEquipoEstacion } from './estacion.jsx';
 import { cambioVisible, conOcultos } from './ocultos.js';
+import { DONDE_QUEDAN, quienesSalieron } from './salieron.js';
 
 const Ctx = createContext(null);
 /** Campos que ya no van en la ficha visible (people/): viven en estadoPersonas/ y clasificacionPersonas/. */
@@ -215,13 +216,14 @@ export function CongregaProvider({ children }) {
 
   const registrarVisita = useCallback(async ({ nombre, apellido }, event, invitadoPor = '') => {
     const r = doc(collection(db, 'churches', churchId, 'people'));
-    await setDoc(r, {
+    // Todo se anota de una vez y Firestore lo envía en este orden (las reglas piden que la ficha exista primero).
+    // Esperar cada paso dejaba la visita a medias al quedarse sin señal.
+    const pasos = [setDoc(r, {
       name: `${nombre} ${apellido}`.trim().slice(0, 60), nombre, apellido, uid: '', role: 'colaborador',
       creadoEn: Date.now(), creadoPor: myUid, primeraVisita: event?.date || '',
-    });
-    await setDoc(ref('estadoPersonas', r.id), { miembro: false, estado: 'activo' });
-    await setDoc(ref('clasificacionPersonas', r.id), { tipo: 'Visita' });
-    if (event) await marcar(event, r.id, true, 'visita', undefined, invitadoPor);
+    }), setDoc(ref('estadoPersonas', r.id), { miembro: false, estado: 'activo' }), setDoc(ref('clasificacionPersonas', r.id), { tipo: 'Visita' })];
+    if (event) pasos.push(marcar(event, r.id, true, 'visita', undefined, invitadoPor));
+    await Promise.all(pasos);
     return r.id;
   }, [churchId, myUid, marcar, ref]);
 
@@ -285,20 +287,49 @@ export function CongregaProvider({ children }) {
     return r.id;
   }, [churchId]);
 
-  const eliminarPersona = useCallback(async (key) => {
+  /**
+   * Quita a alguien de la iglesia y guarda su ficha y su historial (por si vuelve). Deja de tener acceso,
+   * y salen su contacto del Directorio, su lugar en el equipo de asistencia y lo que tenía por delante.
+   */
+  const quitarAcceso = useCallback(async (key) => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const futuras = async (col, campo) => (await getDocs(query(collection(db, 'churches', churchId, col), where(campo, '==', key)))).docs.filter((d) => (d.data().date || '') >= hoy);
+    const b = writeBatch(db);
+    [...await futuras('participations', 'personKey'), ...await futuras('turnosEstacion', 'uid')].forEach((d) => b.delete(d.ref));
+    ['directorio', 'equipoEstacion', 'members'].forEach((c) => b.delete(ref(c, key)));
+    await b.commit();
+    anotar('Quitó a alguien de la iglesia', nombreDe(people.find((p) => p.key === key)));
+  }, [ref, churchId, anotar, people]);
+
+  /**
+   * Quienes ya no son parte pero dejaron datos aquí. Se pregunta directo a Firebase (nunca a la copia del equipo):
+   * con una lista de miembros incompleta se ofrecería borrar a alguien que sigue.
+   */
+  const buscarSalieron = useCallback(async () => {
+    const cols = ['people', 'members', ...DONDE_QUEDAN.map(([c]) => c)];
+    const snaps = await Promise.all(cols.map((c) => getDocsFromServer(collection(db, 'churches', churchId, c))));
+    return quienesSalieron(Object.fromEntries(cols.map((c, i) => [c, new Map(snaps[i].docs.map((d) => [d.id, d.data()]))])));
+  }, [churchId]);
+
+  /** Borra a una persona con todo lo suyo. `salio`: ya no es miembro, y se comprueba antes de borrar. */
+  const eliminarPersona = useCallback(async (key, { salio = false, nombre = '' } = {}) => {
     const persona = people.find((p) => p.key === key);
     const raiz = ['churches', churchId];
     const memberRef = ref('members', key);
-    const [member, asistencias, participaciones, turnos] = await Promise.all([
-      persona?.uid ? getDoc(memberRef) : Promise.resolve(null),
+    if (salio && (await getDocFromServer(memberRef)).exists()) throw new Error('esta persona volvió a unirse a la iglesia');
+    const conCuenta = salio || Boolean(persona?.uid);
+    const [member, asistencias, participaciones, turnos, oraciones] = await Promise.all([
+      conCuenta ? getDoc(memberRef) : Promise.resolve(null),
       getDocs(query(collection(db, ...raiz, 'asistencia'), where('personKey', '==', key))),
       getDocs(query(collection(db, ...raiz, 'participations'), where('personKey', '==', key))),
-      persona?.uid ? getDocs(query(collection(db, ...raiz, 'turnosEstacion'), where('uid', '==', key))) : Promise.resolve({ docs: [] }),
+      conCuenta ? getDocs(query(collection(db, ...raiz, 'turnosEstacion'), where('uid', '==', key))) : Promise.resolve({ docs: [] }),
+      conCuenta ? getDocs(query(collection(db, ...raiz, 'oracion'), where('autorUid', '==', key))) : Promise.resolve({ docs: [] }),
     ]);
     const dependencias = [
       ...asistencias.docs.map((d) => d.ref),
       ...participaciones.docs.map((d) => d.ref),
       ...turnos.docs.map((d) => d.ref),
+      ...oraciones.docs.map((d) => d.ref),
     ];
     // Mantén la membresía hasta que se borren los registros dependientes: las reglas
     // validan cada operación contra el permiso actual del Administrador.
@@ -314,13 +345,14 @@ export function CongregaProvider({ children }) {
     lote.delete(ref('people', key));
     lote.delete(ref('estadoPersonas', key));
     lote.delete(ref('clasificacionPersonas', key));
-    if (persona?.uid) {
+    if (conCuenta) {
       if (member?.exists()) lote.delete(memberRef);
       lote.delete(ref('cuentas', key));
       lote.delete(ref('equipoEstacion', key));
+      lote.delete(ref('directorio', key));
     }
     await lote.commit();
-    anotar('Eliminó una persona', nombreDe(persona));
+    anotar('Eliminó una persona', nombreDe(persona) || nombre);
   }, [ref, anotar, people, churchId]);
 
   /**
@@ -406,15 +438,17 @@ export function CongregaProvider({ children }) {
   /** Aplica una sugerencia del Inicio (tipo de asistencia o rango de edad). Administrador o Administrativo de asistencia. */
   const aplicarCambio = useCallback(async (p, cambio) => {
     const { miembro, estado, motivoInactivo, fechaInactivo, tipo, ...publico } = cambio;
-    if (Object.keys(publico).length) await setDoc(ref('people', p.key), publico, { merge: true });
+    const pasos = []; // a la vez, para que sin señal no quede guardado solo el primero
+    if (Object.keys(publico).length) pasos.push(setDoc(ref('people', p.key), publico, { merge: true }));
     const privado = {};
     if (miembro !== undefined) privado.miembro = miembro === true;
     if (estado !== undefined) privado.estado = estado === 'inactivo' ? 'inactivo' : 'activo';
     if (motivoInactivo !== undefined) privado.motivoInactivo = String(motivoInactivo || '').slice(0, 60);
     if (fechaInactivo !== undefined) privado.fechaInactivo = String(fechaInactivo || '').slice(0, 10);
     if (privado.motivoInactivo === 'Fallecido/a') privado.estado = 'inactivo';
-    if (Object.keys(privado).length) await setDoc(ref('estadoPersonas', p.key), privado, { merge: true });
-    if (tipo !== undefined) await setDoc(ref('clasificacionPersonas', p.key), { tipo: String(tipo || '').slice(0, 20) }, { merge: true });
+    if (Object.keys(privado).length) pasos.push(setDoc(ref('estadoPersonas', p.key), privado, { merge: true }));
+    if (tipo !== undefined) pasos.push(setDoc(ref('clasificacionPersonas', p.key), { tipo: String(tipo || '').slice(0, 20) }, { merge: true }));
+    await Promise.all(pasos);
     anotar('Aplicó una sugerencia', nombreDe(p), Object.entries(cambio).map(([k, v]) => `${k}: ${v}`).join(', '));
   }, [ref, anotar]);
 
@@ -429,8 +463,8 @@ export function CongregaProvider({ children }) {
 
   const value = useMemo(() => ({
     ...store, ...perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, sinInvitado, equipo, anotar, borrarAsistenciaDe,
-    marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio,
-  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, sinInvitado, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, unirPersonas, cambiarPerfiles, aplicarCambio]);
+    marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, quitarAcceso, buscarSalieron, unirPersonas, cambiarPerfiles, aplicarCambio,
+  }), [store, perms, isAdmin, marca, verClasificacion, familias, fichas, notas, asistencia, cuentas, estadoPersonas, clasificacionPersonas, inactivos, listo, people, sinTipo, sinInvitado, equipo, anotar, borrarAsistenciaDe, marcar, registrarVisita, guardarPersona, crearFamilia, listas, envios, guardarLista, borrarLista, registrarEnvio, eliminarPersona, quitarAcceso, buscarSalieron, unirPersonas, cambiarPerfiles, aplicarCambio]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

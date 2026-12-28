@@ -105,7 +105,7 @@ export function SalirIglesia({ soloFilas = false }) {
     <>
         <Fila label={<><Icon name="church" /> <span className="fila-doble">Cerrar esta iglesia<small>Sigues siendo parte y puedes volver</small></span></>} onClick={() => { marcarIglesiaCerrada(true); salir(); }} flecha={false} />
         {!soyDueno && (
-          <ConfirmX label={`Dejar la iglesia ${church?.name}`} className="fila fila-peligro" text={<span className="fila-doble">Dejar la iglesia<small>Ya no serás parte de {church?.name} en la app</small></span>} armedText="¿Seguro? Toca de nuevo. Para volver necesitarás el código"
+          <ConfirmX label={`Dejar la iglesia ${church?.name}`} className="fila fila-peligro" text={<span className="fila-doble">Dejar la iglesia<small>Tu teléfono sale del Directorio. Tu ficha la guarda la iglesia; pídele al Administrador que la borre si quieres</small></span>} armedText="¿Seguro? Toca de nuevo. Para volver necesitarás el código"
             onConfirm={async () => {
               try { await salirDeIglesia(churchId); salir(); } catch (e) { setMsg(`No se pudo: ${e.message}`); }
             }} />

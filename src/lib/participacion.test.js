@@ -137,3 +137,17 @@ describe('degradeDe', () => {
     expect(degradeDe('ana')).toMatch(/^linear-gradient\(160deg, #[0-9a-f]{6}, #[0-9a-f]{6}\)$/);
   });
 });
+
+describe('eventos que salieron de Adora pero guardan asistencia', () => {
+  it('no cuentan entre los próximos', async () => {
+    const { proximosDeAdora } = await import('./limitesEventos.js');
+    const evs = [{ id: 'a', date: '2026-12-28', soloAsistencia: true }, { id: 'b', date: '2026-12-28' }, { id: 'c', date: '2026-12-20' }];
+    expect(proximosDeAdora(evs, '2026-12-28').map((e) => e.id)).toEqual(['b']);
+  });
+  it('ya empezó: por fecha y hora', async () => {
+    const { yaEmpezo } = await import('./limitesEventos.js');
+    const ahora = new Date(2026, 11, 28, 11, 30);
+    expect([{ date: '2026-12-27' }, { date: '2026-12-28', time: '11:00' }, { date: '2026-12-28', time: '12:00' }, { date: '2026-12-28' }, { date: '2026-12-29', time: '09:00' }].map((e) => yaEmpezo(e, ahora)))
+      .toEqual([true, true, false, false, false]);
+  });
+});

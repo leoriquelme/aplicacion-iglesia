@@ -269,7 +269,7 @@ function EliminarServicio({ ev, n }) {
           : `¿Borrar la asistencia de “${ev.name || 'Evento'}” (${plural(n, 'persona marcada', 'personas marcadas')})? Ya no se contará en los gráficos. El evento sigue en Adora${(ev.items || []).length ? ' porque tiene canciones' : ''}.`}
         onConfirm={async () => {
           await borrarAsistenciaDe(ev.id);
-          if (borraEvento) await deleteEvent(ev.id);
+          if (borraEvento) await deleteEvent(ev.id, { conAsistencia: false });
           anotar('Eliminó un servicio de asistencia', '', `${ev.name || 'Evento'} ${ev.date || ''}`);
         }}
         onDone={() => navigate('/asistencia/eventos', { replace: true })}

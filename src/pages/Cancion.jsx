@@ -1,5 +1,5 @@
 import { songKey } from '../lib/importar.js';
-import { sePuedeEditar } from '../lib/limitesEventos.js';
+import { sePuedeEditar, proximosDeAdora } from '../lib/limitesEventos.js';
 import { leerEventoNuevo } from '../lib/eventoNuevo.js';
 import { ordenEnEvento } from '../lib/ordenEvento.js';
 import { useEffect, useState } from 'react';
@@ -82,7 +82,7 @@ export default function Cancion() {
   const removeNote = (section, n) => (n.mine ? saveMias(alternarNota(misNotas, section, n.id)) : saveDirector(alternarNota(directorNotes, section, n.id)));
 
   // Solo los próximos eventos (nunca los pasados).
-  const upcoming = sortEvents(events.filter((e) => e.date >= todayISO()));
+  const upcoming = sortEvents(proximosDeAdora(events));
 
 
   const addToEvent = (eventId) => {

@@ -606,7 +606,7 @@ textarea.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .avatar-sm { width: 1.7rem; height: 1.7rem; font-size: 0.66rem; }
 .avatar-lg { width: 3.4rem; height: 3.4rem; font-size: 1.2rem; }
-.avatar-more { background: var(--muted) !important; }
+.avatar-more { background: #62657a !important; }
 .avatares { display: inline-flex; align-items: center; padding-left: 0.5rem; }
 .avatares .avatar { margin-left: -0.5rem; }
 .avatares-sm { padding-left: 0.4rem; }

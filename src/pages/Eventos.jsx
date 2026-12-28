@@ -4,13 +4,13 @@ import { useStore } from '../lib/store.jsx';
 import Icon from '../components/Icon.jsx';
 import { sortEvents, todayISO } from '../lib/dates.js';
 import EventCard, { EventosEnLista } from '../components/EventCard.jsx';
-import { MAX_FUTUROS, MESES_PASADOS, pasadosVisibles } from '../lib/limitesEventos.js';
+import { MAX_FUTUROS, MESES_PASADOS, pasadosVisibles, proximosDeAdora } from '../lib/limitesEventos.js';
 
 export default function Eventos() {
   const { events, songs, can } = useStore();
   const [showPast, setShowPast] = useState(false);
   const today = todayISO();
-  const upcoming = sortEvents(events.filter((e) => e.date >= today));
+  const upcoming = sortEvents(proximosDeAdora(events, today));
   const past = sortEvents(pasadosVisibles(events), -1);
   const lleno = upcoming.length >= MAX_FUTUROS;
 

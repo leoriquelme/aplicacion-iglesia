@@ -56,7 +56,7 @@ export function EditarVarias() {
 /** Personas y accesos (en el lobby Iglesia): rol de cada persona con cuenta, quitar su foto o sacarla de la iglesia. */
 export function PerfilesAcceso() {
   const c = useCongrega();
-  const { removePerson, removePhoto } = c;
+  const { removePhoto, isAdmin } = c;
   const { people, churchId, church, myUid, cambiarPerfiles, equipo } = c;
   const [miembros, setMiembros] = useState(null);
   const [abierto, setAbierto] = useState('');
@@ -135,7 +135,7 @@ export function PerfilesAcceso() {
                   {editable && !yo && (
                     <div className="cg-row" style={{ flexWrap: 'wrap', gap: '0.4rem' }}>
                       {p.photo && removePhoto && <button type="button" className="btn small ghost" onClick={() => removePhoto(p.key)}>Quitar su foto</button>}
-                      {removePerson && <ConfirmX label={`Quitar a ${nombreDe(p)} de la iglesia`} className="btn small danger ghost" text="Quitar de la iglesia" armedText="¿Seguro? Podrá volver con el código" onConfirm={() => removePerson(p.key).catch((e) => setError('No se pudo: ' + e.message))} />}
+                      {isAdmin && <Quitar p={p} onError={setError} />}
                     </div>
                   )}
                 </div>
@@ -145,7 +145,64 @@ export function PerfilesAcceso() {
         })}
       </div>
       <p className="muted small">Solo aparecen quienes ya entraron con una cuenta. A los demás se les cambian los datos en Mi iglesia → Personas.</p>
+      {isAdmin && <YaNoEstan />}
     </section>
+  );
+}
+
+/** Quitar a alguien con cuenta: se elige si su ficha se guarda (por si vuelve) o se borra todo lo suyo. */
+function Quitar({ p, onError }) {
+  const { quitarAcceso, eliminarPersona } = useCongrega();
+  const [abierto, setAbierto] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const hacer = async (f) => {
+    setOcupado(true); onError('');
+    try { await f(p.key); } catch (e) { onError('No se pudo: ' + e.message); setOcupado(false); }
+  };
+  if (!abierto) return <button type="button" className="btn small danger ghost" onClick={() => setAbierto(true)}>Quitar de la iglesia</button>;
+  return (
+    <div className="cg-aviso cg-stack cg-quitar" role="group" aria-label={`Quitar a ${nombreDe(p)} de la iglesia`}>
+      <strong>¿Quitar a {nombreDe(p)}?</strong>
+      <button type="button" className="btn small primary" disabled={ocupado} onClick={() => hacer(quitarAcceso)}>Quitar y guardar su ficha</button>
+      <span className="muted small">Ya no podrá entrar. Si vuelve con el código, recupera su historial.</span>
+      <ConfirmX label={`Quitar a ${nombreDe(p)} y borrar sus datos`} className="btn small danger" disabled={ocupado} text="Quitar y borrar sus datos" armedText="¿Seguro? No se puede deshacer" onConfirm={() => hacer(eliminarPersona)} />
+      <span className="muted small">Borra su ficha, sus notas, su contacto y su asistencia.</span>
+      <button type="button" className="btn small ghost" disabled={ocupado} onClick={() => setAbierto(false)}>Cancelar</button>
+    </div>
+  );
+}
+
+/** Quienes salieron de la iglesia y todavía tienen datos guardados aquí, para poder borrarlos. Se busca solo al pedirlo. */
+function YaNoEstan() {
+  const { buscarSalieron, eliminarPersona } = useCongrega();
+  const [lista, setLista] = useState(null);
+  const [estado, setEstado] = useState('');
+  const buscar = async () => {
+    setEstado('Buscando…');
+    try { setLista(await buscarSalieron()); setEstado(''); } catch { setEstado('No se pudo revisar. Necesitas internet; inténtalo de nuevo.'); }
+  };
+  const borrar = async (x) => {
+    setEstado('Borrando…');
+    try { await eliminarPersona(x.key, { salio: true, nombre: x.nombre }); setLista((l) => l.filter((y) => y.key !== x.key)); setEstado('Listo: se borraron sus datos.'); } catch (e) { setEstado('No se pudo borrar: ' + e.message); }
+  };
+  return (
+    <div className="cg-stack">
+      <h3>Quienes ya no están</h3>
+      <p className="muted small">Al salir de la iglesia, la persona deja de entrar, pero su ficha queda guardada. Aquí puedes borrarla.</p>
+      {!lista && <button type="button" className="btn small cg-izq" disabled={estado === 'Buscando…'} onClick={buscar}>Ver quienes salieron</button>}
+      {lista && (lista.length ? (
+        <div className="card cg-lista">
+          {lista.map((x) => (
+            <div key={x.key} className="cg-item">
+              <span className="cg-quien"><span className="cg-nombre">{x.nombre || 'Sin nombre'}</span>
+                <span className="cg-meta">{[x.correo, x.datos.length ? `Queda: ${x.datos.join(', ')}` : ''].filter(Boolean).join(' · ') || 'Queda su nombre'}</span></span>
+              <ConfirmX label={`Borrar los datos de ${x.nombre || 'esta persona'}`} className="btn small danger" disabled={estado === 'Borrando…'} text="Borrar datos" armedText="¿Seguro?" onConfirm={() => borrar(x)} />
+            </div>
+          ))}
+        </div>
+      ) : <p className="muted">No queda nada de quienes salieron.</p>)}
+      {estado && <p className="muted small" role="status">{estado}</p>}
+    </div>
   );
 }
 

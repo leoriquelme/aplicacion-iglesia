@@ -4,6 +4,11 @@
 
 export const NOVEDADES = [
   {
+    id: 'n-2026-12-28-asistencia-sin-senal', fecha: '2026-12-28', icono: 'hand', to: '/asistencia', boton: 'Ir a Asistencia',
+    titulo: 'Toma asistencia aunque se corte internet',
+    texto: 'Marca familias completas y anota visitas sin señal: queda guardado en el teléfono y se envía solo cuando vuelve la conexión.',
+  },
+  {
     id: 'n-2026-12-28-equipos-mi-iglesia', fecha: '2026-12-28', icono: 'users', to: '/congrega/equipos', boton: 'Ver los equipos',
     titulo: 'La banda en Adora, los demás equipos en Mi iglesia',
     texto: 'En Adora queda la banda: instrumentos, voces, sonido y proyección. Bienvenida, niños y los demás equipos están en Mi iglesia, y ahí mismo te anotas para servir.',

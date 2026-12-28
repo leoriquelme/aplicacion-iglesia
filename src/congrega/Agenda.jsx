@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { relativeDay, todayISO } from '../lib/dates.js';
+import { proximosDeAdora } from '../lib/limitesEventos.js';
 import { agendaPorMes, linkGoogle } from '../lib/calendario.js';
 import { descargarRecordatorio } from '../lib/recordatorio.js';
 import Icon from '../components/Icon.jsx';
@@ -13,7 +14,7 @@ export default function Agenda() {
   const { events = [], church } = useStore();
   const [tipo, setTipo] = useState('todos');
   const hoy = todayISO();
-  const todos = events.filter((e) => e.date >= hoy);
+  const todos = proximosDeAdora(events, hoy);
   const hay = new Set(todos.map(tipoEvento));
   const grupos = agendaPorMes(tipo === 'todos' ? todos : todos.filter((e) => tipoEvento(e) === tipo), hoy);
   return (

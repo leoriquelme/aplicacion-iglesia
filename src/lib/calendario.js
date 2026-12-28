@@ -29,7 +29,7 @@ export function agendaPorMes(events, hoy, dias = 90) {
   const [y, m, d] = hoy.split('-').map(Number);
   const limite = new Date(y, m - 1, d + dias);
   const fin = `${limite.getFullYear()}-${pad(limite.getMonth() + 1)}-${pad(limite.getDate())}`;
-  const lista = events.filter((e) => e.date && e.date >= hoy && e.date <= fin)
+  const lista = events.filter((e) => !e.soloAsistencia && e.date && e.date >= hoy && e.date <= fin)
     .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
   const grupos = [];
   for (const e of lista) {

@@ -430,7 +430,7 @@ export default function Evento() {
           </div>
         </div>
       ) : (
-        <ConfirmarEliminar text="Eliminar evento" question={`¿Eliminar el evento "${event.name}"?`}
+        <ConfirmarEliminar text="Eliminar evento" question={`¿Eliminar el evento "${event.name}"?${event.date <= todayISO() && church ? ' Si ya se tomó asistencia, esa asistencia se conserva en la app Asistencia.' : ''}`}
           onConfirm={() => deleteEvent(event.id)} onDone={() => navigate('/eventos')} />
       )}
     </div>

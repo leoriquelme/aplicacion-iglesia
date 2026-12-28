@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { formatLong, relativeDay, sortEvents, todayISO } from '../lib/dates.js';
+import { proximosDeAdora } from '../lib/limitesEventos.js';
 import MusicaCard from '../components/MusicaCard.jsx';
 import Cumpleanos from '../components/Cumpleanos.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
@@ -19,7 +20,7 @@ export default function InicioHermano() {
   const yo = people.find((p) => p.key === myUid);
   const nombre = (yo?.nombre || yo?.name || '').split(' ')[0];
   const hoy = todayISO();
-  const proximos = sortEvents(events.filter((e) => e.date >= hoy)).slice(0, MAX_EVENTOS);
+  const proximos = sortEvents(proximosDeAdora(events, hoy)).slice(0, MAX_EVENTOS);
   return (
     <div className="cg-stack inicio-hermano">
       <div className="page-head"><div><h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1><p className="muted">{church?.name}</p></div></div>

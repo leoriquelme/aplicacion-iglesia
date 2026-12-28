@@ -44,7 +44,7 @@ export default function Privacidad() {
         <p>Cada iglesia es responsable de tener el permiso del papá, la mamá o quien los cuide antes de anotar a un niño.</p>
 
         <h2>Qué puedes pedir</h2>
-        <p>Tus datos los corriges en Mi perfil. Para pedir una copia o que los borremos, escribe a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a> o habla con el Administrador de tu iglesia.</p>
+        <p>Tus datos los corriges en Mi perfil. Para pedir una copia o que los borremos, escribe a <a href={`mailto:${CONTACTO}`}>{CONTACTO}</a> o habla con el Administrador de tu iglesia. Si dejas la iglesia, tu contacto sale del Directorio al instante, y el Administrador puede borrar tu ficha desde Personas y accesos.</p>
         <p className="muted small">Actualizado el 24 de diciembre de 2026.</p>
       </main>
     </div>

@@ -4,7 +4,7 @@
 //   eventos   → los de Adora (próximos y últimos 3 meses); el Coordinador de asistencia, además, los anteriores.
 import { limpio, lineaQueCoincide } from './buscar.js';
 import { fechaCorta, formatLong, parseISO, sortEvents, todayISO } from './dates.js';
-import { esFuturo, pasadosVisibles } from './limitesEventos.js';
+import { pasadosVisibles, proximosDeAdora } from './limitesEventos.js';
 import { etiquetaTipo, tipoEvento } from '../congrega/eventos.js';
 
 export const MINIMO = 2; // letras escritas antes de buscar
@@ -66,7 +66,7 @@ export function buscarCanciones(songs, q) {
 export function buscarEventos(events, q, { asisAdmin = false, ahora = new Date() } = {}) {
   const hoy = todayISO(ahora);
   const deAdora = new Set(pasadosVisibles(events, ahora).map((e) => e.id));
-  const futuros = sortEvents(events.filter((e) => esFuturo(e, hoy)));
+  const futuros = sortEvents(proximosDeAdora(events, hoy));
   const pasados = sortEvents(events.filter((e) => e.date && e.date < hoy && (asisAdmin || deAdora.has(e.id))), -1);
   return [...futuros, ...pasados].flatMap((e) => {
     const d = parseISO(e.date);

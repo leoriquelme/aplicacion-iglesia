@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { activo, nombreDe, norm, useCongrega } from './datos.jsx';
 import { coincide } from './marcado.js';
+import { sinEspera } from '../lib/sinEspera.js';
 import { Avatar } from '../components/Avatares.jsx';
 
 const VACIA = { nombre: '', apellido: '' };
@@ -62,8 +63,8 @@ export default function VisitaNueva({ ev, m, anfitrion = null, titulo, className
     let pendientes = listas;
     try {
       for (const f of listas) {
-        if (f.key) await m.traer(f.key, quien?.key || '');
-        else await registrarVisita({ nombre: f.nombre.trim(), apellido: f.apellido.trim() }, ev, quien?.key || '');
+        await sinEspera(f.key ? m.traer(f.key, quien?.key || '')
+          : registrarVisita({ nombre: f.nombre.trim(), apellido: f.apellido.trim() }, ev, quien?.key || ''), m.falla);
         // Lo ya guardado sale de la lista: si falla la conexión, al reintentar no se repite.
         pendientes = pendientes.filter((x) => x !== f);
       }

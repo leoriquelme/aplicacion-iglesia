@@ -2,7 +2,7 @@
 // Cada gráfico responde una pregunta concreta. Usa lo que Mi iglesia ya tiene cargado: no agrega lecturas a Firebase.
 import { etiquetaTipo, resumenPorTipo, tipoEvento } from './eventos.js';
 import { invitadores } from './marcado.js';
-import { teExtranamos } from './sugerencias.js';
+import { MIN_CULTOS as MIN_DEJARON, teExtranamos } from './sugerencias.js';
 
 export const PERIODOS = [[3, '3 meses'], [6, '6 meses'], [12, '1 año']];
 export const SECCIONES = [['asistencia', 'Asistencia'], ['cuidado', 'Cuidado'], ['visitas', 'Visitas'], ['comunidad', 'Comunidad']];
@@ -10,6 +10,9 @@ export const SECCIONES = [['asistencia', 'Asistencia'], ['cuidado', 'Cuidado'], 
 export const MAX_COLUMNAS = 14;
 /** Reuniones recientes con que se mide qué tan seguido viene alguien. */
 export const RECIENTES = 8;
+/** Reuniones que hacen falta para ver quién viene menos: cuatro recientes contra cuatro anteriores. */
+export const MIN_MENOS = 8;
+export { MIN_DEJARON };
 const RANGOS = ['Bebé', 'Niño', 'Adolescente', 'Joven', 'Adulto', 'Adulto Mayor'];
 
 // Niños: rango Bebé o Niño (o marcado como niño si no tiene rango).
@@ -127,7 +130,7 @@ export function calcularGraficos({ people: todas, fichas = new Map(), familias =
   // 7. ¿Quién viene menos que antes? Las últimas reuniones contra las anteriores.
   const n = Math.min(6, Math.floor(evs.length / 2));
   const ahoraEvs = evs.slice(-n); const antesEvs = evs.slice(-2 * n, -n);
-  const menos = n < 4 ? [] : participan.filter((p) => !fueron.has(p.key))
+  const menos = evs.length < MIN_MENOS ? [] : participan.filter((p) => !fueron.has(p.key))
     .map((p) => ({ p, antes: vecesDe(p, antesEvs), ahora: vecesDe(p, ahoraEvs), de: n }))
     .filter((x) => x.antes >= (n * 2) / 3 && x.ahora <= x.antes / 2)
     .sort((a, b) => (b.antes - b.ahora) - (a.antes - a.ahora));
@@ -173,7 +176,8 @@ export function calcularGraficos({ people: todas, fichas = new Map(), familias =
     participan.forEach((p) => [].concat(de(p) || []).forEach((k) => m.set(k, [...(m.get(k) || []), p])));
     return [...m].map(([k, ps]) => grupo(k, ps)).sort((a, b) => b.v - a.v || a.label.localeCompare(b.label));
   };
-  const equipos = agrupar((p) => p.teams).slice(0, 10);
+  // Todos, y primero los más chicos: son los que necesitan gente.
+  const equipos = agrupar((p) => p.teams).sort((a, b) => a.v - b.v || a.label.localeCompare(b.label));
 
   // 14. ¿Quién podría dar un paso? Vienen al menos a la mitad de las reuniones.
   const constantes = ultimas.length < 2 ? [] : grandes.filter((p) => parte.get(p.key) >= 0.5);
@@ -193,7 +197,9 @@ export function calcularGraficos({ people: todas, fichas = new Map(), familias =
     tiposConRegistro: resumenPorTipo(conRegistro, new Map(conRegistro.map((e) => [e.id, cuantos(e)]))),
     hayRegistro: evs.length > 0, participan, resumen, columnas, porMes,
     anual: { meses: anual, comparables, ahora: promedio(comparables.map((m) => m.ahora)), antes: promedio(comparables.map((m) => m.antes)) },
-    edades, frecuencia, ultimas: ultimas.length, tipos, dejaron, menos, casas: casasGrupos,
+    edades, frecuencia, ultimas: ultimas.length, tipos, dejaron, menos,
+    // Con menos reuniones que estas todavía no se puede saber: una lista vacía no es una buena noticia.
+    pocasParaDejaron: evs.length < MIN_DEJARON, pocasParaMenos: evs.length < MIN_MENOS, casas: casasGrupos,
     embudo, mesesVisitas, invitan, noVolvieron, grandes: grandes.length, servicio, equipos,
     constantes: constantes.length, sinBautismo: constantes.filter((p) => fichas.get(p.key)?.bautizado == null).length, pasos,
     comunas, llegadas: llegadas.slice(-8), conLlegada,

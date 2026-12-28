@@ -2,6 +2,7 @@
 // Se abre desde la pestaña Hoy tocando el servicio (/asistencia/marcar?ev=ID) de la app Asistencia.
 // Letra grande, fotos y un toque para marcar. Si la persona tiene familia, se abre su familia.
 // Avisa los cumpleaños y aniversarios de la semana.
+import { sinEspera } from '../lib/sinEspera.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fechaCorta, formatLong, todayISO } from '../lib/dates.js';
@@ -74,7 +75,7 @@ export default function Estacion() {
   };
   const guardarNuevas = async () => {
     try {
-      for (const p of visitasNuevas) if (nuevas[p.key] === 'iglesia') await ctx.aplicarCambio(p, { tipo: 'Ocasional' });
+      await sinEspera(Promise.all(visitasNuevas.filter((p) => nuevas[p.key] === 'iglesia').map((p) => ctx.aplicarCambio(p, { tipo: 'Ocasional' }))));
       setNuevas(null); cerrar();
     } catch { setError('No se pudo guardar. Inténtalo de nuevo.'); setNuevas(null); }
   };

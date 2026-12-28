@@ -333,9 +333,9 @@ main.content { animation: entrar 380ms var(--suave) both; }
 /* Tonos de apoyo (antes pastel): ahora son luces del mismo vitral */
 :root {
   --lila-bg: rgba(45, 88, 230, 0.1);    --lila-fg: #2d58e6;
-  --menta-bg: rgba(19, 165, 113, 0.12); --menta-fg: #0f8a5e;
-  --durazno-bg: rgba(240, 160, 48, 0.16); --durazno-fg: #b4650a;
-  --cielo-bg: rgba(40, 150, 220, 0.12); --cielo-fg: #1a73b8;
+  --menta-bg: rgba(19, 165, 113, 0.12); --menta-fg: #0b7650;
+  --durazno-bg: rgba(240, 160, 48, 0.16); --durazno-fg: #94520a;
+  --cielo-bg: rgba(40, 150, 220, 0.12); --cielo-fg: #15619c;
   --rosa-bg: rgba(233, 80, 108, 0.12);  --rosa-fg: #c63554;  --rojo-fg: #b92222;
   --limon-bg: rgba(220, 180, 40, 0.16); --limon-fg: #8a6a00;
   --chorus-bg: rgba(18, 26, 51, 0.05);

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { APP_NOMBRE } from '../lib/marca.js';
 import { conCuenta, useStore } from '../lib/store.jsx';
 import { formatLong, sortEvents, todayISO } from '../lib/dates.js';
+import { proximosDeAdora } from '../lib/limitesEventos.js';
 import EventCard, { EventosEnLista } from '../components/EventCard.jsx';
 import VersiculoDelDia from '../components/VersiculoDelDia.jsx';
 import Saludo from '../components/Saludo.jsx';
@@ -18,7 +19,7 @@ const MAX_EVENTOS = 4;
 export default function Inicio() {
   const { events, songs, settings, mode, church, people = [], propuestas = [], me, joinEvent, rechazarPropuesta, can, isTest } = useStore();
   const today = todayISO();
-  const upcoming = sortEvents(events.filter((e) => e.date >= today)).slice(0, MAX_EVENTOS);
+  const upcoming = sortEvents(proximosDeAdora(events, today)).slice(0, MAX_EVENTOS);
   const misPropuestas = propuestas
     .filter((p) => me && p.personKey === me.key && p.estado === 'propuesta')
     .map((p) => ({ p, ev: events.find((e) => e.id === p.eventId) }))
