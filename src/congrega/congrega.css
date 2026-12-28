@@ -358,6 +358,8 @@ a.cg-item:hover { background: var(--surface-2); text-decoration: none; }
 .agenda-fila .btn { flex: none; padding-inline: 0.55rem; }
 .agenda-quien { flex: 1 1 auto; }
 .directorio-item { flex-wrap: wrap; }
+/* El nombre siempre entero: si los botones no caben a su lado, bajan a otra línea. */
+.directorio-item .cg-quien { flex: 1 1 11rem; }
 .directorio-acciones { margin-left: auto; }
 .cg-boton-quien { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 
