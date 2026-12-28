@@ -6,8 +6,9 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getCapo, getPersonalKey, setCapo as saveCapo, setPersonalKey, useStore } from '../lib/store.jsx';
-import { displayKey, guessKey, transposeKey } from '../lib/chordpro.js';
+import { displayKey, guessKey } from '../lib/chordpro.js';
 import { sortEvents, todayISO, formatLong } from '../lib/dates.js';
+import TonoYCapo from '../components/TonoYCapo.jsx';
 import SongView from '../components/SongView.jsx';
 import CompartirCancion from '../components/CompartirCancion.jsx';
 import ArrangementEditor from '../components/ArrangementEditor.jsx';
@@ -20,7 +21,6 @@ import ConfirmarEliminar from '../components/ConfirmarEliminar.jsx';
 import { ElegirNota } from '../components/NotasCancion.jsx';
 import { useAcordes } from '../lib/acordes.js';
 import { alternarNota, notasPorSeccion } from '../lib/notas.js';
-import { LATINO, LETRAS, partesDeTono, pasosHacia } from '../lib/tonalidad.js';
 
 export default function Cancion() {
   const { id } = useParams();
@@ -258,71 +258,12 @@ export default function Cancion() {
       )}
 
       {hoja === 'tono' && (
-        <CambiarTonalidad
+        <TonoYCapo
           tono={tono || guessKey(song.content)} steps={steps} capo={capo} notation={settings.notation}
-          fijo={fromEvent ? fromEvent.name : ''}
-          onGuardar={(nuevoSteps, nuevoCapo) => { if (!fromEvent) setSteps(nuevoSteps); setCapo(nuevoCapo); setHoja(null); }}
-          onCerrar={() => setHoja(null)}
+          fijo={fromEvent ? fromEvent.name || 'abierto' : ''}
+          onTono={setSteps} onCapo={setCapo} onCerrar={() => setHoja(null)}
         />
       )}
     </div>
-  );
-}
-
-/** "½ tono", "1 tono", "1½ tonos"… a partir de semitonos. */
-function enTonos(semitonos) {
-  const enteros = Math.floor(semitonos / 2);
-  const medio = semitonos % 2 === 1;
-  if (!enteros) return '½ tono';
-  return `${enteros}${medio ? '½' : ''} ${enteros === 1 && !medio ? 'tono' : 'tonos'}`;
-}
-
-/** Hoja "Cambiar tonalidad": tocar la nota, ♭ / ♯ y el capo. Se aplica al tocar Guardar. */
-function CambiarTonalidad({ tono, steps, capo, notation, fijo, onGuardar, onCerrar }) {
-  const inicial = partesDeTono(transposeKey(tono, steps)) || { letra: 'C', alt: '' };
-  const [letra, setLetra] = useState(inicial.letra);
-  const [alt, setAlt] = useState(inicial.alt);
-  const [cejilla, setCejilla] = useState(capo);
-  const nuevos = tono && !fijo ? pasosHacia(tono, letra, alt) : steps;
-  const nombre = (k) => displayKey(tono, k, notation);
-  const cambio = nuevos !== steps || cejilla !== capo;
-  const alternar = (a) => setAlt((x) => (x === a ? '' : a));
-  return createPortal(
-    <div className="modal-fondo hoja-fondo" role="dialog" aria-modal="true" aria-label="Cambiar tonalidad" onClick={onCerrar}>
-      <div className="hoja-abajo" onClick={(e) => e.stopPropagation()}>
-        <div className="hoja-cabeza">
-          <button type="button" className="hoja-cerrar" onClick={onCerrar} aria-label="Cerrar">✕</button>
-          <h2>Cambiar tonalidad</h2>
-        </div>
-        {tono ? (
-          <>
-            <p className="hoja-original">Original {nombre(0)}{fijo ? ` · fijado por "${fijo}"` : ''}</p>
-            <div className={`notas-grilla ${fijo ? 'fijo' : ''}`} role="radiogroup" aria-label="Nota">
-              {LETRAS.map((l) => (
-                <button key={l} type="button" role="radio" aria-checked={l === letra} disabled={!!fijo}
-                  className={`nota-btn ${l === letra ? 'elegida' : ''}`} onClick={() => setLetra(l)}>
-                  {notation === 'latino' ? LATINO[l] : l}
-                </button>
-              ))}
-            </div>
-            <div className="alteraciones">
-              <button type="button" disabled={!!fijo} className={alt === 'b' ? 'elegida' : ''} aria-pressed={alt === 'b'} onClick={() => alternar('b')}>♭</button>
-              <span aria-hidden="true" />
-              <button type="button" disabled={!!fijo} className={alt === '#' ? 'elegida' : ''} aria-pressed={alt === '#'} onClick={() => alternar('#')}>♯</button>
-            </div>
-            <p className="hoja-resultado">Tono: <strong>{nombre(nuevos)}</strong>{nuevos ? ` (${nuevos > 0 ? '+' : ''}${nuevos})` : ''}</p>
-          </>
-        ) : <p className="muted">Esta canción no tiene tono elegido.</p>}
-        <h3 className="hoja-sub">Capo</h3>
-        <div className="cejilla">
-          <button type="button" onClick={() => setCejilla((c) => Math.max(0, c - 1))} disabled={cejilla === 0} aria-label="Bajar capo">⌄</button>
-          <span className="cejilla-num">{cejilla}{tono && <small> ({nombre(nuevos - cejilla)})</small>}</span>
-          <button type="button" onClick={() => setCejilla((c) => Math.min(7, c + 1))} disabled={cejilla === 7} aria-label="Subir capo">⌃</button>
-          {cejilla > 0 && <span className="muted small">Tocas como en {tono ? nombre(nuevos - cejilla) : '…'} · {enTonos(cejilla)} más abajo</span>}
-        </div>
-        <button type="button" className="btn primary big hoja-guardar" disabled={!cambio} onClick={() => onGuardar(nuevos, cejilla)}>Guardar</button>
-      </div>
-    </div>,
-    document.body,
   );
 }

@@ -1,22 +1,27 @@
-import { parseChord } from './chordpro.js';
+import { displayKey, parseChord } from './chordpro.js';
 
-// Para elegir el tono tocando una nota (C…B) y ♭ / ♯.
-export const LETRAS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-export const LATINO = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+// Para elegir el tono tocando una tecla de piano.
+const BLANCAS = [0, 2, 4, 5, 7, 9, 11];
+const NEGRAS = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]]; // [nota, a la derecha de cuántas blancas]
 
-/** Letra y alteración ('', 'b', '#') de la nota principal de un tono (ej. "Bbm" → B, b). */
-export function partesDeTono(tono = '') {
-  const m = /^([A-G])([#b]?)/.exec(tono);
-  return m ? { letra: m[1], alt: m[2] } : null;
+/** Lleva cualquier cantidad de medios tonos al camino más corto: entre -5 y +6. */
+export function pasosCortos(steps) {
+  const d = ((steps % 12) + 12) % 12;
+  return d > 6 ? d - 12 : d;
 }
 
-/** Medios tonos entre el tono original y la nota elegida, entre -5 y +6. */
-export function pasosHacia(original, letra, alt = '') {
-  const p = parseChord(original || '');
-  if (!p) return 0;
-  const destino = BASE[letra] + (alt === '#' ? 1 : alt === 'b' ? -1 : 0);
-  let d = (((destino - p.root) % 12) + 12) % 12;
-  if (d > 6) d -= 12;
-  return d;
+/** Nombre del tono con ♭ y ♯ de verdad (ej. "Bbm" → "B♭m", "Sib" → "Si♭"). */
+export function nombreTono(tono, steps, notation) {
+  return displayKey(tono, steps, notation).replace('#', '♯').replace(/^(Do|Re|Mi|Fa|Sol|La|Si|[A-G])b/, '$1♭');
+}
+
+/** Las 12 teclas, de Do a Si: nombre, medios tonos desde el original y, en las negras, su lugar. */
+export function teclasDePiano(tono, notation) {
+  const p = parseChord(tono || '');
+  if (!p) return [];
+  const tecla = (nota) => {
+    const steps = pasosCortos(nota - p.root);
+    return { steps, nombre: nombreTono(tono, steps, notation).replace(/m$/, '') };
+  };
+  return [...BLANCAS.map(tecla), ...NEGRAS.map(([nota, lugar]) => ({ ...tecla(nota), lugar }))];
 }
