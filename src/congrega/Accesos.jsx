@@ -56,3 +56,14 @@ export function AccesoEquipos() {
     </Link>
   );
 }
+
+/** Gráficos: solo para el Pastor y el Administrador. */
+export function AccesoGraficos() {
+  return (
+    <Link to="/congrega/graficos" className="card bloque-musica">
+      <span className="bloque-musica-icono" aria-hidden="true"><Icon name="chart" size="1.6rem" /></span>
+      <span className="grow"><strong>Gráficos</strong><span className="muted small">Asistencia, visitas y a quién llamar</span></span>
+      <span className="fila-flecha" aria-hidden="true">›</span>
+    </Link>
+  );
+}

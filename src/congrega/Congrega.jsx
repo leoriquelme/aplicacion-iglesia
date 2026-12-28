@@ -11,6 +11,7 @@ import MiPerfil from '../pages/MiPerfil.jsx';
 import InicioHermano from './InicioHermano.jsx';
 import Agenda from './Agenda.jsx';
 import Equipos from './Equipos.jsx';
+import Graficos, { ImprimirGraficos } from './Graficos.jsx';
 import Oracion from './Oracion.jsx';
 import Directorio from './Directorio.jsx';
 import Familia from './Familia.jsx';
@@ -58,6 +59,8 @@ function Paginas() {
         <Route path="mificha" element={<Navigate to="/congrega/perfil" replace />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="equipos" element={<Equipos />} />
+        <Route path="graficos" element={si(c.verGraficos, <Graficos />)} />
+        <Route path="graficos/imprimir" element={si(c.verGraficos, <ImprimirGraficos />)} />
         <Route path="oracion" element={<Oracion />} />
         <Route path="directorio" element={<Directorio />} />
         <Route path="ajustes" element={<Ajustes />} />

@@ -24,7 +24,7 @@ export const MAX_EQUIPO_ESTACION = 8;
 export const QUE_HACE = {
   dueno: 'Todo. Nombra o quita Administradores, ve las notas pastorales y de salud y el registro de cambios. Nadie le puede quitar el perfil.',
   admin: 'Todo en las 3 apps, menos nombrar Administradores y ver notas pastorales o de salud. Asigna los demás roles e invita.',
-  pastor: 'Mi iglesia: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias y ve los reportes de asistencia.',
+  pastor: 'Mi iglesia: ve todas las fichas con notas pastorales y de salud, corrige datos, fotos y familias, y ve e imprime los gráficos.',
   director: 'Adora: crea y edita canciones y servicios y pasa la letra en vivo. Ve a quienes participan en Adora.',
   asisAdmin: 'Asistencia: crea eventos, arma el equipo, aprueba turnos, corrige días pasados y ve los reportes.',
   asistencia: 'Equipo de asistencia (hasta 8): con turno aprobado, marca la asistencia de ese día y agrega visitas. No ve teléfonos ni direcciones.',
@@ -74,6 +74,8 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
     verPrivado: pastor,
     /** Ve la asistencia (para marcar o en reportes). */
     verAsistencia: marca || pastor,
+    /** Gráficos de la iglesia (asistencia, visitas, cuidado): solo el Pastor y el Administrador. */
+    verGraficos: pastor,
     /** Edita la ficha privada (contacto y notas) de cualquiera. */
     editarFicha: pastor && !soloLectura,
   };
@@ -82,7 +84,7 @@ export function permisosDe({ role = 'colaborador', perfiles = [], enEquipo = fal
 /** Pestañas de Congrega según los permisos. La asistencia ahora vive en su propia app (pestanasAsistencia). */
 export function pestanasCongrega(p) {
   const t = ['inicio']; // quien no ve personas tiene el Inicio del hermano
-  if (p.verPersonas) t.push('personas', 'equipos');
+  if (p.verPersonas) t.push('personas', 'equipos', ...(p.verGraficos ? ['graficos'] : []));
   else t.push('hermanos', 'oracion', 'perfil'); // la agenda y los equipos se abren desde el Inicio
   t.push('ajustes');
   return t;
