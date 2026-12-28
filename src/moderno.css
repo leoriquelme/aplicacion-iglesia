@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Estilo minimalista: va después de diseno.css y solo dentro de una app abierta (.app).
-   - Fondo blanco y liso. El color de la app va solo en la barra de arriba, los botones y los íconos.
-   - Títulos grandes sin caja. Tarjetas blancas con una línea fina, sin sombra ni transparencia.
+   - Fondo liso con un toque del color de la app. El color fuerte va en la barra de arriba, los botones y los íconos.
+   - Títulos grandes sin caja. Tarjetas blancas opacas, sin borde ni transparencia: el contraste lo da el fondo.
    - Las listas largas van juntas en una sola hoja blanca con líneas finas.
    - Botones, íconos y enlaces toman el color de la app (antes azules en todas).
    ───────────────────────────────────────────────────────────────────────────── */
@@ -11,15 +11,22 @@
   --primary: var(--app-letra); --primary-2: var(--app-letra);
   --primary-soft: color-mix(in srgb, var(--app) 14%, transparent);
   --lila-bg: var(--primary-soft); --lila-fg: var(--app-letra);
-  --glass: #ffffff; --glass-edge: rgba(23, 24, 31, 0.1); --glass-line: rgba(23, 24, 31, 0.08);
+  --glass: #ffffff; --glass-edge: transparent; --glass-line: rgba(23, 24, 31, 0.08);
   --glass-chrome: rgba(255, 255, 255, 0.92);
-  --glass-shadow: none;
+  --glass-shadow: 0 1px 2px rgba(23, 24, 31, 0.05);
   --glass-shadow-up: 0 16px 34px -20px rgba(23, 24, 31, 0.35);
   --shadow: var(--glass-shadow); --shadow-float: var(--glass-shadow-up);
-  --campo: #f5f5f7;
+  --campo: #ffffff;
   --radius: 26px;
   color: var(--text);
 }
+/* El fondo va en html, que en Safari del iPhone sí llega hasta el borde de la pantalla */
+:root:not([data-theme='oscuro']):has(.app[data-app='adora']) { --bg: #f8f1e4; }
+:root:not([data-theme='oscuro']):has(.app[data-app='congrega']) { --bg: #eaf3ee; }
+:root:not([data-theme='oscuro']):has(.app[data-app='asistencia']) { --bg: #f8eeee; }
+:root:not([data-theme='oscuro']):has(.app[data-app='iglesia']) { --bg: #f0eef9; }
+/* Dentro de una tarjeta blanca, los campos y botones secundarios van en gris para que se distingan */
+:root:not([data-theme='oscuro']) .app :is(.card, .modal, .song-blocks) { --campo: #f5f5f7; }
 :root[data-theme='oscuro'] .app {
   --primary: var(--app-letra); --primary-2: var(--app-letra);
   --primary-soft: color-mix(in srgb, var(--app-letra) 16%, transparent);
@@ -42,7 +49,8 @@
 .app .btn.primary {
   color: var(--app-tinta); background: var(--app); box-shadow: none;
 }
-.app .btn:not(.primary, .ghost) { background: #f2f2f5; border-color: transparent; box-shadow: none; }
+.app .btn:not(.primary, .ghost) { background: #ffffff; border-color: transparent; box-shadow: none; }
+.app :is(.card, .modal, .song-blocks) .btn:not(.primary, .ghost) { background: #f1f1f4; }
 :root[data-theme='oscuro'] .app .btn:not(.primary, .ghost) { background: rgba(255, 255, 255, 0.1); }
 .app :is(.bloque-icono, .logo-tarjeta, .bloque-musica-icono):not(img) {
   color: var(--app-tinta); background: var(--app); border-radius: 50%; box-shadow: none;
@@ -93,9 +101,11 @@
 :root[data-theme='oscuro'] .app .song-block .key-pill { background: rgba(255, 255, 255, 0.1); }
 
 :root:not([data-theme='oscuro']) .app .modal { background: #ffffff; }
-:root:not([data-theme='oscuro']) .app .topbar::before, :root:not([data-theme='oscuro']) .app .cg-estacion-buscar { background: #ffffff; }
+:root:not([data-theme='oscuro']) .app .topbar::before { background: #ffffff; }
+:root:not([data-theme='oscuro']) .app .cg-estacion-buscar { background: var(--bg); }
 
 /* ── Tarjetas ──────────────────────────────────────────────────────────── */
+.app .bloque-consejo.es-novedad { background: var(--glass); }
 .app .bloque-evento.proximo { box-shadow: var(--glass-shadow), 0 0 0 1.5px color-mix(in srgb, var(--app) 45%, transparent); }
 .app .cg-apps .cg-app { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
